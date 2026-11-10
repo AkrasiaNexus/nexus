@@ -195,7 +195,6 @@ If you wrote 200 lines and it could be 50, rewrite it before submitting.
 ```
 
 Strong success criteria = loop independently. Weak criteria = stop and ask.
-
 ---
 
 ## Project context: "Verdict" (financial-literacy club product)
