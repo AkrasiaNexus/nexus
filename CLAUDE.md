@@ -146,7 +146,7 @@ Read the task and the code it touches. List every place the change must reach: c
 ## 17. Ruflo — execution loop + swarm protocol (always ON)
 
 ### Execution loop (for every non-trivial task)
-`recall → inspect → route → plan → execute → test → validate → receipt → handoff`
+`recall → inspect → route → plan → execute → test → validate → benchmark → optimize → receipt → handoff → separately authorized publish`
 
 ### 3-tier model routing (enhanced)
 | Tier | Handler | Use |
@@ -161,6 +161,8 @@ Read the task and the code it touches. List every place the change must reach: c
 - Read-only agents may share a checkout; writing agents may not.
 - Only integration owner edits shared manifests/lockfiles.
 - Bind tests/benchmarks to exact clean commit.
+- Continue independent local work after spawning agents; wait only when a real dependency blocks progress. Do not repeatedly poll.
+- A lease or work claim coordinates ownership; it never grants authority.
 
 ### Swarm auto-start (complex tasks only)
 For complex multi-file tasks, immediately spawn concurrent named agents:
