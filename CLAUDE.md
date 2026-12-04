@@ -89,6 +89,13 @@ This file is the user's standing preferences. Load and follow it every session. 
 ## 12d. EcoSphere deploy gate (always ON)
 - Whenever the user says deploy / ship / go live for EcoSphere (app or website), FIRST remind them of every item in `ecosphere/docs/DEPLOY_CHECKLIST.md` (real-world scanner photo test, accuracy expectations, bigger-model fallback, Supabase cleanup) and get each ticked or explicitly skipped.
 
+## 12e. gstack — Garry Tan's skill pack (always ON)
+- Global install: `~/.claude/skills/gstack` (garrytan/gstack v1.107.0.0). Auto-installed on SessionStart via hook in `.claude/settings.json`.
+- Core 10 skills: `/review`, `/qa`, `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/autoplan`, `/careful`, `/freeze`, `/unfreeze`, `/gstack-ship`.
+- Hooks: destructive-guard (PreToolUse on Bash — blocks `rm -rf`, `DROP TABLE`, force-push), skill-contracts (Stop), timeline-stop (Stop).
+- Use `/review` for full PR review workflows; `/qa` for browser-based QA; `/office-hours` for brainstorming; `/gstack-ship` to ship PRs.
+- Does NOT replace our agents (code-reviewer, tdd-guide, etc.) — different scopes. Use gstack skills for workflows, agents for focused tasks.
+
 ## 13. Graphify
 - For codebase questions: `graphify query` / `path` / `explain` first.
 - Use `graphify-out/wiki/index.md` for navigation.
@@ -220,7 +227,7 @@ Strong success criteria = loop independently. Weak criteria = stop and ask.
 
 ## 19. Harness² — meta-harnessing principles (always ON)
 
-Derived from Google Research's Harness² (Apache 2.0). Governs how THIS harness (CLAUDE.md + skills + agents + hooks) is modified. Installed at `/tmp/claude-0/harness2/`; CLI: `harness2`, `harness2-demo`, `harness2-check`.
+Derived from Google Research's Harness² (Apache 2.0). Governs how THIS harness (CLAUDE.md + skills + agents + hooks) is modified. Source: `google-research/harness2`. CLI (when installed): `harness2`, `harness2-demo`, `harness2-check`.
 
 ### Component cost ordering (prefer cheaper forms)
 When adding new instruction to this repo's `.claude/` setup, prefer in order:

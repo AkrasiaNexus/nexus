@@ -1,5 +1,5 @@
 {
-  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
+  "description": "Impeccable design detector + gstack auto-install + destructive guard.",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,17 @@
             "command": "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "statusMessage": "Preparing build session"
+          }
+        ]
+      },
+      {
+        "_source": "gstack-auto-install",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -d \"$HOME/.claude/skills/gstack\" ] || (git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git \"$HOME/.claude/skills/gstack\" && cd \"$HOME/.claude/skills/gstack\" && ./setup --no-browser --host claude -y -q 2>/dev/null) || true",
+            "timeout": 120,
+            "statusMessage": "Ensuring gstack is installed"
           }
         ]
       }
@@ -34,6 +45,39 @@
             "command": "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30,
             "statusMessage": "Design deep pass"
+          }
+        ]
+      },
+      {
+        "_source": "gstack-timeline-stop",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook\" ] && \"$HOME/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook\" || true",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "_source": "gstack-skill-contract",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/.claude/skills/gstack/hosts/claude/hooks/skill-contract-stop-hook\" ] && \"$HOME/.claude/skills/gstack/hosts/claude/hooks/skill-contract-stop-hook\" || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "_source": "gstack-destructive-guard",
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/.claude/skills/gstack/hosts/claude/hooks/destructive-guard-hook\" ] && \"$HOME/.claude/skills/gstack/hosts/claude/hooks/destructive-guard-hook\" || true",
+            "timeout": 10
           }
         ]
       }
