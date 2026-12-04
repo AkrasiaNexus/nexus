@@ -159,6 +159,15 @@ Read the task and the code it touches. List every place the change must reach: c
 | 2 | Haiku | Simple tasks, low complexity (<30%) |
 | 3 | Sonnet/Opus | Complex reasoning, architecture, security (>30%) |
 
+### Task complexity detection
+**Auto-invoke swarm:** 3+ files changed, new feature, refactoring across modules, API changes with tests, security changes, perf optimization, DB schema changes.
+**Skip swarm:** single file edits, 1–2 line bug fixes, doc updates, config changes, questions/research.
+
+### Coordination patterns
+- **Pipeline** (A → B → C): sequential handoff via SendMessage, each agent messages the next.
+- **Fan-out / fan-in**: lead spawns parallel agents for independent work, collects and merges results.
+- **Supervisor / worker**: lead assigns tasks, workers report back; lead resolves conflicts.
+
 ### Concurrent development rules
 - Parallelize independent research, tests, reviews, non-overlapping implementation.
 - Never two writers in one worktree — isolated worktrees + explicit file ownership.
@@ -167,11 +176,18 @@ Read the task and the code it touches. List every place the change must reach: c
 - Bind tests/benchmarks to exact clean commit.
 - Continue independent local work after spawning agents; wait only when a real dependency blocks progress. Do not repeatedly poll.
 - A lease or work claim coordinates ownership; it never grants authority.
+- Delegation may only reduce scope (tools, network, spend, concurrency, depth) — never expand.
+- Policy denial cancels dependent work before side effects propagate.
 
 ### Swarm auto-start (complex tasks only)
 For complex multi-file tasks, immediately spawn concurrent named agents:
 researcher → architect → coder → tester → reviewer (pipeline with SendMessage).
 Short task cycles with verification gates. Max 6–8 agents.
+
+### Anti-drift defaults
+- Topology: hierarchical (lead + specialists). Raft consensus for conflicting decisions.
+- Shared memory namespace for cross-agent state; frequent checkpoints.
+- Agents propose and evaluate; only the authorized owner promotes or expands scope.
 
 ## 18. Karpathy guidelines — LLM coding guardrails (always ON)
 
