@@ -10,11 +10,12 @@ import { createEvent, toggleRsvp } from "../../feature-actions";
 const KINDS = { ALL: "All", EVENT: "Events", WORKSHOP: "Workshops", CAMPAIGN: "Campaigns", PROGRAM: "Recycling programs" } as const;
 const ICON: Record<string, string> = { EVENT: "📅", WORKSHOP: "🛠️", CAMPAIGN: "📣", PROGRAM: "♻️" };
 
-export default async function Events({ searchParams }: { searchParams: { k?: string } }) {
+export default async function Events(props: { searchParams: Promise<{ k?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
   const k = searchParams.k && searchParams.k in KINDS ? searchParams.k : "ALL";
   // Row-level security limits events to open ones + the user's (or their children's) school.
-  const sb = createClient();
+  const sb = await createClient();
   let q = sb.from("events").select("*").gte("startsAt", new Date().toISOString()).order("startsAt");
   if (k !== "ALL") q = q.eq("kind", k);
   const rows = withDates((await q).data, "startsAt");
@@ -23,7 +24,7 @@ export default async function Events({ searchParams }: { searchParams: { k?: str
     publicNames(rows.map((e) => e.organizerId)),
   ]);
   const events = rows.map((e) => ({ ...e, rsvps: (rsvps ?? []).filter((r) => r.eventId === e.id), organizer: organizers.get(e.organizerId) ?? null }));
-  const canCreate = ["TEACHER", "SCHOOL_ADMIN", "COMMUNITY", "COMMUNITY_ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const canCreate = ["TEACHER", "SCHOOL_ADMIN", "COMMUNITY_ADMIN", "SUPER_ADMIN"].includes(user.role);
   return (
     <>
       <Header title="Events & Campaigns" />

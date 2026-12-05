@@ -40,7 +40,7 @@ export async function adjustPoints(userId: string, _: FormState, fd: FormData): 
   const { data: target } = await admin().from("profiles").select("id, role").eq("id", String(userId)).maybeSingle();
   if (!target || target.id === me.id || target.role === "SUPER_ADMIN") return { error: "Admin accounts' points can't be adjusted." };
   // RPC re-checks the role, writes the ledger, notifies the user and audits.
-  const { error } = await createClient().rpc("adjust_points", { p_user: String(userId), p_delta: parsed.data.delta, p_reason: parsed.data.reason });
+  const { error } = await (await createClient()).rpc("adjust_points", { p_user: String(userId), p_delta: parsed.data.delta, p_reason: parsed.data.reason });
   if (error) return { error: error.message.includes("Not enough") ? "That would take their balance below zero." : "Could not adjust points." };
   revalidatePath(`/admin/users/${userId}`);
   return { ok: `${parsed.data.delta > 0 ? "+" : ""}${parsed.data.delta} EC applied.` };
@@ -63,7 +63,7 @@ export async function moderateListing(listingId: string, _: FormState, fd: FormD
   const note = parsedNote.data.note;
   if (status !== "APPROVED" && !note) return { error: "Tell the owner why." };
   const db = admin();
-  const { data: l } = await db.from("listings").update({ status, moderationNote: note || null }).eq("id", String(listingId)).select("id, title, ownerId, imageUrl").maybeSingle();
+  const { data: l } = await db.from("listings").update({ status, moderationNote: note }).eq("id", String(listingId)).select("id, title, ownerId, imageUrl").maybeSingle();
   if (!l) return { error: "Listing not found." };
   // Rejected/removed photos shouldn't stay publicly reachable in the bucket.
   const photoPath = decodeURIComponent(l.imageUrl?.split("/listing-images/")[1] ?? "");

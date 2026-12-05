@@ -1,5 +1,5 @@
 import { currentUser } from "@/lib/auth";
-import { checkImage, MAX_IMAGE_BYTES } from "@/lib/upload";
+import { checkImage, stripMetadata, MAX_IMAGE_BYTES } from "@/lib/upload";
 import { classify, type Prediction } from "@/lib/waste";
 
 // Optional hosted classifier. Contract: POST raw image bytes → JSON { predictions: [{ label|className, probability|score }] }.
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
   try {
     const res = await fetch(url, {
-      method: "POST", body: bytes, signal: AbortSignal.timeout(10_000),
+      method: "POST", body: Buffer.from(stripMetadata(bytes, check.type) ?? bytes), signal: AbortSignal.timeout(10_000),
       headers: { "Content-Type": check.type, ...(process.env.CLASSIFIER_API_KEY ? { Authorization: `Bearer ${process.env.CLASSIFIER_API_KEY}` } : {}) },
     });
     if (!res.ok) throw new Error(String(res.status));

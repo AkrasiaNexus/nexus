@@ -14,10 +14,11 @@ import { Header, IconCircle, type Tone } from "@/components/ui";
 import { ChallengeList } from "@/components/ChallengeList";
 
 
-export default async function Rewards({ searchParams }: { searchParams: { all?: string } }) {
+export default async function Rewards(props: { searchParams: Promise<{ all?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
   const showAll = searchParams.all === "1";
-  const sb = createClient();
+  const sb = await createClient();
   const [earned, itemsRes, unlocksRes, ledgerRes] = await Promise.all([
     syncBadges(user.id),
     sb.from("reward_items").select("*").eq("active", true).order("price"),

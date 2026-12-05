@@ -7,7 +7,8 @@ import { Glyph, WASTE_GLYPH } from "@/components/Glyph";
 
 const DROP_OFF: Partial<Record<Topic, string>> = { ORGANIC: "composting site", FOOD: "food bank", EWASTE: "e-waste recycling", TEXTILE: "clothing donation bank" };
 
-export default function Guide({ searchParams }: { searchParams: { type?: string; q?: string } }) {
+export default async function Guide(props: { searchParams: Promise<{ type?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
   const type = (TOPICS as readonly string[]).includes(searchParams.type ?? "") ? (searchParams.type as Topic) : "PLASTIC";
   const g = info(type);
   const q = (searchParams.q ?? "").slice(0, 60);

@@ -11,14 +11,15 @@ import { Header, Stat } from "@/components/ui";
 import { announceToClass, approveTask, createClassChallenge, createEvent, createTask } from "../../feature-actions";
 import { GUIDE, WASTE_TYPES } from "@/lib/waste";
 import { Critter } from "@/components/Critter";
+import { PendingStudents } from "@/components/PendingStudents";
 
 export default async function TeacherDashboard() {
   const t = await requireUser(["TEACHER"]);
   const since = startOf("month");
-  const sb = createClient();
+  const sb = await createClient();
   const [classImpact, studentRes, taskRes, healthRes] = await Promise.all([
     impactFor(scanScope(t), since),
-    sb.from("profiles").select("*, scans(wasteType, weightKg, createdAt), taskDones:task_dones(*)").eq("schoolId", t.schoolId ?? "").eq("grade", t.grade ?? "").eq("role", "STUDENT").order("points", { ascending: false }),
+    sb.from("profiles").select("*, scans(wasteType, weightKg, createdAt), taskDones:task_dones(*)").eq("schoolId", t.schoolId ?? "").eq("grade", t.grade ?? "").eq("role", "STUDENT").eq("active", true).order("points", { ascending: false }),
     sb.from("tasks").select("*, dones:task_dones(*, user:profiles(name))").eq("creatorId", t.id).order("dueAt", { ascending: false }),
     sb.from("health_reports").select("*").eq("schoolId", t.schoolId ?? "").eq("className", t.grade ?? "").order("createdAt", { ascending: false }).limit(1).maybeSingle(),
   ]);
@@ -31,6 +32,7 @@ export default async function TeacherDashboard() {
     <>
       <Header title={t.grade ?? "My Class"} back="/profile" />
       <div className="stagger flex flex-col gap-4 px-5">
+        <PendingStudents schoolId={t.schoolId} grade={t.grade} />
         <div className="grid grid-cols-3 gap-3">
           <Stat value={students.length} label="Students" />
           <Stat value={`${classImpact.kg} kg`} label="Sorted this month" />

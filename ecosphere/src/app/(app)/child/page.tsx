@@ -12,7 +12,7 @@ import { Critter } from "@/components/Critter";
 
 export default async function ChildProgress() {
   const parent = await requireUser(["PARENT"]);
-  const sb = createClient();
+  const sb = await createClient();
   const children = (await sb.from("profiles").select("*").eq("parentId", parent.id)).data ?? [];
   const [month, week, reports, notes] = await Promise.all([
     Promise.all(children.map((c) => impactForUser(c.id, startOf("month")))),

@@ -1,10 +1,10 @@
 "use client";
 
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { broadcast } from "@/app/actions";
 
 export function BroadcastForm({ audience }: { audience: string }) {
-  const [state, action] = useFormState(broadcast, undefined);
+  const [state, action] = useActionState(broadcast, undefined);
   return (
     <form id="broadcast" action={action} className="card flex flex-col gap-2 p-4">
       <h2 className="text-sm font-medium">Send a notification to {audience}</h2>

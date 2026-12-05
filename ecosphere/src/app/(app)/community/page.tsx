@@ -14,7 +14,7 @@ const COMMUNITY_GOAL_KG = 100; // monthly collective target
 export default async function Community() {
   const me = await requireUser(["COMMUNITY", "COMMUNITY_ADMIN"]);
   const isAdmin = me.role === "COMMUNITY_ADMIN";
-  const sb = createClient();
+  const sb = await createClient();
   if (!me.communityId) {
     return (<><Header title="My Community" /><p className="card mx-5 p-6 text-center text-sm text-white/60">Your account isn&apos;t linked to a community yet. Ask your community admin to add you.</p></>);
   }

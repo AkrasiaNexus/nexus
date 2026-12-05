@@ -12,9 +12,10 @@ const roleLabel = (r: string) => r.replace("_", " ").toLowerCase();
 
 type Search = { q?: string; role?: string; school?: string; community?: string; status?: string };
 
-export default async function ManageUsers({ searchParams: sp }: { searchParams: Search }) {
+export default async function ManageUsers(props: { searchParams: Promise<Search> }) {
+  const sp = await props.searchParams;
   await requireUser(["SUPER_ADMIN"]);
-  const sb = createClient();
+  const sb = await createClient();
   const q = (sp.q ?? "").slice(0, 60);
   const [{ data: schools }, { data: communities }] = await Promise.all([
     sb.from("schools").select("id, name").order("name"),

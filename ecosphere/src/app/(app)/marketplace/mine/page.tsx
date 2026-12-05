@@ -16,9 +16,10 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 type Listing = { id: string; title: string; emoji: string; imageUrl: string | null; status: string; active: boolean; moderationNote: string | null; pricePoints: number };
 type Purchase = { id: string; userId: string; listingId: string; points: number; createdAt: string };
 
-export default async function Mine({ searchParams }: { searchParams: { tab?: string; msg?: string } }) {
+export default async function Mine(props: { searchParams: Promise<{ tab?: string; msg?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
-  const sb = createClient();
+  const sb = await createClient();
   const tab = searchParams.tab === "tx" ? "tx" : "listings";
   const [{ data: listings }, { data: tx }] = await Promise.all([
     sb.from("listings").select("id, title, emoji, imageUrl, status, active, moderationNote, pricePoints").eq("ownerId", user.id).order("createdAt", { ascending: false }),
@@ -38,7 +39,7 @@ export default async function Mine({ searchParams }: { searchParams: { tab?: str
       <div className="stagger flex flex-col gap-4 px-5">
         {searchParams.msg && (
           <p role="status" className="card p-3 text-center text-sm text-leaf">
-            {searchParams.msg === "submitted" ? "Listing submitted. You'll be notified once a moderator approves it." : searchParams.msg.slice(0, 100)}
+            {searchParams.msg === "submitted" ? "Listing submitted. You'll be notified once a moderator approves it." : "Done! The owner has been notified."}
           </p>
         )}
         <nav className="flex gap-2" aria-label="Sections">

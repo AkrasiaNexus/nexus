@@ -26,7 +26,8 @@ function Delta({ pct, prev }: { pct: number | null; prev: string }) {
   return <span className={`inline-flex items-center gap-0.5 text-[11px] ${up ? "text-leaf" : "text-orange-300"}`}>{up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{Math.abs(pct)}% vs {prev}</span>;
 }
 
-export default async function Stats({ searchParams: q }: { searchParams: Params }) {
+export default async function Stats(props: { searchParams: Promise<Params> }) {
+  const q = await props.searchParams;
   const user = await requireUser();
   const period: Period = q.p && q.p in PERIODS ? (q.p as Period) : "week";
   const isAdmin = user.role === "SUPER_ADMIN" || user.role === "SCHOOL_ADMIN";
@@ -41,7 +42,7 @@ export default async function Stats({ searchParams: q }: { searchParams: Params 
   const filters: AdminFilters = { school: q.school, community: q.community, cls: q.cls, role: ROLE_FILTERS.includes(q.role as Role) ? q.role : undefined };
   const load = (s: Date, e?: Date) => (isAdmin ? impactFiltered(filters, s, e) : impactFor(scanScope(user), s, e));
 
-  const sb = createClient();
+  const sb = await createClient();
   const [data, prev, last4w, allStudents, schoolRes, communities] = await Promise.all([
     load(start, end), load(prevRange.start, prevRange.end), load(new Date(Date.now() - 28 * 86_400_000)),
     sb.from("public_profiles").select("id, name, points, avatar, grade, schoolId").eq("role", "STUDENT").eq("active", true).order("points", { ascending: false }),

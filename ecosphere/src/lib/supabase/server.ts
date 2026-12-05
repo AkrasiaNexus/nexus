@@ -15,8 +15,8 @@ export function authCookieOptions<T extends { maxAge?: number; expires?: Date }>
 }
 
 // Per-request client acting as the signed-in user: every query runs under row-level security.
-export function createClient() {
-  const store = cookies();
+export async function createClient() {
+  const store = await cookies();
   const sessionOnly = store.get(SESSION_ONLY_COOKIE)?.value === "1";
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {

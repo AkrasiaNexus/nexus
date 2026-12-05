@@ -23,7 +23,8 @@ function Decide({ id, options }: { id: string; options: [string, string][] }) {
   );
 }
 
-export default async function Moderation({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function Moderation(props: { searchParams: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireUser(["SUPER_ADMIN"]);
   const db = admin(); // super admin only (checked above)
   const tab = searchParams.tab === "reports" ? "reports" : "queue";

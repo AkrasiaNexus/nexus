@@ -48,6 +48,7 @@ export const NAV: NavSection[] = [
     items: [
       { href: "/school", label: "School Reports", icon: "FileBarChart", roles: ["SCHOOL_ADMIN"] },
       { href: "/school/classes", label: "Manage Classes", icon: "Users", roles: ["SCHOOL_ADMIN"] },
+      { href: "/school/students", label: "Students & Parents", icon: "ClipboardCheck", roles: ["SCHOOL_ADMIN"] },
       { href: "/school/staff", label: "Manage Staff", icon: "UsersRound", roles: ["SCHOOL_ADMIN"] },
       { href: "/admin/users", label: "Manage Users", icon: "Users", roles: ["SUPER_ADMIN"] },
       { href: "/admin/schools", label: "Schools", icon: "School", roles: ["SUPER_ADMIN"] },

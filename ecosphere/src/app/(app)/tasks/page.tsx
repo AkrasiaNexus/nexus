@@ -6,7 +6,7 @@ import { markTaskDone } from "../../feature-actions";
 
 export default async function Tasks() {
   const s = await requireUser(["STUDENT"]);
-  const sb = createClient();
+  const sb = await createClient();
   const [{ data: rows }, { data: dones }] = await Promise.all([
     sb.from("tasks").select("*").eq("schoolId", s.schoolId ?? "").eq("className", s.grade ?? "").order("dueAt"),
     sb.from("task_dones").select("*").eq("userId", s.id),

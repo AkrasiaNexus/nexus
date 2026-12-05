@@ -8,7 +8,7 @@ import type { FormState } from "./actions";
 // Points are only ever spent inside the unlock_item() RPC (balance check + ledger in one transaction).
 export async function unlockItem(itemId: string): Promise<FormState> {
   const user = await requireUser();
-  const { error } = await createClient().rpc("unlock_item", { p_item: String(itemId) });
+  const { error } = await (await createClient()).rpc("unlock_item", { p_item: String(itemId) });
   if (error) return { error: error.message.includes("Not enough") ? "Not enough points yet." : "Could not unlock that item." };
   await audit(user.id, "REWARD_UNLOCKED", String(itemId));
   revalidatePath("/", "layout");
@@ -17,6 +17,6 @@ export async function unlockItem(itemId: string): Promise<FormState> {
 
 export async function equipItem(itemId: string, on: boolean) {
   await requireUser();
-  await createClient().rpc("equip_item", { p_item: String(itemId), p_on: on });
+  await (await createClient()).rpc("equip_item", { p_item: String(itemId), p_on: on });
   revalidatePath("/", "layout");
 }

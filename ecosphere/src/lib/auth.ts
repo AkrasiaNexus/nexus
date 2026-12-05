@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient as createStatelessClient } from "@supabase/supabase-js";
 import { admin } from "./supabase/admin";
@@ -11,7 +12,7 @@ export type CurrentUser = Profile & { school: { name: string } | null };
 // undefined = no session; null = signed in to Supabase but no active EcoSphere profile.
 // cache(): layout + page share one lookup per request instead of two round-trips each.
 const loadUser = cache(async (): Promise<CurrentUser | null | undefined> => {
-  const sb = createClient();
+  const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return undefined;
   const { data } = await sb.from("profiles").select("*, school:schools(name)").eq("id", user.id).maybeSingle();
@@ -29,6 +30,21 @@ export async function requireUser(roles?: Role[]) {
   if (!user) redirect("/login");
   if (roles && !roles.includes(user.role)) redirect("/home");
   return user;
+}
+
+// Fixed-window rate limit backed by the database (works across server instances). True = allowed.
+// record=false only checks; pair it with a recording call on failure (login lockout counts failures only).
+export async function allow(key: string, max: number, windowMinutes: number, record = true) {
+  const { data, error } = await admin().rpc("hit_rate_limit", { p_key: key, p_max: max, p_window: `${windowMinutes} minutes`, p_record: record });
+  return !error && data === true;
+}
+
+// Caller's IP from headers the host sets itself (Vercel / nginx), before the client-appendable x-forwarded-for.
+// IPv6 is cut to its /64: one machine usually owns a whole /64, so per-address limits would be trivial to dodge.
+export async function clientIp() {
+  const h = await headers();
+  const ip = (h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
 }
 
 export async function audit(actorId: string | null, action: string, detail = "") {

@@ -24,13 +24,14 @@ const REF: Record<string, [Tab, React.ReactNode, Tone]> = {
 };
 const OTHER: [Tab, React.ReactNode, Tone] = ["Rewards", <Coins key="i" size={22} />, "gold"];
 
-export default async function History({ searchParams }: { searchParams: { t?: string; d?: string; msg?: string } }) {
+export default async function History(props: { searchParams: Promise<{ t?: string; d?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
   const tab = TABS.find((t) => t === searchParams.t) ?? "All";
   const range = (searchParams.d ?? "30") in RANGES ? (searchParams.d ?? "30") as keyof typeof RANGES : "30";
   const since = range === "all" ? "1970-01-01" : new Date(Date.now() - Number(range) * 86_400_000).toISOString();
   await syncBadges(user.id);
-  const sb = createClient();
+  const sb = await createClient();
   const [ledgerRes, freeRes, listingRes, badgeRes] = await Promise.all([
     sb.from("point_events").select("id, delta, reason, refType, createdAt").eq("userId", user.id).gte("createdAt", since).order("createdAt", { ascending: false }).limit(200),
     // Free claims move no points, so they're not in the ledger.
@@ -63,7 +64,6 @@ export default async function History({ searchParams }: { searchParams: { t?: st
     <>
       <Header title="Activity History" back="/profile" />
       <div className="stagger flex flex-col gap-3 px-5">
-        {searchParams.msg && <p role="status" className="card p-3 text-center text-sm text-leaf">{searchParams.msg.slice(0, 100)}</p>}
         <nav aria-label="Category" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
           {TABS.map((t) => <Link key={t} href={href(t, range)} aria-current={t === tab ? "page" : undefined} className={`chip shrink-0 ${t === tab ? "chip-on" : ""}`}>{t === "Scan" ? "Scans" : t === "Points" ? "EcoCreds" : t}</Link>)}
         </nav>

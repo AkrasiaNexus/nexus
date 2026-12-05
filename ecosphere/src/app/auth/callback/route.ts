@@ -6,9 +6,10 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   const next = url.searchParams.get("next") ?? "/home";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/home"; // no open redirects
+  // No open redirects: the resolved URL must stay on our origin ("/\\evil.com" resolves off-site).
+  const safeNext = new URL(next, url.origin).origin === url.origin ? new URL(next, url.origin).pathname : "/home";
   if (code) {
-    const { error } = await createClient().auth.exchangeCodeForSession(code);
+    const { error } = await (await createClient()).auth.exchangeCodeForSession(code);
     if (!error) {
       const res = NextResponse.redirect(new URL(safeNext, url.origin));
       // Marks this browser as mid-reset so /auth/reset may set a password without the old one (15 min).

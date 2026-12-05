@@ -60,7 +60,7 @@ async function RoleBody({ user }: { user: Me }) {
   const scope = scanScope(user);
 
   if (user.role === "STUDENT") {
-    const [{ count: joinedCount }, week] = await Promise.all([createClient().from("challenge_joins").select("userId", { count: "exact", head: true }).eq("userId", user.id), impactFor(scope, startOf("week"))]);
+    const [{ count: joinedCount }, week] = await Promise.all([(await createClient()).from("challenge_joins").select("userId", { count: "exact", head: true }).eq("userId", user.id), impactFor(scope, startOf("week"))]);
     const joined = joinedCount ?? 0;
     return (
       <>
@@ -87,7 +87,7 @@ async function RoleBody({ user }: { user: Me }) {
   }
 
   if (user.role === "PARENT") {
-    const children = (await createClient().from("profiles").select("id, name, grade").eq("parentId", user.id)).data ?? [];
+    const children = (await (await createClient()).from("profiles").select("id, name, grade").eq("parentId", user.id)).data ?? [];
     const month = await impactFor(scope, startOf("month"));
     return (
       <>
@@ -147,6 +147,7 @@ async function RoleBody({ user }: { user: Me }) {
         <Menu items={[
           { href: "/school", icon: <FileBarChart size={ICON} />, label: "School Reports" },
           { href: "/school/classes", icon: <Users size={ICON} />, label: "Manage Classes" },
+          { href: "/school/students", icon: <ClipboardCheck size={ICON} />, label: "Students & Parents" },
           { href: "/school/staff", icon: <UsersRound size={ICON} />, label: "Manage Staff" },
           { href: "/health", icon: <HeartPulse size={ICON} />, label: "Health & Safety" },
           settings,

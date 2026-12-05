@@ -13,7 +13,8 @@ const ICON: Record<string, [React.ReactNode, Tone]> = {
 };
 const FALLBACK: [React.ReactNode, Tone] = [<Bell key="i" size={22} />, "green"];
 
-export default async function Notifications({ searchParams }: { searchParams: { t?: string } }) {
+export default async function Notifications(props: { searchParams: Promise<{ t?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
   const tab = searchParams.t && searchParams.t in TABS ? searchParams.t : "ALL";
   const feed = await notificationFeed(user);

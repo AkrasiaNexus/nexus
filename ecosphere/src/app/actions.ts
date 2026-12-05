@@ -4,7 +4,7 @@ import { randomBytes } from "crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { audit, requireUser, verifyPassword } from "@/lib/auth";
+import { allow, audit, clientIp, requireUser, verifyPassword } from "@/lib/auth";
 import { admin } from "@/lib/supabase/admin";
 import { RECOVERY_COOKIE, SESSION_ONLY_COOKIE, createClient } from "@/lib/supabase/server";
 import { CLASS_ROLES, COMMUNITY_ROLES, SCHOOL_ROLES, loginSchema, memberIdFor, scanSchema, signupSchema, MAX_LOGIN_FAILS } from "@/lib/validation";
@@ -22,29 +22,36 @@ const ADMIN_ROLES = ["SCHOOL_ADMIN", "SUPER_ADMIN"];
 const BAN_FOREVER = "876000h";
 
 // "Remember me" off → Supabase auth cookies are written as browser-session cookies.
-function setRemember(remember: boolean) {
-  if (remember) cookies().delete(SESSION_ONLY_COOKIE);
-  else cookies().set(SESSION_ONLY_COOKIE, "1", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+async function setRemember(remember: boolean) {
+  const store = await cookies();
+  if (remember) store.delete(SESSION_ONLY_COOKIE);
+  else store.set(SESSION_ONLY_COOKIE, "1", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
 }
 
 // Email links must point at our own site, never at a Host header an attacker could forge.
-const siteUrl = () => {
+const siteUrl = async () => {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
   if (process.env.NODE_ENV === "production") throw new Error("SITE_URL must be set in production");
-  return `http://${headers().get("host")}`;
+  return `http://${(await headers()).get("host")}`;
 };
 
+// Accounts that start disabled until someone accountable approves them. Students too: anyone could otherwise
+// claim to be a student at any school and see classmates.
 const STAFF_ROLES = ["TEACHER", "HEALTH_MONITOR", "SCHOOL_ADMIN", "COMMUNITY_ADMIN"];
+const NEEDS_APPROVAL = [...STAFF_ROLES, "STUDENT"];
 const PLATFORM_APPROVED = ["SCHOOL_ADMIN", "COMMUNITY_ADMIN"]; // approved by a super admin, not a school admin
-const LINK_SENT = "If that student has an account, they've been asked to approve the link in their Settings.";
+const LINK_SENT = "If that student has an account, their school will confirm the link with you.";
 
-// HIGH 1: a parent link is only a request until the student approves it (answerParentRequest).
-async function requestParentLink(parentId: string, parentName: string, childEmail: string) {
+// A parent link is only a request until the child's school admin confirms it (approveParentLink).
+// The child is told and can decline; the parent's free-text name never goes into the notice.
+async function requestParentLink(parentId: string, parentMemberId: string, childEmail: string) {
   const db = admin();
-  const { data: child } = await db.from("profiles").select("id, parentId, pendingParentId").eq("email", childEmail).eq("role", "STUDENT").maybeSingle();
+  const { data: child } = await db.from("profiles").select("id, parentId, pendingParentId, schoolId").eq("email", childEmail).eq("role", "STUDENT").maybeSingle();
   if (!child || child.parentId || child.pendingParentId) return;
   await db.from("profiles").update({ pendingParentId: parentId }).eq("id", child.id);
-  await db.from("notifications").insert({ userId: child.id, kind: "ANNOUNCEMENT", title: `${parentName} wants to link as your parent`, body: "Approve or decline in Settings. Only approve someone you know." });
+  await db.from("notifications").insert({ userId: child.id, kind: "ANNOUNCEMENT", title: "A parent link was requested", body: `Member ${parentMemberId} asked to link as your parent. Your school will check it. If you don't know them, decline in Settings.` });
+  const { data: admins } = await db.from("profiles").select("id").eq("role", "SCHOOL_ADMIN").eq("schoolId", child.schoolId ?? "").eq("active", true);
+  await db.from("notifications").insert((admins ?? []).map((a) => ({ userId: a.id, kind: "ANNOUNCEMENT" as const, title: "Parent link to confirm", body: `Member ${parentMemberId} asked to link to one of your students. Confirm or reject it in School → Students.` })));
 }
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
@@ -53,20 +60,25 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const { email: id, password } = parsed.data;
   const db = admin();
 
-  const since = new Date(Date.now() - 15 * 60_000).toISOString();
-  const { count: fails } = await db.from("audit_logs").select("id", { count: "exact", head: true }).eq("action", "LOGIN_FAIL").eq("detail", id).gte("createdAt", since);
-  if ((fails ?? 0) >= MAX_LOGIN_FAILS) return { error: "Too many attempts. Try again in 15 minutes." };
+  // Attempts are recorded before the password check (so parallel requests can't overrun the limit) and
+  // cleared on success. Per IP+account, per account from anywhere (stops IP rotation), and per IP for failures
+  // only, set high because a whole school can share one IP.
+  const ip = await clientIp();
+  const failKey = `login:${ip}:${id}`, acctKey = `login-acct:${id}`, ipKey = `login-ip:${ip}`;
+  const allowed = (await allow(ipKey, 200, 15, false)) && (await allow(failKey, MAX_LOGIN_FAILS, 15)) && (await allow(acctKey, 20, 60));
+  if (!allowed) return { error: "Too many attempts. Try again later." };
 
   // Member IDs (STU-123456) resolve to the account email server-side; the email never reaches the browser.
   const { data: profile } = await db.from("profiles").select("id, email, role, active").eq(id.includes("@") ? "email" : "memberId", id).maybeSingle();
-  const fail = async (error = "Wrong email/ID or password.") => { await audit(null, "LOGIN_FAIL", id); return { error }; };
+  const fail = async () => { await allow(ipKey, 200, 15); await audit(profile?.id ?? null, "LOGIN_FAIL"); return { error: "Wrong email/ID or password." }; };
   if (!profile?.active) return fail();
   const adminCode = process.env.ADMIN_LOGIN_CODE;
-  if (ADMIN_ROLES.includes(profile.role) && adminCode && fd.get("adminCode") !== adminCode) return fail("Wrong email/ID, password or Admin Code.");
+  if (ADMIN_ROLES.includes(profile.role) && adminCode && fd.get("adminCode") !== adminCode) return fail();
 
-  setRemember(fd.get("remember") === "on");
-  const { error } = await createClient().auth.signInWithPassword({ email: profile.email, password });
+  await setRemember(fd.get("remember") === "on");
+  const { error } = await (await createClient()).auth.signInWithPassword({ email: profile.email, password });
   if (error) return fail();
+  await admin().from("rate_hits").delete().in("key", [failKey, acctKey]);
   await audit(profile.id, "LOGIN");
   redirect("/home");
 }
@@ -76,6 +88,8 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
   const db = admin();
+  // 40/hour: a whole class may sign up together on one school network.
+  if (!(await allow(`signup:${await clientIp()}`, 40, 60))) return { error: "Too many sign-ups from this network. Try again in an hour." };
 
   const { data: closed } = await db.from("settings").select("value").eq("key", "signupsOpen").maybeSingle();
   if (closed?.value === "false") return { error: "New sign-ups are paused right now. Please try again later." };
@@ -89,9 +103,10 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   if (COMMUNITY_ROLES.includes(d.role) && !community) return { error: "Please choose your community." };
 
   // MEDIUM 6: staff and school admins start disabled until their school admin (or a super admin) enables them.
-  const needsApproval = STAFF_ROLES.includes(d.role);
+  const needsApproval = NEEDS_APPROVAL.includes(d.role);
   const { data: created, error } = await db.auth.admin.createUser({ email: d.email, password: d.password, email_confirm: true, ...(needsApproval && { ban_duration: BAN_FOREVER }) });
-  if (error || !created.user) return { error: error?.message.includes("already") ? "That email is already registered." : "Could not create the account. Try again." };
+  // Same message whether or not the email exists, so signup can't be used to check who has an account.
+  if (error || !created.user) return { error: "Could not create the account. Already signed up? Log in or reset your password." };
   const memberId = memberIdFor(d.role);
   const { error: profileError } = await db.from("profiles").insert({
     id: created.user.id, email: d.email, name: d.name, role: d.role, memberId,
@@ -101,7 +116,9 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
     communityId: community?.id ?? null,
     community: community?.name ?? null,
     avatar: { STUDENT: "🧑‍🎓", PARENT: "👪", EMPLOYEE: "🧑‍💼", TEACHER: "🧑‍🏫", HEALTH_MONITOR: "🩺", SCHOOL_ADMIN: "🏫", COMMUNITY: "🌍", COMMUNITY_ADMIN: "🌿" }[d.role],
+    birthDate: d.birthDate,
     active: !needsApproval,
+    pendingApproval: needsApproval,
   });
   if (profileError) {
     await db.auth.admin.deleteUser(created.user.id); // never leave a login without a profile
@@ -110,20 +127,27 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   await db.from("notifications").insert({ userId: created.user.id, kind: "ANNOUNCEMENT", title: "Welcome to EcoSphere AI!", body: `Your EcoSphere ID is ${memberId}. Scan your first item to earn 10 points.` });
   await audit(created.user.id, "SIGNUP", d.role);
   if (needsApproval) {
+    const student = d.role === "STUDENT";
     let approvers = db.from("profiles").select("id").eq("active", true);
-    approvers = PLATFORM_APPROVED.includes(d.role) ? approvers.eq("role", "SUPER_ADMIN") : approvers.eq("role", "SCHOOL_ADMIN").eq("schoolId", d.schoolId ?? "");
+    approvers = PLATFORM_APPROVED.includes(d.role) ? approvers.eq("role", "SUPER_ADMIN")
+      : student ? approvers.eq("schoolId", d.schoolId ?? "").or(`role.eq.SCHOOL_ADMIN,and(role.eq.TEACHER,grade.eq."${(d.grade ?? "").replace(/["\\]/g, "")}")`)
+      : approvers.eq("role", "SCHOOL_ADMIN").eq("schoolId", d.schoolId ?? "");
     const { data: list } = await approvers;
-    await db.from("notifications").insert((list ?? []).map((a) => ({ userId: a.id, kind: "ANNOUNCEMENT" as const, title: "New staff account to approve", body: `${d.name} (${memberId}) signed up as ${d.role.replace("_", " ").toLowerCase()}. Enable them in Manage Staff / Manage Users.` })));
-    return { ok: `Account created (ID ${memberId}). It will work once ${PLATFORM_APPROVED.includes(d.role) ? "the EcoSphere team" : "your school admin"} approves it.` };
+    await db.from("notifications").insert((list ?? []).map((a) => ({ userId: a.id, kind: "ANNOUNCEMENT" as const,
+      title: student ? "New student to approve" : "New staff account to approve",
+      body: student ? `${d.name} (${memberId}, ${d.grade}) wants to join. Approve them in My Class or School → Students if they're really yours.`
+        : `${d.name} (${memberId}) signed up as ${d.role.replace("_", " ").toLowerCase()}. Enable them in Manage Staff / Manage Users.` })));
+    const by = PLATFORM_APPROVED.includes(d.role) ? "the EcoSphere team" : student ? "your teacher or school" : "your school admin";
+    return { ok: `Account created (ID ${memberId}). You can log in once ${by} approves it.` };
   }
-  if (d.role === "PARENT" && d.childEmail) await requestParentLink(created.user.id, d.name, d.childEmail);
-  setRemember(true);
-  await createClient().auth.signInWithPassword({ email: d.email, password: d.password });
+  if (d.role === "PARENT" && d.childEmail) await requestParentLink(created.user.id, memberId, d.childEmail);
+  await setRemember(true);
+  await (await createClient()).auth.signInWithPassword({ email: d.email, password: d.password });
   redirect("/home");
 }
 
 export async function logout() {
-  await createClient().auth.signOut();
+  await (await createClient()).auth.signOut();
   redirect("/");
 }
 
@@ -132,7 +156,7 @@ export async function saveScan(input: unknown): Promise<FormState & { points?: n
   const parsed = scanSchema.safeParse(input);
   if (!parsed.success) return { error: "Invalid scan." };
   const { label, wasteType, confidence, weightKg, feedback } = parsed.data;
-  const sb = createClient();
+  const sb = await createClient();
   const { data: points, error } = await sb.rpc("log_scan", { p_label: label, p_type: wasteType, p_confidence: confidence, p_weight: weightKg });
   if (error) return { error: error.message.includes("limit") ? "Scan limit reached for this hour. Take a break! 🌿" : "Could not save the scan." };
   // Best effort: a failed feedback write must never cost the user their scan.
@@ -144,8 +168,8 @@ export async function saveScan(input: unknown): Promise<FormState & { points?: n
 
 export async function redeem(listingId: string): Promise<FormState> {
   const user = await requireUser();
-  const { data, error } = await createClient().rpc("redeem", { p_listing: String(listingId) });
-  if (error) return { error: error.message };
+  const { data, error } = await (await createClient()).rpc("redeem", { p_listing: String(listingId) });
+  if (error) return { error: ["No longer available.", "That's your own listing.", "Not enough EcoCreds."].find((m) => error.message.includes(m)) ?? "Could not complete that. Try again." };
   await syncBadges(user.id);
   revalidatePath("/", "layout");
   return { ok: data as string };
@@ -153,7 +177,7 @@ export async function redeem(listingId: string): Promise<FormState> {
 
 export async function joinChallenge(challengeId: string) {
   const user = await requireUser();
-  const { data: challenge } = await createClient().from("challenges").select("id, endsAt").eq("id", String(challengeId)).maybeSingle();
+  const { data: challenge } = await (await createClient()).from("challenges").select("id, endsAt").eq("id", String(challengeId)).maybeSingle();
   if (!challenge || new Date(challenge.endsAt) < new Date()) return;
   // Server-side insert: joinedAt is always "now", so past scans can't count toward a challenge.
   await admin().from("challenge_joins").upsert({ userId: user.id, challengeId: challenge.id }, { ignoreDuplicates: true });
@@ -162,7 +186,7 @@ export async function joinChallenge(challengeId: string) {
 
 export async function claimChallenge(challengeId: string) {
   const user = await requireUser();
-  await createClient().rpc("claim_challenge", { p_challenge: String(challengeId) });
+  await (await createClient()).rpc("claim_challenge", { p_challenge: String(challengeId) });
   await syncBadges(user.id);
   revalidatePath("/", "layout");
 }
@@ -209,8 +233,9 @@ export async function linkChild(_: FormState, fd: FormData): Promise<FormState> 
   const parent = await requireUser(["PARENT"]);
   const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 120);
   if (!email.includes("@")) return { error: "Enter your child's EcoSphere email." };
-  await requestParentLink(parent.id, parent.name, email);
-  await audit(parent.id, "LINK_CHILD_REQUEST", email);
+  if (!(await allow(`link:${parent.id}`, 5, 60 * 24))) return { error: "Too many link requests today." };
+  await requestParentLink(parent.id, parent.memberId, email);
+  await audit(parent.id, "LINK_CHILD_REQUEST");
   return { ok: LINK_SENT };
 }
 
@@ -221,11 +246,11 @@ export async function requestReset(_: FormState, fd: FormData): Promise<FormStat
   const generic = { ok: "If that account exists, we've emailed a link to reset your password. Check your inbox (and spam)." };
   if (key.length < 3) return { error: "Enter your email or ID." };
   const db = admin();
-  const { count } = await db.from("audit_logs").select("id", { count: "exact", head: true }).eq("action", "RESET_REQUEST").eq("detail", key).gte("createdAt", new Date(Date.now() - 3_600_000).toISOString());
-  if ((count ?? 0) >= 3) return generic;
-  await audit(null, "RESET_REQUEST", key);
+    // Per IP+account so a stranger can't use up someone else's resets; the per-account cap only stops email floods.
+  const ip = await clientIp();
+  if (!(await allow(`reset-ip:${ip}`, 10, 60)) || !(await allow(`reset:${ip}:${key}`, 3, 60)) || !(await allow(`reset:${key}`, 10, 60))) return generic;
   const { data: user } = await db.from("profiles").select("email").eq(key.includes("@") ? "email" : "memberId", key).maybeSingle();
-  if (user) await createClient().auth.resetPasswordForEmail(user.email, { redirectTo: `${siteUrl()}/auth/callback?next=/auth/reset` });
+  if (user) await (await createClient()).auth.resetPasswordForEmail(user.email, { redirectTo: `${await siteUrl()}/auth/callback?next=/auth/reset` });
   return generic;
 }
 
@@ -259,7 +284,8 @@ export async function updateSettings(_: FormState, fd: FormData): Promise<FormSt
     const { error } = await admin().auth.admin.updateUserById(user.id, { password: next });
     if (error) return { error: "Could not change the password." };
   }
-  await admin().from("profiles").update({ name }).eq("id", user.id);
+  // Students can't rename themselves: a name is shown to classmates and was checked when the school approved them.
+  if (user.role !== "STUDENT") await admin().from("profiles").update({ name }).eq("id", user.id);
   await audit(user.id, next ? "PASSWORD_CHANGED" : "PROFILE_UPDATED");
   revalidatePath("/", "layout");
   return { ok: next ? "Saved. Password changed." : "Saved." };
@@ -286,20 +312,73 @@ export async function setNewPassword(_: FormState, fd: FormData): Promise<FormSt
   const password = String(fd.get("password") ?? "");
   if (password.length < 8 || password.length > 200) return { error: "Password must be at least 8 characters." };
   // Only right after following a reset email (auth/callback sets this short-lived cookie).
-  if (cookies().get(RECOVERY_COOKIE)?.value !== "1") return { error: "This reset link has expired. Request a new one." };
-  const sb = createClient();
+  if ((await cookies()).get(RECOVERY_COOKIE)?.value !== "1") return { error: "This reset link has expired. Request a new one." };
+  const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return { error: "This reset link has expired. Request a new one." };
   const { error } = await sb.auth.updateUser({ password });
   if (error) return { error: "Could not save the password. Try a different one." };
-  cookies().delete(RECOVERY_COOKIE);
+  (await cookies()).delete(RECOVERY_COOKIE);
   await audit(user.id, "PASSWORD_RESET_EMAIL");
   redirect("/home");
 }
 
-export async function answerParentRequest(accept: boolean) {
+// Students can only decline a parent request; the school admin confirms real ones (approveParentLink).
+export async function answerParentRequest() {
   const user = await requireUser(["STUDENT"]);
-  await createClient().rpc("answer_parent_request", { p_accept: accept });
-  await audit(user.id, accept ? "PARENT_LINK_APPROVED" : "PARENT_LINK_DECLINED");
+  await (await createClient()).rpc("answer_parent_request", { p_accept: false });
+  await audit(user.id, "PARENT_LINK_DECLINED");
   revalidatePath("/settings");
+}
+
+// School admin confirms or rejects a pending parent link for one of their students.
+// Bound to the parent shown on screen: if the pending request changed meanwhile, nothing happens.
+export async function approveParentLink(childId: string, parentId: string, accept: boolean) {
+  const me = await requireUser(["SCHOOL_ADMIN"]);
+  const db = admin();
+  const { data: child } = await db.from("profiles").select("id, schoolId, pendingParentId, memberId").eq("id", String(childId)).eq("role", "STUDENT").maybeSingle();
+  if (!child || child.pendingParentId !== String(parentId) || !me.schoolId || child.schoolId !== me.schoolId) return;
+  const { data: parent } = await db.from("profiles").select("role, active, memberId").eq("id", child.pendingParentId).maybeSingle();
+  if (accept && (parent?.role !== "PARENT" || !parent.active)) return;
+  const { data: changed } = await db.from("profiles").update({ parentId: accept ? child.pendingParentId : null, pendingParentId: null })
+    .eq("id", child.id).eq("pendingParentId", child.pendingParentId).select("id");
+  if (!changed?.length) return;
+  await db.from("notifications").insert({ userId: child.pendingParentId, kind: "ANNOUNCEMENT", title: accept ? "Parent link confirmed" : "Parent link not confirmed",
+    body: accept ? "The school confirmed you as a parent. Open Child to see their progress." : "The school could not confirm this link. Contact the school office." });
+  // Actor's member ID in the detail too: it survives even if the actor's account is later deleted.
+  await audit(me.id, accept ? "PARENT_LINK_APPROVED" : "PARENT_LINK_REJECTED", `${child.memberId} parent=${parent?.memberId} by=${me.memberId}`);
+  revalidatePath("/school/students");
+}
+
+// Teacher (own class) or school admin approves a student who signed up. The approver confirms the school
+// holds the parent/guardian consent it needs for this child (school-authorised consent, COPPA/DPDP).
+export async function approveStudent(userId: string, fd: FormData) {
+  const me = await requireUser(["TEACHER", "SCHOOL_ADMIN"]);
+  if (fd.get("consent") !== "on") return;
+  const s = await pendingStudentFor(me, userId);
+  if (!s) return;
+  await admin().from("profiles").update({ pendingApproval: false }).eq("id", s.id);
+  await setActive(s.id, true);
+  await audit(me.id, "STUDENT_APPROVED", `${s.memberId} consent=school by=${me.memberId}`);
+  revalidatePath("/teacher");
+  revalidatePath("/school/students");
+}
+
+// A student still waiting for approval (not a suspended one) in the approver's school, and class for teachers.
+async function pendingStudentFor(me: { schoolId: string | null; role: string; grade: string | null }, userId: string) {
+  const { data: s } = await admin().from("profiles").select("id, role, active, pendingApproval, schoolId, grade, memberId").eq("id", String(userId)).maybeSingle();
+  if (!s || s.role !== "STUDENT" || s.active || !s.pendingApproval || !me.schoolId || s.schoolId !== me.schoolId) return null;
+  if (me.role === "TEACHER" && s.grade !== me.grade) return null;
+  return s;
+}
+
+// Reject = remove the sign-up entirely (nothing was ever visible to anyone).
+export async function rejectStudent(userId: string) {
+  const me = await requireUser(["TEACHER", "SCHOOL_ADMIN"]);
+  const s = await pendingStudentFor(me, userId);
+  if (!s) return;
+  const { error } = await admin().auth.admin.deleteUser(s.id);
+  if (!error) await audit(me.id, "STUDENT_REJECTED", `${s.memberId} by=${me.memberId}`);
+  revalidatePath("/teacher");
+  revalidatePath("/school/students");
 }

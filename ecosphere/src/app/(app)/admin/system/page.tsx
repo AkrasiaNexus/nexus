@@ -10,7 +10,7 @@ export default async function SystemSettings() {
   await requireUser(["SUPER_ADMIN"]);
   const day = new Date(Date.now() - 86_400_000);
   const started = Date.now();
-  const sb = createClient();
+  const sb = await createClient();
   const n = (r: { count: number | null }) => r.count ?? 0;
   const since = day.toISOString();
   const [usersR, activeR, scansR, loginsR, failsR, settingR] = await Promise.all([

@@ -7,11 +7,12 @@ import { Header } from "@/components/ui";
 
 const CATS = ["All", "Reuse", "Donate", "Others"];
 
-export default async function Marketplace({ searchParams }: { searchParams: { c?: string; q?: string } }) {
+export default async function Marketplace(props: { searchParams: Promise<{ c?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
   const cat = CATS.includes(searchParams.c ?? "") ? searchParams.c! : "All";
   const q = (searchParams.q ?? "").slice(0, 60);
-  let query = createClient().from("listings").select("*").eq("active", true).eq("status", "APPROVED");
+  let query = (await createClient()).from("listings").select("*").eq("active", true).eq("status", "APPROVED");
   if (cat !== "All") query = query.eq("category", cat);
   if (q) query = query.ilike("title", `%${q.replace(/[%_\\]/g, "\\$&")}%`);
   // Eco rewards first (no owner), then peer listings, each in insertion order.

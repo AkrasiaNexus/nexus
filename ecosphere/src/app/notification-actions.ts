@@ -11,7 +11,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 // RLS: only notifications the user can see come back, and reads can only be written for themselves.
 async function markRead(ids: string[]) {
   const user = await requireUser();
-  const sb = createClient();
+  const sb = await createClient();
   const { data } = await sb.from("notifications").select("id").in("id", ids.filter((i) => UUID.test(i)).slice(0, 100));
   if (data?.length) await sb.from("notification_reads").upsert(data.map((n) => ({ userId: user.id, notificationId: n.id })), { ignoreDuplicates: true });
   revalidatePath("/notifications");

@@ -12,7 +12,8 @@ import { Critter } from "@/components/Critter";
 
 const roleLabel = (r: string) => r.replace("_", " ").toLowerCase();
 
-export default async function UserDetail({ params }: { params: { id: string } }) {
+export default async function UserDetail(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const me = await requireUser(["SUPER_ADMIN"]);
   const db = admin(); // super admin only (checked above)
   const [{ data: u }, { data: schools }, { data: communities }, { data: ledger }, { count: scans }] = await Promise.all([

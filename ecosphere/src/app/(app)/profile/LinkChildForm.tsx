@@ -1,10 +1,10 @@
 "use client";
 
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { linkChild } from "../../actions";
 
 export function LinkChildForm() {
-  const [state, action] = useFormState(linkChild, undefined);
+  const [state, action] = useActionState(linkChild, undefined);
   return (
     <form action={action} className="space-y-1">
       <div className="flex gap-2">

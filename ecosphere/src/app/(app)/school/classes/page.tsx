@@ -11,7 +11,7 @@ const DOT = { OK: "🟢", WATCH: "🟡", ACTION: "🔴" };
 
 export default async function ManageClasses() {
   const admin = await requireUser(["SCHOOL_ADMIN"]);
-  const sb = createClient();
+  const sb = await createClient();
   const since = startOf("month");
   const people = ((await sb.from("profiles").select("*, scans(wasteType, weightKg, createdAt)").eq("schoolId", admin.schoolId ?? "").in("role", ["STUDENT", "TEACHER", "HEALTH_MONITOR"])).data ?? [])
     .map((p) => ({ ...p, scans: (p.scans ?? []).filter((x: { createdAt: string }) => new Date(x.createdAt) >= since) }));

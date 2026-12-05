@@ -7,7 +7,7 @@ import { Critter } from "@/components/Critter";
 
 export default async function ManageStaff() {
   const admin = await requireUser(["SCHOOL_ADMIN"]);
-  const staff = (await createClient().from("profiles").select("*").eq("schoolId", admin.schoolId ?? "").in("role", ["TEACHER", "HEALTH_MONITOR"]).order("name")).data ?? [];
+  const staff = (await (await createClient()).from("profiles").select("*").eq("schoolId", admin.schoolId ?? "").in("role", ["TEACHER", "HEALTH_MONITOR"]).order("name")).data ?? [];
   return (
     <>
       <Header title="Manage Staff" back="/profile" />

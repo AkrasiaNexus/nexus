@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { Header } from "@/components/ui";
 import { createListing } from "../../../feature-actions";
 import { CONDITION_LABEL } from "@/lib/listing";
@@ -10,7 +10,7 @@ import { ItemArt } from "@/components/ItemArt";
 const EMOJIS = ["📦", "📚", "👕", "🧸", "🪑", "🚲", "🔌", "🪴", "🎒", "🍳"];
 
 export default function NewListing() {
-  const [state, action] = useFormState(createListing, undefined);
+  const [state, action] = useActionState(createListing, undefined);
   const [kind, setKind] = useState("DONATE");
   return (
     <>

@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const user = await currentUser();
   if (!user || !["SUPER_ADMIN", "SCHOOL_ADMIN", "TEACHER"].includes(user.role)) return new Response("Forbidden", { status: 403 });
   const type = TYPES.find((t) => t === new URL(req.url).searchParams.get("type")) ?? "scans";
-  const sb = createClient();
+  const sb = await createClient();
 
   let rows: Record<string, unknown>[];
   if (type === "scans") {

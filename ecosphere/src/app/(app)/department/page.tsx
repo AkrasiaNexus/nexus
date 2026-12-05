@@ -8,7 +8,7 @@ export default async function Department() {
   const me = await requireUser(["EMPLOYEE"]);
   const department = me.department ?? "General";
   const [colleagueRes, month] = await Promise.all([
-    createClient().from("public_profiles").select("id, name, points, avatar").eq("role", "EMPLOYEE").eq("department", me.department ?? "").order("points", { ascending: false }),
+    (await createClient()).from("public_profiles").select("id, name, points, avatar").eq("role", "EMPLOYEE").eq("department", me.department ?? "").order("points", { ascending: false }),
     impactFor("department", startOf("month")),
   ]);
   const colleagues = (colleagueRes.data ?? []) as { id: string; name: string; points: number; avatar: string }[];

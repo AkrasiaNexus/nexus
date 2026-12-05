@@ -13,6 +13,14 @@ export const memberIdFor = (role: string) => `${ID_PREFIX[role]}-${randomInt(100
 const email = z.string().trim().toLowerCase().email().max(120);
 
 // Log in with email or member ID (e.g. STU-123456).
+// Whole years old on `today` (dates as YYYY-MM-DD). NaN for an invalid date.
+export function ageOn(birthDate: string, today = new Date()) {
+  const b = new Date(`${birthDate}T00:00:00Z`);
+  if (Number.isNaN(b.getTime()) || b.toISOString().slice(0, 10) !== birthDate) return NaN;
+  const [y, m, d] = [today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()];
+  return y - b.getUTCFullYear() - (m < b.getUTCMonth() || (m === b.getUTCMonth() && d < b.getUTCDate()) ? 1 : 0);
+}
+
 export const loginSchema = z.object({ email: z.string().trim().min(3).max(120).transform((v) => (v.includes("@") ? v.toLowerCase() : v.toUpperCase())), password: z.string().min(1).max(200) });
 
 export const signupSchema = z
@@ -28,7 +36,11 @@ export const signupSchema = z
     communityId: z.string().uuid().optional(),
     childEmail: z.string().trim().toLowerCase().email().max(120).optional().or(z.literal("")),
     adminCode: z.string().max(60).optional(),
+    birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Please enter your date of birth"),
   })
+  .refine((d) => { const a = ageOn(d.birthDate); return a >= 5 && a <= 120; }, { message: "Please enter your real date of birth", path: ["birthDate"] })
+  // Under-18s are children in law (India DPDP; COPPA under 13): they join only through their school, which approves them.
+  .refine((d) => ageOn(d.birthDate) >= 18 || d.role === "STUDENT", { message: "Under 18? Join as a Student so your school can set you up.", path: ["role"] })
   .refine((d) => !SCHOOL_ROLES.includes(d.role) || !!d.schoolId, { message: "Please choose a school", path: ["schoolId"] })
   .refine((d) => !CLASS_ROLES.includes(d.role) || !!d.grade, { message: "Please enter your class", path: ["grade"] })
   .refine((d) => !COMMUNITY_ROLES.includes(d.role) || !!d.communityId, { message: "Please choose your community", path: ["communityId"] });

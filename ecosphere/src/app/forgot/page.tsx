@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { requestReset } from "../actions";
 import { LeafLogo } from "@/components/art";
 
 export default function Forgot() {
-  const [state, action] = useFormState(requestReset, undefined);
+  const [state, action] = useActionState(requestReset, undefined);
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-6 py-8">
       <Link href="/login" aria-label="Back" className="-ml-2 w-fit rounded-full p-2 hover:bg-card"><ChevronLeft /></Link>

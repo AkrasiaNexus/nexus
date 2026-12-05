@@ -21,11 +21,8 @@ export default async function SettingsPage() {
         {pendingParent && (
           <section role="alert" className="card space-y-3 border-gold/40 p-4">
             <p className="text-sm"><b>{pendingParent.name}</b> asked to link as your parent. They&apos;d see your scans, tasks and classroom health alerts.</p>
-            <p className="text-xs text-white/60">Only approve someone you know.</p>
-            <div className="flex gap-2">
-              <form action={answerParentRequest.bind(null, true)} className="flex-1"><button className="btn w-full py-2 text-sm">Approve</button></form>
-              <form action={answerParentRequest.bind(null, false)} className="flex-1"><button className="btn-ghost w-full py-2 text-sm">Decline</button></form>
-            </div>
+            <p className="text-xs text-white/60">Your school checks every link before it works. If you don&apos;t know this person, decline and tell a teacher.</p>
+            <form action={answerParentRequest}><button className="btn-ghost w-full py-2 text-sm">Decline</button></form>
           </section>
         )}
         <ActionForm id="notifications" action={setMutedKinds} submit="Save notification preferences">

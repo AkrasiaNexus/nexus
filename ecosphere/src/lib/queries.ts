@@ -37,14 +37,14 @@ export const startOf = (period: "week" | "month" | "year") => {
 type ScanRow = { wasteType: WasteType; weightKg: number; createdAt: string };
 
 export async function impactFor(scope: Scope, since?: Date, until?: Date) {
-  const { data } = await createClient().rpc("scans_in_scope", { p_scope: scope, p_since: since?.toISOString() ?? null, p_until: until?.toISOString() ?? null });
+  const { data } = await (await createClient()).rpc("scans_in_scope", { p_scope: scope, p_since: since?.toISOString() ?? null, p_until: until?.toISOString() ?? null });
   const scans = withDates(data as ScanRow[] | null, "createdAt");
   return { scans, ...impact(scans) };
 }
 
 // One person's scans (row-level security decides whether the caller may see them).
 export async function impactForUser(userId: string, since?: Date) {
-  let q = createClient().from("scans").select("wasteType, weightKg, createdAt").eq("userId", userId);
+  let q = (await createClient()).from("scans").select("wasteType, weightKg, createdAt").eq("userId", userId);
   if (since) q = q.gte("createdAt", since.toISOString());
   const scans = withDates((await q).data as ScanRow[] | null, "createdAt");
   return { scans, ...impact(scans) };
@@ -63,7 +63,7 @@ export function dailySeries(scans: { weightKg: number; createdAt: Date }[], days
 }
 
 export async function visibleNotifications(userId: string, take = 30) {
-  const { data } = await createClient().from("notifications").select("*").or(`userId.eq.${userId},userId.is.null`).order("createdAt", { ascending: false }).limit(take);
+  const { data } = await (await createClient()).from("notifications").select("*").or(`userId.eq.${userId},userId.is.null`).order("createdAt", { ascending: false }).limit(take);
   return withDates(data as { id: string; kind: string; title: string; body: string; createdAt: string; userId: string | null }[] | null, "createdAt");
 }
 
@@ -72,7 +72,7 @@ export async function notificationFeed(user: { id: string; mutedKinds?: string[]
   const muted = new Set(user.mutedKinds ?? []);
   const items = (await visibleNotifications(user.id, take)).filter((n) => !muted.has(n.kind));
   const { data: reads } = items.length
-    ? await createClient().from("notification_reads").select("notificationId").eq("userId", user.id).in("notificationId", items.map((n) => n.id))
+    ? await (await createClient()).from("notification_reads").select("notificationId").eq("userId", user.id).in("notificationId", items.map((n) => n.id))
     : { data: [] };
   const read = new Set((reads ?? []).map((r) => r.notificationId as string));
   return items.map((n) => ({ ...n, read: read.has(n.id) }));
@@ -99,7 +99,7 @@ export async function syncBadges(userId: string) {
 export async function publicNames(ids: (string | null | undefined)[]) {
   const unique = Array.from(new Set(ids.filter(Boolean))) as string[];
   if (!unique.length) return new Map<string, { name: string; avatar: string }>();
-  const { data } = await createClient().from("public_profiles").select("id, name, avatar").in("id", unique);
+  const { data } = await (await createClient()).from("public_profiles").select("id, name, avatar").in("id", unique);
   return new Map((data ?? []).map((p) => [p.id as string, { name: p.name as string, avatar: p.avatar as string }]));
 }
 
@@ -107,7 +107,7 @@ export type AdminFilters = { school?: string; community?: string; cls?: string; 
 
 // Admin analytics (super admin: any filter; school admin: pinned to their school in SQL).
 export async function impactFiltered(f: AdminFilters, since?: Date, until?: Date) {
-  const { data } = await createClient().rpc("scans_filtered", {
+  const { data } = await (await createClient()).rpc("scans_filtered", {
     p_school: f.school || null, p_community: f.community || null, p_class: f.cls || null, p_role: f.role || null,
     p_since: since?.toISOString() ?? null, p_until: until?.toISOString() ?? null,
   });
@@ -119,7 +119,7 @@ export async function impactFiltered(f: AdminFilters, since?: Date, until?: Date
 export async function cosmeticsFor(p: { equippedBackground?: string | null; equippedBorder?: string | null; equippedSticker?: string | null }) {
   const ids = [p.equippedBackground, p.equippedBorder, p.equippedSticker].filter(Boolean) as string[];
   if (!ids.length) return {};
-  const { data } = await createClient().from("reward_items").select("id, value").in("id", ids);
+  const { data } = await (await createClient()).from("reward_items").select("id, value").in("id", ids);
   const v = (id?: string | null) => (data ?? []).find((i) => i.id === id)?.value ?? null;
   return { background: v(p.equippedBackground), border: v(p.equippedBorder), sticker: v(p.equippedSticker) };
 }

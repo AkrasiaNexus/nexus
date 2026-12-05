@@ -6,12 +6,13 @@ import { Header, timeAgo } from "@/components/ui";
 const RANGES = { "1": "24 hours", "7": "7 days", "30": "30 days", all: "All time" } as const;
 const GROUPS: Record<string, string> = { "": "All actions", LOGIN: "Sign-ins", USER: "Users", LISTING: "Marketplace", POINTS: "Points", SETTING: "Settings", CHALLENGE: "Challenges", BROADCAST: "Broadcasts" };
 
-export default async function AuditLogs({ searchParams: sp }: { searchParams: { q?: string; a?: string; d?: string } }) {
+export default async function AuditLogs(props: { searchParams: Promise<{ q?: string; a?: string; d?: string }> }) {
+  const sp = await props.searchParams;
   await requireUser(["SUPER_ADMIN"]);
   const q = (sp.q ?? "").replace(/[%_,()\\]/g, "").slice(0, 60); // strip filter syntax characters
   const group = sp.a && sp.a in GROUPS ? sp.a : "";
   const range = sp.d && sp.d in RANGES ? sp.d : "7";
-  let query = createClient().from("audit_logs").select("*").order("createdAt", { ascending: false }).limit(200);
+  let query = (await createClient()).from("audit_logs").select("*").order("createdAt", { ascending: false }).limit(200);
   if (q) query = query.or(`action.ilike.%${q}%,detail.ilike.%${q}%`);
   if (group) query = query.ilike("action", `${group}%`);
   if (range !== "all") query = query.gte("createdAt", new Date(Date.now() - Number(range) * 86_400_000).toISOString());

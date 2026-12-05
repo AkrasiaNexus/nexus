@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { Briefcase, ChevronLeft, Crown, GraduationCap, HeartPulse, Presentation, School, Users, UsersRound, Sprout } from "lucide-react";
 import { signup } from "../actions";
 
@@ -29,7 +29,7 @@ type Option = { id: string; name: string };
 export function SignupForm({ schools, communities }: { schools: Option[]; communities: Option[] }) {
   const [role, setRole] = useState<string>("STUDENT");
   const [step, setStep] = useState(1);
-  const [state, action] = useFormState(signup, undefined);
+  const [state, action] = useActionState(signup, undefined);
   const router = useRouter();
   const needsSchool = ["STUDENT", "TEACHER", "HEALTH_MONITOR", "SCHOOL_ADMIN"].includes(role);
   const needsClass = ["STUDENT", "TEACHER", "HEALTH_MONITOR"].includes(role);
@@ -65,6 +65,9 @@ export function SignupForm({ schools, communities }: { schools: Option[]; commun
         <input name="name" required minLength={2} placeholder="Full name" className="input" aria-label="Full name" />
         <input name="email" type="email" required placeholder="Email" className="input" aria-label="Email" autoComplete="email" />
         <input name="password" type="password" required minLength={8} placeholder="Password (8+ characters)" className="input" aria-label="Password" autoComplete="new-password" />
+        <label className="block text-xs text-mute">Date of birth
+          <input name="birthDate" type="date" required max={new Date().toISOString().slice(0, 10)} className="input mt-1" autoComplete="bday" />
+        </label>
         {needsSchool && (
           <select name="schoolId" required className="input" aria-label="School" defaultValue="">
             <option value="" disabled>Choose your school</option>
@@ -83,6 +86,8 @@ export function SignupForm({ schools, communities }: { schools: Option[]; commun
         )}
         {role === "COMMUNITY_ADMIN" && <input name="adminCode" required placeholder="Admin code" className="input" aria-label="Admin code" />}
         {role === "SCHOOL_ADMIN" && <input name="adminCode" required placeholder="Admin code" className="input" aria-label="Admin code" />}
+        {role === "STUDENT" && <p className="text-xs text-white/60">Your teacher or school approves your account before you can log in. Under 18? Your school looks after your parent or guardian&apos;s consent.</p>}
+        <p className="text-xs text-white/60">By signing up you agree to the <Link href="/legal#terms" className="text-leaf underline">Terms</Link> and <Link href="/legal#privacy" className="text-leaf underline">Privacy Policy</Link>.</p>
         {state?.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}
         {state?.ok && <p role="status" className="text-sm text-leaf">{state.ok}</p>}
         <Submit />

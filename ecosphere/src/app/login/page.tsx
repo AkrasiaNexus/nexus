@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { login } from "../actions";
 import { LeafLogo } from "@/components/art";
@@ -19,7 +19,7 @@ function Submit() {
 }
 
 export default function Login() {
-  const [state, action] = useFormState(login, undefined);
+  const [state, action] = useActionState(login, undefined);
   const [show, setShow] = useState(false);
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 px-6 pb-10 pt-20">

@@ -15,7 +15,7 @@ const sel = (name: string, opts: string[], def?: string) => (
 export default async function Health() {
   const user = await requireUser(["HEALTH_MONITOR", "TEACHER", "SCHOOL_ADMIN", "STUDENT", "PARENT"]);
   // Which (school, class) pairs this user may see.
-  const sb = createClient();
+  const sb = await createClient();
   const people = user.role === "PARENT"
     ? (await sb.from("profiles").select("schoolId, grade").eq("parentId", user.id)).data ?? []
     : user.role === "SCHOOL_ADMIN"

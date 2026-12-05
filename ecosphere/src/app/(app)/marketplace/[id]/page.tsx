@@ -12,9 +12,10 @@ import { closeListing, reportListing } from "../../../feature-actions";
 
 const KIND: Record<string, string> = { REWARD: "Eco reward", SELL: "Second-hand", DONATE: "Free · donated", EXCHANGE: "Swap" };
 
-export default async function Item({ params }: { params: { id: string } }) {
+export default async function Item(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await requireUser();
-  const { data: row } = await createClient().from("listings").select("*").eq("id", params.id).maybeSingle();
+  const { data: row } = await (await createClient()).from("listings").select("*").eq("id", params.id).maybeSingle();
   if (!row || !row.active) notFound();
   const it = { ...row, owner: row.ownerId ? (await publicNames([row.ownerId])).get(row.ownerId) ?? null : null };
   const mine = it.ownerId === user.id;

@@ -1,11 +1,11 @@
 "use client";
 
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { LeafLogo } from "@/components/art";
 import { setNewPassword } from "../../actions";
 
 export default function ResetPassword() {
-  const [state, action] = useFormState(setNewPassword, undefined);
+  const [state, action] = useActionState(setNewPassword, undefined);
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-6 pb-10 pt-20">
       <div className="flex flex-col items-center gap-3 text-center">

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { scanSchema, signupSchema } from "@/lib/validation";
+import { ageOn, scanSchema, signupSchema } from "@/lib/validation";
 import { earnedBadges, goalPercent } from "@/lib/rewards";
 
-const base = { name: "Test User", email: "T@X.com", password: "longenough" };
+const base = { name: "Test User", email: "T@X.com", password: "longenough", birthDate: "1990-05-20" };
+const child = { ...base, birthDate: `${new Date().getUTCFullYear() - 11}-01-01` };
 
 describe("signupSchema", () => {
   it("normalises email", () => {
@@ -17,8 +18,26 @@ describe("signupSchema", () => {
     expect(signupSchema.safeParse({ ...base, role: "STUDENT", schoolId: "abc" }).success).toBe(false); // class missing
     expect(signupSchema.safeParse({ ...base, role: "STUDENT", schoolId: "abc", grade: "Class 10" }).success).toBe(true);
   });
+  it("lets under-18s join only as students (school-approved)", () => {
+    expect(signupSchema.safeParse({ ...child, role: "COMMUNITY", communityId: "11111111-1111-4111-8111-111111111111" }).success).toBe(false);
+    expect(signupSchema.safeParse({ ...child, role: "STUDENT", schoolId: "abc", grade: "Class 6" }).success).toBe(true);
+  });
+  it("requires a real date of birth", () => {
+    expect(signupSchema.safeParse({ ...base, role: "PARENT", birthDate: undefined }).success).toBe(false);
+    expect(signupSchema.safeParse({ ...base, role: "PARENT", birthDate: "2020-02-30" }).success).toBe(false);
+    expect(signupSchema.safeParse({ ...base, role: "PARENT", birthDate: "1800-01-01" }).success).toBe(false);
+  });
   it("rejects short passwords", () => {
     expect(signupSchema.safeParse({ ...base, role: "PARENT", password: "short" }).success).toBe(false);
+  });
+});
+
+describe("ageOn", () => {
+  it("counts whole years, birthday inclusive", () => {
+    const today = new Date("2026-06-15T12:00:00Z");
+    expect(ageOn("2008-06-15", today)).toBe(18);
+    expect(ageOn("2008-06-16", today)).toBe(17);
+    expect(ageOn("not-a-date", today)).toBeNaN();
   });
 });
 

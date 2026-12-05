@@ -66,7 +66,7 @@ export async function reportListing(listingId: string, _: FormState, fd: FormDat
   const parsed = reportSchema.safeParse(formObject(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = admin();
-  const { data: listing } = await createClient().from("listings").select("id, title").eq("id", String(listingId)).maybeSingle(); // RLS: must be visible to the reporter
+  const { data: listing } = await (await createClient()).from("listings").select("id, title").eq("id", String(listingId)).maybeSingle(); // RLS: must be visible to the reporter
   if (!listing) return { error: "Listing not found." };
   const { count } = await db.from("listing_reports").select("id", { count: "exact", head: true }).eq("reporterId", user.id).eq("listingId", listing.id);
   if ((count ?? 0) > 0) return { ok: "You've already reported this listing. Thanks!" };
@@ -93,6 +93,7 @@ export async function createTask(_: FormState, fd: FormData): Promise<FormState>
     .select().single();
   if (error) return { error: "Could not create the task." };
   await notifySchool(teacher.schoolId, { kind: "TASK", title: `New task: ${task.title}`, body: `Due ${new Date(task.dueAt).toLocaleDateString()} · +${task.points} EC` }, teacher.grade);
+  await audit(teacher.id, "TASK_CREATED", `${task.id} +${task.points}`);
   revalidatePath("/teacher");
   return { ok: "Task assigned to your class." };
 }
@@ -100,15 +101,16 @@ export async function createTask(_: FormState, fd: FormData): Promise<FormState>
 export async function markTaskDone(taskId: string) {
   const student = await requireUser(["STUDENT"]);
   // Row-level security only returns tasks for the student's own class.
-  const { data: task } = await createClient().from("tasks").select("id, schoolId, className").eq("id", String(taskId)).maybeSingle();
+  const { data: task } = await (await createClient()).from("tasks").select("id, schoolId, className").eq("id", String(taskId)).maybeSingle();
   if (!task || task.schoolId !== student.schoolId || task.className !== student.grade) return;
   await admin().from("task_dones").upsert({ taskId: task.id, userId: student.id }, { ignoreDuplicates: true });
   revalidatePath("/tasks");
 }
 
 export async function approveTask(taskId: string, studentId: string) {
-  await requireUser(["TEACHER"]);
-  await createClient().rpc("approve_task", { p_task: String(taskId), p_student: String(studentId) });
+  const teacher = await requireUser(["TEACHER"]);
+  const { error } = await (await createClient()).rpc("approve_task", { p_task: String(taskId), p_student: String(studentId) });
+  if (!error) await audit(teacher.id, "TASK_APPROVED", `${taskId} ${studentId}`);
   revalidatePath("/teacher");
 }
 
@@ -129,12 +131,15 @@ export async function submitHealthReport(_: FormState, fd: FormData): Promise<Fo
 }
 
 export async function createEvent(_: FormState, fd: FormData): Promise<FormState> {
-  const user = await requireUser(["TEACHER", "SCHOOL_ADMIN", "COMMUNITY", "COMMUNITY_ADMIN", "SUPER_ADMIN"]);
+  // Only accountable staff publish events: an event notifies people and names a meeting place.
+  const user = await requireUser(["TEACHER", "SCHOOL_ADMIN", "COMMUNITY_ADMIN", "SUPER_ADMIN"]);
   const parsed = eventSchema.safeParse(formObject(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (parsed.data.startsAt < new Date()) return { error: "Pick a future date." };
   const schoolScoped = user.role === "TEACHER" || user.role === "SCHOOL_ADMIN";
-  const communityScoped = user.role === "COMMUNITY_ADMIN" && !!user.communityId;
+  const communityScoped = user.role === "COMMUNITY_ADMIN";
+  if (communityScoped && !user.communityId) return { error: "Your account has no community." };
+  if (schoolScoped && !user.schoolId) return { error: "Your account has no school." };
   const { data: ev, error } = await admin().from("events")
     .insert({ ...parsed.data, startsAt: parsed.data.startsAt.toISOString(), organizerId: user.id, schoolId: schoolScoped ? user.schoolId : null, communityId: communityScoped ? user.communityId : null })
     .select().single();
@@ -143,13 +148,14 @@ export async function createEvent(_: FormState, fd: FormData): Promise<FormState
   if (schoolScoped && user.schoolId) await notifySchool(user.schoolId, { kind: "EVENT", title: ev.title, body });
   else if (communityScoped) await notifyCommunity(user.communityId!, { kind: "EVENT", title: ev.title, body });
   else await admin().from("notifications").insert({ kind: "EVENT", title: ev.title, body });
+  await audit(user.id, "EVENT_CREATED", ev.id);
   revalidatePath("/events");
   return { ok: "Event published!" };
 }
 
 export async function toggleRsvp(eventId: string) {
   const user = await requireUser();
-  const sb = createClient();
+  const sb = await createClient();
   const { data: existing } = await sb.from("event_rsvps").select("eventId").eq("eventId", String(eventId)).eq("userId", user.id).maybeSingle();
   if (existing) await sb.from("event_rsvps").delete().eq("eventId", String(eventId)).eq("userId", user.id);
   else if ((await sb.from("events").select("id").eq("id", String(eventId)).gte("startsAt", new Date().toISOString()).maybeSingle()).data)
@@ -162,10 +168,14 @@ export async function deleteAccount(_: FormState, fd: FormData): Promise<FormSta
   if (user.role === "SUPER_ADMIN") return { error: "Super Admin accounts can't self-delete." };
   if (!(await verifyPassword(user.email, String(fd.get("password") ?? "")))) return { error: "Wrong password." };
   const db = admin();
-  await audit(null, "ACCOUNT_DELETED", user.memberId);
-  await db.from("listings").update({ active: false }).eq("ownerId", user.id);
-  await createClient().auth.signOut();
-  await db.auth.admin.deleteUser(user.id); // profile and personal rows cascade
+  // Photos live in the public bucket under the user's folder: remove them, and unpublish their listings.
+  const { data: files } = await db.storage.from("listing-images").list(user.id, { limit: 1000 });
+  if (files?.length) await db.storage.from("listing-images").remove(files.map((f) => `${user.id}/${f.name}`));
+  await db.from("listings").update({ active: false, imageUrl: null }).eq("ownerId", user.id);
+  const { error } = await db.auth.admin.deleteUser(user.id); // profile and personal rows cascade
+  if (error) return { error: "Could not delete your account. Please try again or contact support." };
+  await audit(null, "ACCOUNT_DELETED", user.id);
+  await (await createClient()).auth.signOut();
   redirect("/");
 }
 

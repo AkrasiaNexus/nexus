@@ -7,7 +7,7 @@ import { Glyph, WASTE_GLYPH } from "@/components/Glyph";
 
 // Active challenges with join / progress / claim. Used by /challenges (all) and /rewards (preview).
 export async function ChallengeList({ userId, limit }: { userId: string; limit?: number }) {
-  const sb = createClient();
+  const sb = await createClient();
   const [{ data: rows }, { data: joins }, { data: myScans }] = await Promise.all([
     sb.from("challenges").select("*").gte("endsAt", new Date().toISOString()).order("endsAt"),
     sb.from("challenge_joins").select("*").eq("userId", userId),

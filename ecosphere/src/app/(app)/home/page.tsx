@@ -25,7 +25,8 @@ const SLIDER_STEPS = 4; // how far back the timeline slider goes
 
 type Params = { s?: string; p?: string; o?: string };
 
-export default async function Home({ searchParams }: { searchParams: Params }) {
+export default async function Home(props: { searchParams: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   const user = await requireUser();
   const isStudent = user.role === "STUDENT";
   const isPersonal = ["STUDENT", "EMPLOYEE", "COMMUNITY"].includes(user.role);
@@ -39,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
   const personalGoal = isPersonal && view === "me";
   const now = new Date();
   const inAWeek = new Date(Date.now() + 7 * 86_400_000);
-  const sb = createClient();
+  const sb = await createClient();
   const cosmetics = await cosmeticsFor(user);
 
   const [data, unread, taskRes, doneRes, rsvpRes, challengeRes, myScans] = await Promise.all([

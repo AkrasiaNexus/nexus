@@ -14,7 +14,7 @@ export function RedeemButton({ id, disabled, label = "Redeem" }: { id: string; d
         onClick={() => start(async () => {
           const r = await redeem(id);
           // Claimed peer items disappear from the grid, so confirm on My transactions instead.
-          if (r?.ok) router.push(`/marketplace/mine?tab=tx&msg=${encodeURIComponent(r.ok)}`);
+          if (r?.ok) router.push("/marketplace/mine?tab=tx&msg=claimed");
           else setError(r?.error);
         })}>
         {pending ? "…" : label}

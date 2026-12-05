@@ -12,7 +12,7 @@ import { Critter } from "@/components/Critter";
 
 export default async function SchoolReports() {
   const admin = await requireUser(["SCHOOL_ADMIN"]);
-  const sb = createClient();
+  const sb = await createClient();
   const since = startOf("month");
   const students = ((await sb.from("profiles").select("*, scans(wasteType, weightKg, createdAt)").eq("schoolId", admin.schoolId ?? "").eq("role", "STUDENT").order("points", { ascending: false })).data ?? [])
     .map((s) => ({ ...s, scans: (s.scans ?? []).filter((x: { createdAt: string }) => new Date(x.createdAt) >= since) }));
