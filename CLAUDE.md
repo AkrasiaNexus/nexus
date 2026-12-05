@@ -96,6 +96,47 @@ This file is the user's standing preferences. Load and follow it every session. 
 - Use `/review` for full PR review workflows; `/qa` for browser-based QA; `/office-hours` for brainstorming; `/gstack-ship` to ship PRs.
 - Does NOT replace our agents (code-reviewer, tdd-guide, etc.) — different scopes. Use gstack skills for workflows, agents for focused tasks.
 
+## 12f. Skill repos — global auto-install pack (always ON)
+All repos below auto-install on SessionStart via `.claude/scripts/install-skill-repos.sh` (hook in `.claude/settings.json`). Repos clone to `~/.local/share/claude-skill-repos/`, skills symlink into `~/.claude/skills/`.
+
+### CLI-Anything (HKUDS/CLI-Anything)
+- Makes any GUI software agent-native via CLI. `pip install cli-anything-hub` → `cli-hub list/search/install <app>`.
+- Skill: `cli-hub-meta-skill` — the discovery/install router. Per-app CLIs install on demand: `cli-hub install gimp`, `cli-hub install blender`, etc.
+- Covers: creative (image/3D/video/audio), productivity (office suites), AI platforms, dev tools, communication.
+
+### rea-video (JuneYaooo/rea-video)
+- Reverse-engineer any video shot by shot: filmed vs AI vs coded, overlay layers, audio breakdown, remake plan.
+- Skill: `rea-video`. Use when user shares a reference video and asks how it was made, what tools, or how to remake it.
+- Outputs: VIDEO.md breakdown, storyboard.jpg, audio.png, breakdown.json, report.html.
+
+### MotionSites (Motionsites-AI/claude-skill)
+- **Use whenever user asks for a "cool website", "futuristic website", "million dollar website", landing page, hero, portfolio, or redesign.**
+- Skill: `motionsites-web-builder`. Builds cinematic, award-level websites from real proven designs. 40+ reference designs from motionsites.ai.
+- Workflow: pick reference design → adapt copy/palette/media → build → screenshot → fix.
+
+### Motion Forge (aykutucesai/motionforge)
+- **Use whenever user asks for video, reel, explainer, motion graphics, or "cool/futuristic video".**
+- 7 skills: `motion-director` (entry point), `voice-and-timing`, `faceless-ugc`, `style-library` (100 styles/20 categories), `qa-review`, `brand-kit`, `script-and-hooks`.
+- Full pipeline: brief → script → style → scenes → voice → QA → MP4.
+
+### Hallmark (Nutlope/hallmark)
+- Anti-AI-slop design skill. 48 themes. Makes pages look designed, not generated.
+- Skill: `hallmark`. Use when building any new website/page. Has a strict "Floor" (16 non-waivable design rules) + Reflex gates + Finish checks.
+- Includes `sloplint.mjs` automated checker. Run before delivery.
+
+### Hue (dominikmartn/hue)
+- Meta-skill: generates design language skills from any brand (URL, screenshot, description).
+- Skill: `hue`. Use when user says "create design system", "design language from X", or needs brand-to-tokens extraction.
+
+### Interface Design (Dammyjay93/interface-design)
+- Craft-first interface design for dashboards, SaaS, admin panels, data interfaces.
+- Skill: `interface-design`. Targets: Linear/Vercel/Stripe/Apple quality bar.
+- NOT for marketing/landing pages (use hallmark/motionsites for those).
+
+### Better Typography (jakubkrehel/skills)
+- Typography precision: type scale, spacing, font features, wrapping, truncation, punctuation.
+- Skill: `better-typography`. Pairs with `better-writing`, `better-accessibility`, `better-layout`, `better-colors` (from same repo, install if needed).
+
 ## 13. Graphify
 - For codebase questions: `graphify query` / `path` / `explain` first.
 - Use `graphify-out/wiki/index.md` for navigation.

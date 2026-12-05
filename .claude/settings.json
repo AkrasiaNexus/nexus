@@ -1,5 +1,5 @@
 {
-  "description": "Impeccable design detector + gstack auto-install + destructive guard.",
+  "description": "Impeccable design detector + gstack auto-install + skill-repos auto-install + destructive guard.",
   "hooks": {
     "SessionStart": [
       {
@@ -20,6 +20,17 @@
             "command": "[ -d \"$HOME/.claude/skills/gstack\" ] || (git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git \"$HOME/.claude/skills/gstack\" && cd \"$HOME/.claude/skills/gstack\" && ./setup --no-browser --host claude -y -q 2>/dev/null) || true",
             "timeout": 120,
             "statusMessage": "Ensuring gstack is installed"
+          }
+        ]
+      },
+      {
+        "_source": "skill-repos-auto-install",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"${CLAUDE_PROJECT_DIR}/.claude/scripts/install-skill-repos.sh\" ] && \"${CLAUDE_PROJECT_DIR}/.claude/scripts/install-skill-repos.sh\" || true",
+            "timeout": 300,
+            "statusMessage": "Installing skill repos (cli-anything, rea-video, motionsites, motionforge, hallmark, hue, interface-design, better-typography)"
           }
         ]
       }
