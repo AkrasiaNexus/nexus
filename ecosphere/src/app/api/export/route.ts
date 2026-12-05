@@ -1,4 +1,4 @@
-import { audit, currentUser } from "@/lib/auth";
+import { MFA_ROLES, audit, currentUser, hasMfaSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { toCsv } from "@/lib/csv";
 
@@ -10,6 +10,7 @@ const one = <T,>(v: Embedded<T>) => (Array.isArray(v) ? v[0] : v);
 export async function GET(req: Request) {
   const user = await currentUser();
   if (!user || !["SUPER_ADMIN", "SCHOOL_ADMIN", "TEACHER"].includes(user.role)) return new Response("Forbidden", { status: 403 });
+  if (MFA_ROLES.includes(user.role) && !(await hasMfaSession())) return new Response("Two-step sign-in required", { status: 403 });
   const type = TYPES.find((t) => t === new URL(req.url).searchParams.get("type")) ?? "scans";
   const sb = await createClient();
 

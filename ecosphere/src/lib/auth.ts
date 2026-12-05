@@ -23,11 +23,21 @@ export async function currentUser() {
   return (await loadUser()) ?? null;
 }
 
+// Admins must use an authenticator app. The database enforces the same rule (mfa_satisfied, migration 0015).
+export const MFA_ROLES: Role[] = ["SUPER_ADMIN", "SCHOOL_ADMIN", "COMMUNITY_ADMIN"];
+
+// True once this session passed the second factor (aal2). Reads the session token locally, no network call.
+export const hasMfaSession = cache(async () => {
+  const { data } = await (await createClient()).auth.mfa.getAuthenticatorAssuranceLevel();
+  return data?.currentLevel === "aal2";
+});
+
 export async function requireUser(roles?: Role[]) {
   const user = await loadUser();
   // A disabled/deleted profile with a live Supabase session must be signed out, or middleware would bounce it back here.
   if (user === null) redirect("/auth/signout");
   if (!user) redirect("/login");
+  if (MFA_ROLES.includes(user.role) && !(await hasMfaSession())) redirect("/mfa");
   if (roles && !roles.includes(user.role)) redirect("/home");
   return user;
 }

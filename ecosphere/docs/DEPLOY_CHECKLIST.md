@@ -22,11 +22,14 @@ Claude: when the user asks to deploy EcoSphere (app or website), walk them throu
 - [ ] **Delete the demo accounts** (`*@eco.demo`, shared password) and their data from the production database, and remove the "Demo accounts" hint on the login page.
 - [ ] **Rotate keys** that ever sat in a local `.env` or chat: Supabase secret key + JWT secret. Then set them only as host env vars.
 - [ ] **2FA** on the Supabase, GitHub and hosting accounts of everyone with access.
-- [ ] Apply migrations `0011` to `0014` to production (applied to Mumbai dev).
+- [ ] Apply migrations `0011` to `0016` to production (applied to Mumbai dev).
 - [ ] **Custom SMTP** (e.g. Resend) in Supabase Auth so reset emails don't hit the 2/hour default cap.
 - [ ] Optional: Cloudflare Turnstile CAPTCHA on signup/login if bots show up (rate limits already in place).
 - [ ] **Fill in `/legal`**: operator legal name, Grievance Officer name and a real contact email (constants at top of `src/app/legal/page.tsx`).
 - [ ] **Lawyer review** of /legal and the school-consent model before onboarding real schools. Give schools a short data-processing agreement saying they collect parental consent before approving students.
 - [ ] Read `docs/INCIDENT_RESPONSE.md`; set up log export so logs survive 1 year (DPDP) / 180 days (CERT-In).
-- [ ] Admin accounts: turn on TOTP 2FA for super/school admins (not built yet; Supabase MFA is enabled on the project).
+- [x] Admin 2FA built: super/school/community admins must use an authenticator app (enforced in app + database).
+- [ ] **Enable the MFA attempt hook** (`mfa_verification_attempt`, migration 0016) in Supabase Auth → Hooks once on a tier that allows it. Until then, someone who already has an admin's password can guess codes against Supabase directly (only per-IP limits apply).
+- [ ] **Enrol real admins yourself** right after creating them (first to enrol owns the account); super admins get a notification on every new enrolment.
+- [ ] Super admins' own 2FA can only be reset in the Supabase dashboard (Auth → Users → factors).
 - [ ] Known UI bug workaround: `src/components/RouterNudge.tsx` (vercel/next.js#96233). Remove when Next fixes it.

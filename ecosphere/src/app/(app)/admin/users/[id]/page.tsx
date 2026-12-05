@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { MFA_ROLES, requireUser } from "@/lib/auth";
 import { admin } from "@/lib/supabase/admin";
 import { withDates } from "@/lib/queries";
 import { PUBLIC_ROLES } from "@/lib/validation";
@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { ResetButton } from "@/components/ResetButton";
 import { Header, timeAgo } from "@/components/ui";
 import { toggleUserActive } from "../../../../actions";
+import { resetMfa } from "../../../../mfa-actions";
 import { adjustPoints, updateUser } from "../../../../admin-actions";
 import { Critter } from "@/components/Critter";
 
@@ -64,6 +65,7 @@ export default async function UserDetail(props: { params: Promise<{ id: string }
               </div>
               <form action={toggleUserActive.bind(null, u.id)}><button className={`chip ${u.active ? "text-red-300" : "chip-on"}`}>{u.active ? "Suspend" : "Reactivate"}</button></form>
               <ResetButton userId={u.id} />
+              {MFA_ROLES.includes(u.role) && <form action={resetMfa.bind(null, u.id)}><button className="chip" title="Use when they lost their authenticator phone">Reset 2FA</button></form>}
             </section>
           </>
         ) : (

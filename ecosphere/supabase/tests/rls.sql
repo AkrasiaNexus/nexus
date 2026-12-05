@@ -74,7 +74,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 insert into rls_results select 'student self-approval of a parent link grants nothing', count(*) = 0, count(*)::text from scans where "userId" = '00000000-0000-0000-0000-0000000000a2';
 
 -- As the admin of community A
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a6","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a6","role":"authenticated","aal":"aal2"}', true);
 insert into rls_results select 'community admin sees own community only', count(*) = 2, string_agg("memberId", ',') from profiles where "memberId" in ('RLS-X','RLS-M2','RLS-CA');
 insert into rls_results select 'community admin cannot see school students', count(*) = 0, count(*)::text from profiles where "memberId" in ('RLS-S','RLS-O');
 
@@ -170,6 +170,16 @@ reset role;
 update profiles set active = false where id = '00000000-0000-0000-0000-0000000000a2';
 set local role authenticated;
 insert into rls_results select 'unapproved/suspended classmate hidden from directory', count(*) = 0, count(*)::text from public_profiles where id = '00000000-0000-0000-0000-0000000000a2';
+reset role;
+-- Admin 2FA in the database: a password-only (aal1) admin token has no admin reach.
+insert into auth.users (id, email, aud, role) values ('00000000-0000-0000-0000-0000000000a8', 'rls-admin@eco.test', 'authenticated', 'authenticated');
+insert into profiles (id, "memberId", email, name, role, "schoolId") values ('00000000-0000-0000-0000-0000000000a8', 'RLS-A', 'rls-admin@eco.test', 'Rls Admin', 'SCHOOL_ADMIN', '00000000-0000-0000-0000-0000000000b1');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a8","role":"authenticated","aal":"aal1"}', true);
+insert into rls_results select 'admin without 2FA sees only self', count(*) = 1, count(*)::text from profiles where "schoolId" = '00000000-0000-0000-0000-0000000000b1';
+insert into rls_results select 'admin without 2FA has no admin profile', (my_profile()).id is null, 'ok';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a8","role":"authenticated","aal":"aal2"}', true);
+insert into rls_results select 'admin with 2FA sees their school', count(*) >= 2, count(*)::text from profiles where "schoolId" = '00000000-0000-0000-0000-0000000000b1';
 reset role;
 insert into audit_logs ("actorId", action, detail) values ('00000000-0000-0000-0000-0000000000a7', 'RLS_TEST', 'delete me');
 insert into rls_results values ('a user with audit history can be deleted', false, 'blocked');
