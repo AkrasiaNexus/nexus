@@ -1,0 +1,279 @@
+{
+ "length": 41.68,
+ "target_lufs": -14,
+ "voice": {
+  "file": "sound/vo_A.wav",
+  "at": 0,
+  "gain_db": 0
+ },
+ "music": {
+  "file": "sound/music.wav",
+  "gain_db": -13,
+  "duck": true,
+  "fade_out": 1.2
+ },
+ "sfx": [
+  {
+   "file": "sound/sfx/type.wav",
+   "at": 0,
+   "gain_db": -12,
+   "why": "hook: typing the slang",
+   "trim": 0.7
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 0.45,
+   "gain_db": -9,
+   "why": "slang word flagged red"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 0.67,
+   "gain_db": -9,
+   "why": "slang word flagged red"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 0.89,
+   "gain_db": -9,
+   "why": "slang word flagged red"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 1.11,
+   "gain_db": -9,
+   "why": "slang word flagged red"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 1.33,
+   "gain_db": -9,
+   "why": "slang word flagged red"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 2.7,
+   "gain_db": -16,
+   "why": "page change b01"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 2.95,
+   "gain_db": -9,
+   "why": "big models row"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 4.53,
+   "gain_db": -9,
+   "why": "laptop row"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 6.85,
+   "gain_db": -16,
+   "why": "page change b02"
+  },
+  {
+   "file": "sound/sfx/type.wav",
+   "at": 7.2,
+   "gain_db": -13,
+   "why": "formal rephrase typing"
+  },
+  {
+   "file": "sound/sfx/type.wav",
+   "at": 8.4,
+   "gain_db": -13,
+   "why": "formal rephrase typing"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 10.68,
+   "gain_db": -16,
+   "why": "page change b03"
+  },
+  {
+   "file": "sound/sfx/stamp.wav",
+   "at": 10.9,
+   "gain_db": -6,
+   "why": "WRONG FIX stamp"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 13.11,
+   "gain_db": -16,
+   "why": "page change b04"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 13.36,
+   "gain_db": -9,
+   "why": "you box"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 13.82,
+   "gain_db": -9,
+   "why": "idiolex box"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 14.58,
+   "gain_db": -9,
+   "why": "model box"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 15.56,
+   "gain_db": -16,
+   "why": "page change b05"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 15.96,
+   "gain_db": -9,
+   "why": "idiolex badge"
+  },
+  {
+   "file": "sound/sfx/switch.wav",
+   "at": 16.06,
+   "gain_db": -6,
+   "why": "lamp switches on"
+  },
+  {
+   "file": "sound/sfx/type.wav",
+   "at": 16.71,
+   "gain_db": -11,
+   "why": "typing idiolex serve",
+   "trim": 0.7
+  },
+  {
+   "file": "sound/sfx/click.wav",
+   "at": 17.71,
+   "gain_db": -9,
+   "why": "listening"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 20.31,
+   "gain_db": -16,
+   "why": "page change b06"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 20.56,
+   "gain_db": -8,
+   "why": "word turns green"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 21.56,
+   "gain_db": -8,
+   "why": "word turns green"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 21.91,
+   "gain_db": -8,
+   "why": "word turns green"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 22.96,
+   "gain_db": -8,
+   "why": "word turns green"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 24.77,
+   "gain_db": -16,
+   "why": "page change b07"
+  },
+  {
+   "file": "sound/sfx/ding.wav",
+   "at": 25.12,
+   "gain_db": -10,
+   "why": "understood"
+  },
+  {
+   "file": "sound/sfx/click.wav",
+   "at": 25.47,
+   "gain_db": -8,
+   "why": "mug lands"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 26.82,
+   "gain_db": -16,
+   "why": "page change b08"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 28.11,
+   "gain_db": -9,
+   "why": "card typos"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 29.43,
+   "gain_db": -9,
+   "why": "card friends"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 31.27,
+   "gain_db": -9,
+   "why": "card own"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 33.31,
+   "gain_db": -16,
+   "why": "page change b09"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 34.27,
+   "gain_db": -9,
+   "why": "chip laptop"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 35.29,
+   "gain_db": -9,
+   "why": "chip account"
+  },
+  {
+   "file": "sound/sfx/pop.wav",
+   "at": 36.49,
+   "gain_db": -9,
+   "why": "chip open"
+  },
+  {
+   "file": "sound/sfx/whoosh.wav",
+   "at": 37.74,
+   "gain_db": -16,
+   "why": "page change b10"
+  },
+  {
+   "file": "sound/sfx/type.wav",
+   "at": 38.04,
+   "gain_db": -11,
+   "why": "types COMMENT",
+   "trim": 0.6
+  },
+  {
+   "file": "sound/sfx/type.wav",
+   "at": 38.74,
+   "gain_db": -11,
+   "why": "types SLANG",
+   "trim": 0.6
+  },
+  {
+   "file": "sound/sfx/ding.wav",
+   "at": 39.59,
+   "gain_db": -10,
+   "why": "the ask"
+  }
+ ]
+}
