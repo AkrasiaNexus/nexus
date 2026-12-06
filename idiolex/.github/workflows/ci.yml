@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - name: Install as a package and smoke-test the CLI
+        run: |
+          pip install .
+          cd /tmp && idiolex normalize "ngl its kinda mid"
+      - name: MultiLexNorm English benchmark
+        if: matrix.python == '3.13'
+        run: |
+          pip install wordfreq
+          python tools/multilexnorm.py
