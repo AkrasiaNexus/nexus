@@ -1,0 +1,139 @@
+<!doctype html>
+<!--
+  idiolex demo · style: motionforge code-diff (dark editor, red = removed, green = added, yellow = reviewer's voice)
+  Every string shown is real idiolex output from a verified run; only the chat framing is illustrative.
+  Deterministic: one paused GSAP timeline, no wall clock, no randomness.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      :root { --bg: #16181D; --editor: #1C1F26; --ink: #D6DAE0; --muted: #7D8590; --add: #4CC38A; --add-bg: #183A2A;
+              --rem: #F07178; --rem-bg: #3F1D24; --pin: #FFDA5E; --line: #2A2E37; }
+      #root { background: radial-gradient(120% 80% at 50% 0%, #22252C 0%, var(--bg) 60%); overflow: hidden; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+      .abs { position: absolute; }
+      #headline { left: 64px; top: 72px; width: 1150px; font: 700 40px/1.15 var(--mf-font-display); color: var(--ink); letter-spacing: -0.01em; }
+      #headline em { font-style: normal; color: var(--pin); }
+      .panel { left: 64px; width: 1152px; background: var(--editor); border: 1px solid var(--line); border-radius: 14px; padding: 18px 26px 20px; }
+      .label { font: 700 21px/1 "JetBrains Mono", monospace; color: #AEB6C2; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+      .text { font: 500 32px/1.5 "JetBrains Mono", monospace; color: var(--ink); white-space: normal; }
+      #typed { top: 168px; }
+      #seen { top: 426px; }
+      #chip { left: 64px; top: 334px; display: flex; align-items: center; gap: 14px; font: 700 21px/1 "JetBrains Mono", monospace; color: var(--bg); }
+      #chip .pill { background: var(--pin); padding: 10px 16px; border-radius: 9px; }
+      #chip .where { color: var(--muted); font-weight: 500; }
+      #chip .arrow { color: var(--pin); font-size: 30px; }
+      .tok { display: inline-block; vertical-align: top; white-space: nowrap; overflow: hidden; }
+      .old { color: var(--ink); border-radius: 5px; }
+      .new { color: var(--add); background: var(--add-bg); border-radius: 5px; width: 0; }
+      #caret { display: inline-block; width: 0.55ch; height: 1.1em; background: var(--ink); vertical-align: -0.18em; }
+      /* beat 3: it learns you */
+      #learn { left: 64px; top: 196px; width: 1152px; }
+      .row { display: flex; align-items: baseline; gap: 22px; padding: 20px 26px; margin-bottom: 18px; background: var(--editor); border: 1px solid var(--line); border-radius: 14px; }
+      .row .k { width: 350px; flex: none; font: 600 24px/1.3 var(--mf-font-body); color: var(--ink); }
+      .row .v { font: 500 27px/1.3 "JetBrains Mono", monospace; color: var(--ink); }
+      .row .why { margin-left: auto; font: 500 22px/1.3 var(--mf-font-body); color: #AEB6C2; text-align: right; }
+      .r { color: var(--rem); } .g { color: var(--add); } .y { color: var(--pin); } .m { color: var(--muted); }
+      /* beat 4: end card */
+      #end { left: 0; top: 0; width: 1280px; height: 720px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+      #end .name { font: 800 76px/1 var(--mf-font-display); color: var(--ink); letter-spacing: -0.02em; }
+      #end .cmd { font: 500 30px/1.5 "JetBrains Mono", monospace; color: var(--ink); background: var(--editor); border: 1px solid var(--line); border-radius: 14px; padding: 18px 34px; }
+      #end .cmd .m { user-select: none; }
+      #end .tag { font: 500 24px/1.3 var(--mf-font-body); color: var(--muted); }
+      #end .url { font: 500 20px/1 "JetBrains Mono", monospace; color: var(--pin); }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="mf-stage" data-composition-id="main" data-start="0" data-duration="17" data-width="1280" data-height="720">
+      <h1 id="headline" class="abs clip" data-start="0" data-duration="17" data-track-index="0">Small local models misread how you text.</h1>
+
+      <div id="typed" class="abs panel clip" data-start="0" data-duration="17" data-track-index="1">
+        <div class="label">you type · in your chat app</div>
+        <div class="text"><span id="typedText"></span><span id="caret"></span></div>
+      </div>
+
+      <div id="chip" class="abs clip" data-start="0" data-duration="17" data-track-index="2">
+        <span class="arrow">↓</span><span class="pill">idiolex serve</span><span class="where">127.0.0.1:8787 · on your machine</span>
+      </div>
+
+      <div id="seen" class="abs panel clip" data-start="0" data-duration="17" data-track-index="3">
+        <div class="label">your model sees</div>
+        <div class="text" id="seenText"></div>
+      </div>
+
+      <div id="learn" class="abs clip" data-start="0" data-duration="17" data-track-index="4">
+        <div class="row" id="r1"><span class="k">Typos: learned automatically</span><span class="v"><span class="r">tonihgt</span> <span class="m">→</span> <span class="g">tonight</span></span><span class="why">once you repeat them</span></div>
+        <div class="row" id="r2"><span class="k">Names: kept private</span><span class="v">Priya, Arjun</span><span class="why">never sent to the model</span></div>
+        <div class="row" id="r3"><span class="k">Slang: it asks you once</span><span class="v"><span class="y">"gng"?</span> <span class="m">›</span> gang</span><span class="why">idiolex review</span></div>
+      </div>
+
+      <div id="end" class="abs clip" data-start="0" data-duration="17" data-track-index="5">
+        <div class="name">idiolex</div>
+        <div class="cmd"><span class="m">$ </span>pip install idiolex<br><span class="m">$ </span>idiolex serve</div>
+        <div class="tag">Change one URL. No account. Runs on your machine.</div>
+        <div class="url">github.com/AkrasiaNexus/idiolex</div>
+      </div>
+    </div>
+
+    <script>
+      // Real run: idiolex normalize "ngl i dont wanna redo the quest rn tbh, its kinda mid"
+      const TYPED = "ngl i dont wanna redo the quest rn tbh, its kinda mid";
+      const TOKENS = [["ngl", "not going to lie"], " i ", ["dont", "don't"], " ", ["wanna", "want to"], " redo the quest ",
+                      ["rn", "right now"], " ", ["tbh", "to be honest"], ", ", ["its", "it's"], " ", ["kinda", "kind of"], " mid"];
+
+      const typed = document.getElementById("typedText");
+      const seen = document.getElementById("seenText");
+      const swaps = [];
+      TOKENS.forEach((t) => {
+        if (typeof t === "string") { seen.appendChild(document.createTextNode(t)); return; }
+        const [from, to] = t;
+        const old = Object.assign(document.createElement("span"), { className: "tok old", textContent: from });
+        const neu = Object.assign(document.createElement("span"), { className: "tok new", textContent: to });
+        old.style.width = from.length + "ch";
+        seen.append(old, neu);
+        swaps.push([old, neu, from.length, to.length]);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      const typeProxy = { n: 0 };
+      // Beat 1: headline + empty panels
+      // Beat 2: type the message (about 22 characters a second, a fast thumb)
+      tl.to(typeProxy, { n: TYPED.length, duration: 2.4, ease: "none", onUpdate: () => { typed.textContent = TYPED.slice(0, Math.round(typeProxy.n)); } }, 0.8);
+      tl.set("#caret", { opacity: 0 }, 3.4);
+      tl.fromTo("#chip", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, 3.4);
+      tl.fromTo("#seen", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.7);
+      // Each slang word turns red, folds away, and its reading opens in green
+      swaps.forEach(([old, neu, a, b], i) => {
+        const at = 4.3 + i * 0.42;
+        tl.to(old, { color: "#F07178", backgroundColor: "#3F1D24", textDecoration: "line-through", duration: 0.12 }, at);
+        tl.to(old, { width: "0ch", duration: 0.22, ease: "power2.inOut" }, at + 0.16);
+        tl.to(neu, { width: b + "ch", duration: 0.26, ease: "power2.out" }, at + 0.2);
+      });
+      // Hold the before/after long enough to read (~2 s after the last swap)
+      // Beat 3: it learns you
+      tl.to(["#headline", "#typed", "#chip", "#seen"], { opacity: 0, y: -16, duration: 0.3, stagger: 0.04, ease: "power2.in" }, 8.8);
+      tl.set("#headline", { textContent: "And it learns how you write.", y: 0 }, 9.15);
+      tl.to("#headline", { opacity: 1, duration: 0.3 }, 9.15);
+      tl.fromTo(["#r1", "#r2", "#r3"], { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.4, ease: "power3.out" }, 9.2);
+      // Beat 4: end card, then fade to the background so the loop restarts cleanly
+      tl.to(["#headline", "#learn"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 13.2);
+      tl.fromTo("#end", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 13.5);
+      tl.to("#end", { opacity: 0, duration: 0.35, ease: "power2.in" }, 16.0);
+      // back to the opening frame (headline + empty input) so the loop restarts without a jump
+      tl.set("#headline", { textContent: "Small local models misread how you text." }, 16.35);
+      tl.set(typed, { textContent: "" }, 16.35);
+      tl.set(["#typed", "#headline"], { y: 0 }, 16.35);
+      tl.set("#caret", { opacity: 1 }, 16.35);
+      tl.to(["#headline", "#typed"], { opacity: 1, duration: 0.4, ease: "power2.out" }, 16.4);
+
+      tl.set({}, {}, 17);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
