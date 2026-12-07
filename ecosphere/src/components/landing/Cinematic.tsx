@@ -182,7 +182,7 @@ export function Cinematic() {
           </div>
 
           <div data-final-logo className="cine-final-logo" style={{ opacity: 0 }}><LeafLogo size={40} /><span className="text-xl font-semibold">EcoSphere <span className="text-leaf">AI</span></span></div>
-          <div data-cta className="cine-cta" style={{ opacity: 0, pointerEvents: "none" }} {...({ inert: "" } as object)}>{/* React 18 emits inert only as a string attr */}
+          <div data-cta className="cine-cta" style={{ opacity: 0, pointerEvents: "none" }} inert>
             <Link href="/login" className="btn-ghost bg-black/40 px-6">Explore EcoSphere AI</Link>
             <Link href="/signup" className="btn px-6">Get Started</Link>
           </div>

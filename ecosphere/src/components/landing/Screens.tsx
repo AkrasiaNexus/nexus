@@ -1,4 +1,5 @@
 import { buildLeaf } from "@/lib/leaf";
+import { r3 } from "@/lib/round";
 import { Critter } from "@/components/Critter";
 import { Glyph } from "@/components/Glyph";
 import { ItemArt } from "@/components/ItemArt";
@@ -110,7 +111,7 @@ export function StatsScreen() {
         <svg viewBox="-52 -52 104 104" className="h-full w-full" aria-hidden>
           {Array.from({ length: TICKS }, (_, i) => {
             const a = (i / TICKS) * 2 * Math.PI;
-            return <line key={i} data-tick={i / TICKS} x1={Math.sin(a) * 38} y1={-Math.cos(a) * 38} x2={Math.sin(a) * 47} y2={-Math.cos(a) * 47} stroke="#2a332d" strokeWidth="2" strokeLinecap="round" />;
+            return <line key={i} data-tick={i / TICKS} x1={r3(Math.sin(a) * 38)} y1={r3(-Math.cos(a) * 38)} x2={r3(Math.sin(a) * 47)} y2={r3(-Math.cos(a) * 47)} stroke="#2a332d" strokeWidth="2" strokeLinecap="round" />;
           })}
         </svg>
         <div className="absolute inset-0 grid place-items-center text-center"><div><p className="text-xl font-semibold"><Count to={79} suffix="%" /></p><p className="text-[7px] uppercase tracking-widest text-white/50">Recycling</p></div></div>

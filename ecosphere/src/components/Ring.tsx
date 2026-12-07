@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useTween } from "./Motion";
+import { r3 } from "@/lib/round";
 
 const TICKS = 72; // one every 5°
 const R_OUT = 47, R_IN = 38, R_IN_MAJOR = 35; // quarter notches reach further in
@@ -35,7 +36,7 @@ export function Ring({ percent, label, size = 160 }: { percent: number; label: s
           const r1 = major ? R_IN_MAJOR : R_IN;
           return (
             <line key={i} ref={(el) => { ticks.current[i] = el; }} stroke="#2a332d" strokeWidth={major ? 2.2 : 1.6} strokeLinecap="round"
-              x1={Math.sin(a) * r1} y1={-Math.cos(a) * r1} x2={Math.sin(a) * R_OUT} y2={-Math.cos(a) * R_OUT} />
+              x1={r3(Math.sin(a) * r1)} y1={r3(-Math.cos(a) * r1)} x2={r3(Math.sin(a) * R_OUT)} y2={r3(-Math.cos(a) * R_OUT)} />
           );
         })}
         <g ref={leaf} opacity="0">
