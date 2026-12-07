@@ -46,6 +46,8 @@ export async function requireUser(roles?: Role[]) {
 // record=false only checks; pair it with a recording call on failure (login lockout counts failures only).
 export async function allow(key: string, max: number, windowMinutes: number, record = true) {
   const { data, error } = await admin().rpc("hit_rate_limit", { p_key: key, p_max: max, p_window: `${windowMinutes} minutes`, p_record: record });
+  // Fails closed (blocks) when the limiter can't be reached; say why, or a bad key just looks like "too many attempts".
+  if (error) console.error(`Rate limiter unavailable (check SUPABASE_SECRET_KEY / NEXT_PUBLIC_SUPABASE_URL): ${error.message}`);
   return !error && data === true;
 }
 
