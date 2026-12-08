@@ -101,11 +101,12 @@ export default async function Home(props: { searchParams: Promise<Params> }) {
   const scopeItems = [["me", "Me"], ["class", "My Class"], ["school", "School"]].map(([k, v]) => ({ href: url({ s: k }), label: v, on: k === view }));
 
   return (
-    <div className="px-5 pt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
-    <div className="flex flex-col gap-5">
+    <div className="px-5 pt-8 lg:ml-[50%] lg:grid lg:w-[calc(100vw-16rem-4rem)] lg:max-w-[88rem] lg:-translate-x-1/2 lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-0 xl:grid-cols-3">
+    {/* Laptop: break out of the app's narrow reading column (max-w-3xl) and use the full width beside the sidebar. */}
+    <div className="flex flex-col gap-5 xl:sticky xl:top-8">
       <div className="flex items-center gap-4">
         <Avatar emoji={user.avatar} size={56} cosmetics={cosmetics} />
-        <p className="flex-1 text-lg leading-tight">Welcome back,<br /><b className="font-semibold">{user.name.split(" ")[0]}!</b></p>
+        <p className="flex-1 text-lg leading-tight">Welcome back,<br /><b className="font-semibold">{user.name.replace(/^(mr|mrs|ms|miss|dr)\.?\s+/i, "").split(" ")[0]}!</b></p>
         <Link href="/notifications" aria-label={`Notifications${unreadCount ? ` (${unreadCount} new)` : ""}`} className="relative rounded-full p-2 hover:bg-card">
           <Bell size={24} />
           {unreadCount > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-leaf" />}
@@ -144,10 +145,10 @@ export default async function Home(props: { searchParams: Promise<Params> }) {
       </div>
     </div>
 
-    <div className="mt-5 flex flex-col gap-5 lg:mt-0">
+    {/* Laptop: role to-dos replace the Quick Actions tiles (the sidebar has every link). Phone: tiles stay. */}
+    <NeedsYou panel={needs} className="hidden lg:flex" />
 
-      {/* Laptop: role to-dos replace the tiles (sidebar already has every link). Phone: tiles stay. */}
-      <NeedsYou panel={needs} className="hidden lg:flex" />
+    <div className="mt-5 flex flex-col gap-5 lg:mt-0">
 
       <section className="lg:hidden">
         <h2 className="mb-3 text-lg font-semibold">Quick Actions</h2>
