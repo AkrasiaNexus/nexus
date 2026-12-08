@@ -1,6 +1,6 @@
 /* Phone geometry. Everything scales from --pw (phone width); depth is --pd. */
 .phone {
-  --pw: 300px; --ph: calc(var(--pw) * 2.08); --pd: 14px; --r: calc(var(--pw) * 0.17);
+  --pw: 300px; --ph: calc(var(--pw) * 2.08); --pd: calc(var(--pw) * 0.11); /* real-phone thickness ratio */ --r: calc(var(--pw) * 0.17);
   --seg: calc(var(--r) * 0.21); /* 2·r·sin(5.6°) plus overlap, so the arc slabs leave no gaps */
   position: relative; width: var(--pw); height: var(--ph);
   transform-style: preserve-3d; will-change: transform;
@@ -22,20 +22,20 @@
   background: linear-gradient(115deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.05) 100%); }
 
 /* Thickness: four slabs folded 90° off the body. */
-.phone-edge { position: absolute; display: block; background: linear-gradient(90deg, #0d0d0e, #4a4a50 45%, #1c1c1f 55%, #060607); }
+.phone-edge { position: absolute; display: block; background: linear-gradient(90deg, #0c0c0e, #3a3a40 12%, #7a7a82 30%, #2a2a2e 50%, #5c5c64 72%, #1a1a1d 88%, #070708); }
 .edge-l, .edge-r { top: var(--r); bottom: var(--r); width: var(--pd); }
 .edge-l { left: 0; transform-origin: left; transform: rotateY(90deg) translateX(calc(var(--pd) / -2)); }
 .edge-r { right: 0; transform-origin: right; transform: rotateY(-90deg) translateX(calc(var(--pd) / 2)); }
-.edge-t, .edge-b { left: var(--r); right: var(--r); height: var(--pd); background: linear-gradient(0deg, #0d0d0e, #4a4a50 45%, #1c1c1f 55%, #060607); }
+.edge-t, .edge-b { left: var(--r); right: var(--r); height: var(--pd); background: linear-gradient(0deg, #0c0c0e, #3a3a40 12%, #7a7a82 30%, #2a2a2e 50%, #5c5c64 72%, #1a1a1d 88%, #070708); }
 .edge-t { top: 0; transform-origin: top; transform: rotateX(-90deg) translateY(calc(var(--pd) / -2)); }
 .edge-b { bottom: 0; transform-origin: bottom; transform: rotateX(90deg) translateY(calc(var(--pd) / 2)); }
-.phone-edge i { position: absolute; left: 25%; right: 25%; border-radius: 3px; background: linear-gradient(90deg, #55555c, #1c1c1f); }
+.phone-edge i { position: absolute; left: 30%; right: 30%; border-radius: 3px; background: linear-gradient(90deg, #55555c, #1c1c1f); }
 .btn-action { top: 4%; height: 5%; } .btn-vol { top: 14%; height: 10%; } .btn-vol2 { top: 27%; height: 10%; }
 .btn-power { top: 18%; height: 14%; }
 
 /* Corner arcs: same metal as the straight edges, sized by --seg. */
 .phone-corner { position: absolute; left: 0; top: 0; width: var(--pd); height: var(--seg);
-  background: linear-gradient(90deg, #0d0d0e, #4a4a50 45%, #1c1c1f 55%, #060607); }
+  background: linear-gradient(90deg, #0c0c0e, #3a3a40 12%, #7a7a82 30%, #2a2a2e 50%, #5c5c64 72%, #1a1a1d 88%, #070708); }
 
 /* Rear camera plateau: full-width bar, raised off the back. */
 .phone-camera { position: absolute; top: 2.5%; left: 4%; right: 4%; height: 22%; border-radius: calc(var(--r) * 0.8);
