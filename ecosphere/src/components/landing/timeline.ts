@@ -14,15 +14,17 @@ export function buildTimeline(root: HTMLElement, { mobile, reduce }: Opts): Time
   const rig = $("[data-rig]");
   const screenRoot = $("[data-screen-root]");
   const cta = $("[data-cta]");
+  const intro = $("[data-intro-logo]");
 
   const tl = createTimeline({
     defaults: { ease: "inOut(2)", duration: C * 0.4 },
     autoplay: onScroll({ target: track, enter: "top top", leave: "bottom bottom", sync: 0.5 }),
-    // Only the final chapter's buttons may take clicks; earlier they're invisible.
+    // Only the visible buttons take clicks: the hero at the very top, the final chapter's at the end.
     onUpdate: (self) => {
       const live = self.progress > 0.93;
       cta.style.pointerEvents = live ? "auto" : "none";
       cta.toggleAttribute("inert", !live);
+      intro.toggleAttribute("inert", self.progress > 0.02); // hero buttons stop taking clicks once it fades
     },
   });
 
@@ -68,8 +70,8 @@ export function buildTimeline(root: HTMLElement, { mobile, reduce }: Opts): Time
 
   // 01 Introduction: the phone rises out of the dark, its edges catch the light, the screen powers on.
   tl.add($("[data-intro-logo]"), { opacity: 0, y: reduce ? 0 : -40, scale: reduce ? 1 : 0.9, duration: C * 0.3 }, at(0, 0.25));
-  pose(0, 0, { y: ["38vh", mobile ? "-4vh" : "-6vh"], scale: [mobile ? 0.62 : 0.7, mobile ? 0.72 : 0.84], rotateX: [24, 0], rotateZ: [-6, 0], opacity: [0.35, 1] }, C * 0.75);
-  tl.add($("[data-bg='glow']"), { opacity: [0, 1], scale: reduce ? [1, 1] : [0.6, 1], duration: C * 0.6 }, at(0, 0.2));
+  pose(0, 0, { y: [mobile ? "58vh" : "38vh", mobile ? "-4vh" : "-6vh"], scale: [mobile ? 0.62 : 0.7, mobile ? 0.72 : 0.84], rotateX: [24, 0], rotateZ: [-6, 0], opacity: [1, 1] }, C * 0.75);
+  tl.add($("[data-bg='glow']"), { opacity: [0.45, 1], scale: reduce ? [1, 1] : [0.6, 1], duration: C * 0.6 }, at(0, 0.2));
   tl.add(screenRoot, { opacity: [0, 1], filter: ["brightness(0.2)", "brightness(1)"], duration: C * 0.35 }, at(0, 0.62));
   swap(null, "welcome", at(0, 0.62), C * 0.01);
   tl.add($$("[data-w]"), { opacity: [0, 1], y: reduce ? [0, 0] : [10, 0], delay: stagger(C * 0.06), duration: C * 0.2 }, at(0, 0.7));

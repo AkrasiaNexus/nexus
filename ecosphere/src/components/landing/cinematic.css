@@ -11,7 +11,13 @@
   background: radial-gradient(circle, rgba(162, 212, 126, 0.22), rgba(30, 58, 40, 0.18) 40%, transparent 70%); filter: blur(10px); }
 .cine-nature { position: absolute; inset: -5%; }
 
-.cine-intro-logo { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 4; }
+.cine-intro-logo { position: absolute; left: 0; right: 0; top: 12vh; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  padding: 0 16px; text-align: center; z-index: 4; } /* no translate here: the timeline owns this element's transform */
+.cine-hero-h { font-size: clamp(2.1rem, 3.6vw + 0.9rem, 4.6rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 600; max-width: 15ch; text-wrap: balance; }
+.cine-hero-p { max-width: 52ch; color: rgb(255 255 255 / 0.62); font-size: clamp(1rem, 0.4vw + 0.9rem, 1.15rem); line-height: 1.55; text-wrap: pretty; }
+.cine-scroll-cue { margin-top: 2vh; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: rgb(255 255 255 / 0.4); }
+.cine-scroll-cue i { width: 1px; height: 36px; background: linear-gradient(#a2d47e, transparent); transform-origin: top; animation: cine-cue 1.8s var(--ease-out) infinite; }
+@keyframes cine-cue { 0% { transform: scaleY(0); opacity: 1; } 70% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .cine-logo-in { opacity: 0; animation: cine-logo 1400ms var(--ease-out) forwards; }
 @keyframes cine-logo { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } to { opacity: 1; filter: blur(0); transform: none; } }
 
@@ -71,4 +77,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cine-logo-in { animation: fade-in 600ms both; }
+  .cine-scroll-cue i { animation: none; }
 }

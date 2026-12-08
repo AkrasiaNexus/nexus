@@ -77,7 +77,7 @@ export function Cinematic() {
   return (
     <main ref={root} className="cine">
       {/* Without JS the story can't scrub, so show it as plain readable text with working CTAs. */}
-      <noscript><style>{`.cine-track{height:auto}.cine-stage{position:static;height:auto;overflow:visible;padding:14vh 0}.cine-text{position:static!important;translate:none!important;width:min(90vw,640px)!important;margin:0 auto 10vh;text-align:left}[data-word],[data-rest],[data-cta],[data-final-logo]{opacity:1!important;pointer-events:auto!important}.cine-cta,.cine-final-logo{position:static;translate:none;justify-content:center;margin:4vh auto}[data-rig],[data-shadow],[data-chip],[data-panel],[data-bottle],[data-exchange],[data-bg],[data-intro-logo],.cine-particle{display:none!important}`}</style></noscript>
+      <noscript><style>{`.cine-track{height:auto}.cine-stage{position:static;height:auto;overflow:visible;padding:14vh 0}.cine-text{position:static!important;translate:none!important;width:min(90vw,640px)!important;margin:0 auto 10vh;text-align:left}[data-word],[data-rest],[data-cta],[data-final-logo]{opacity:1!important;pointer-events:auto!important}.cine-cta,.cine-final-logo{position:static;translate:none;justify-content:center;margin:4vh auto}[data-rig],[data-shadow],[data-chip],[data-panel],[data-bottle],[data-exchange],[data-bg],.cine-particle{display:none!important}`}</style></noscript>
       <nav className="cine-nav" aria-label="Main">
         <a href="#top" onClick={jump(0)} className="flex items-center gap-2 font-semibold"><LeafLogo size={22} />EcoSphere <span className="text-leaf">AI</span></a>
         <div className="flex items-center gap-1 text-sm">
@@ -89,7 +89,7 @@ export function Cinematic() {
 
       <section data-track className="cine-track" id="top">
         <div className="cine-stage">
-          <div data-bg="glow" className="cine-glow" style={{ opacity: 0 }} />
+          <div data-bg="glow" className="cine-glow" style={{ opacity: 0.45 }} />
           <div data-bg="nature" className="cine-nature" style={{ opacity: 0 }} aria-hidden>
             {[["8%", "62%", 380, -20], ["74%", "12%", 300, 140], ["84%", "68%", 240, 200], ["14%", "8%", 220, 40], ["50%", "84%", 280, -90]].map(([l, t, s, r], i) => (
               <svg key={i} data-leafbg viewBox="0 0 64 64" className="absolute" style={{ left: l as string, top: t as string, width: s as number, rotate: `${r}deg`, filter: i % 2 ? "blur(3px)" : undefined, opacity: i % 2 ? 0.55 : 1 }}>
@@ -101,16 +101,19 @@ export function Cinematic() {
           </div>
 
           <div data-intro-logo className="cine-intro-logo">
-            <span className="cine-logo-in"><LeafLogo size={44} /></span>
-            <span className="cine-logo-in text-lg font-semibold tracking-tight" style={{ animationDelay: "250ms" }}>EcoSphere <span className="text-leaf">AI</span></span>
-            <span className="cine-logo-in mt-6 text-[11px] uppercase tracking-[0.3em] text-white/40" style={{ animationDelay: "900ms" }}>Scroll</span>
+            <span className="cine-logo-in hidden items-center gap-2.5 text-lg font-semibold tracking-tight sm:flex"><LeafLogo size={30} />EcoSphere<span className="-ml-1 text-leaf">AI</span></span>
+            <h1 className="cine-logo-in cine-hero-h" style={{ animationDelay: "150ms" }}>Sort it right. Waste less. <span className="text-leaf">Get rewarded.</span></h1>
+            <p className="cine-logo-in cine-hero-p" style={{ animationDelay: "300ms" }}>The AI waste assistant for schools, homes and communities. Scan an item, learn the right bin, and turn every good habit into EcoCreds.</p>
+            <div className="cine-logo-in mt-2 flex flex-wrap justify-center gap-3" style={{ animationDelay: "450ms" }}>
+              <Link href="/login" className="btn-ghost bg-black/40 px-6">Login to EcoSphere</Link>
+              <Link href="/signup" className="btn px-6">Get Started</Link>
+            </div>
+            <span className="cine-logo-in cine-scroll-cue" style={{ animationDelay: "900ms" }}>Scroll to explore<i aria-hidden /></span>
           </div>
 
           {CHAPTERS.map((c, i) => (
             <div key={c.id} data-ch={i} className={`cine-text ${i === 0 || i === 1 || i >= 8 ? "cine-text-center" : ""}`} id={i === 2 ? "features" : undefined}>
-              {i === 0
-                ? <h1 className="cine-h" aria-label={c.title}><Words text={c.title} hl={c.hl} /></h1>
-                : <h2 className="cine-h" aria-label={c.title}><Words text={c.title} hl={c.hl} /></h2>}
+              <h2 className="cine-h" aria-label={c.title}><Words text={c.title} hl={c.hl} /></h2>
               {c.body && <p data-rest className="cine-p" style={{ opacity: 0 }}>{c.body}</p>}
               {c.id === "roles" && (
                 <ol data-rest className="mt-6 flex flex-wrap gap-2" style={{ opacity: 0 }} aria-label="Roles">
