@@ -56,6 +56,8 @@ export const scanSchema = z.object({
       .refine((v) => Math.abs(Math.hypot(...v) - 1) < 0.01, "fingerprint must be unit length"),
     predicted: z.enum(WASTE_TYPES),
   }).optional(),
+  // Set when the user said the AI got the item wrong: the AI's original guess (label is then the user's own name for it).
+  correction: z.object({ aiLabel: z.string().trim().min(1).max(80), aiType: z.enum(WASTE_TYPES) }).optional(),
 });
 
 export const MAX_SCANS_PER_HOUR = 60;

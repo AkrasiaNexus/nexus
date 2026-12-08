@@ -24,6 +24,7 @@ export async function GET() {
     challenges: by("challenge_joins", "userId"),
     listingReports: by("listing_reports", "reporterId"),
     scannerFeedback: by("scan_feedback", "userId"),
+    scannerCorrections: by("scan_corrections", "userId"),
     eventsOrganised: by("events", "organizerId"),
     tasksCreated: by("tasks", "creatorId"),
     healthReportsFiled: by("health_reports", "reporterId"),

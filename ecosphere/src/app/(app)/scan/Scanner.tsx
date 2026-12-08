@@ -43,6 +43,8 @@ export function Scanner({ serverAI }: { serverAI: boolean }) {
   const [message, setMessage] = useState<string | null>(null);
   const [earned, setEarned] = useState<{ points: number; key: number } | null>(null);
   const [learn, setLearn] = useState(true); // per-device opt-out for the learning loop
+  const [fixOpen, setFixOpen] = useState(false); // "Not identified correctly?" form
+  const [fixName, setFixName] = useState("");
   useEffect(() => { try { setLearn(localStorage.getItem(LEARN_KEY) !== "0"); } catch { /* storage blocked: keep default */ } }, []);
   function toggleLearn(on: boolean) {
     setLearn(on);
@@ -166,6 +168,8 @@ export function Scanner({ serverAI }: { serverAI: boolean }) {
   async function analyse() {
     if (!img.current) return;
     setBusy(true);
+    setFixOpen(false);
+    setFixName("");
     const remote = await serverClassify();
     setBusy(false);
     if (remote) {
@@ -187,11 +191,15 @@ export function Scanner({ serverAI }: { serverAI: boolean }) {
     if (!result) return;
     setBusy(true);
     const feedback = learn && result.embedding && result.source === "device" ? { embedding: result.embedding, predicted: result.wasteType } : undefined;
-    const res = await saveScan({ label: result.label, wasteType: type, confidence: result.confidence, weightKg: Number(weight), feedback });
+    // A correction logs the scan under the user's own name for the item and reports the AI's miss.
+    const fixed = fixOpen && fixName.trim().length >= 2;
+    const label = fixed ? fixName.trim() : result.label;
+    const correction = fixed ? { aiLabel: result.label, aiType: result.wasteType } : undefined;
+    const res = await saveScan({ label, wasteType: type, confidence: result.confidence, weightKg: Number(weight), feedback, correction });
     setBusy(false);
-    setMessage(res?.error ?? `+${res?.points} points! Logged as ${GUIDE[type].name}.`);
+    setMessage(res?.error ?? `+${res?.points} points! Logged as ${fixed ? `${label} (${GUIDE[type].name})` : GUIDE[type].name}.${fixed ? " Thanks for teaching the scanner." : ""}`);
     if (res?.points) setEarned({ points: res.points, key: Date.now() });
-    if (!res?.error) { setResult(null); setPreview(null); }
+    if (!res?.error) { setResult(null); setPreview(null); setFixOpen(false); setFixName(""); }
   }
 
   const g = GUIDE[type];
@@ -254,7 +262,7 @@ export function Scanner({ serverAI }: { serverAI: boolean }) {
       {message && <p key={message} role="status" className="sheet-up card p-3 text-center text-sm text-leaf">{message}</p>}
 
       {/* Portal: the page's transition wrapper keeps a transform, which would pin `fixed` to the page instead of the screen. */}
-      {result && !resultInView && createPortal(
+      {result && !resultInView && !fixOpen && createPortal(
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center md:bottom-8">
           <button type="button" onClick={() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
             className="sheet-up pointer-events-auto flex items-center gap-2 rounded-full bg-leaf py-2.5 pl-4 pr-3 text-sm font-semibold text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,.7)]">
@@ -294,18 +302,11 @@ export function Scanner({ serverAI }: { serverAI: boolean }) {
             )}
             <p className="text-sm"><span style={{ color: g.binColor }}>●</span> {g.name} → {g.bin}</p>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-white/65">{g.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <fieldset className="flex flex-wrap gap-2">
-              <legend className="mb-2 text-xs text-white/50">Correct the category if the AI got it wrong</legend>
-              {WASTE_TYPES.map((t) => (
-                <button key={t} type="button" onClick={() => pickType(t)} aria-pressed={t === type}
-                  className={`chip ${t === type ? "chip-on" : ""}`}><Glyph name={WASTE_GLYPH[t]} className="-ml-0.5 mr-1 inline h-4 w-4 align-[-3px]" />{GUIDE[t].name}</button>
-              ))}
-            </fieldset>
             <label className="flex items-center gap-3 text-sm">
               Approx. weight
               <input type="number" min="0.01" max="50" step="0.01" value={weight} onChange={(e) => setWeight(e.target.value)} className="input w-24 py-2" /> kg
             </label>
-            <button className="btn" onClick={save} disabled={busy || !(Number(weight) > 0)}>Log it · +{g.points} EC</button>
+            {!fixOpen && <button className="btn" onClick={save} disabled={busy || !(Number(weight) > 0)}>Log it · +{g.points} EC</button>}
             {result.embedding && (
               <label className="flex items-start gap-2 text-[11px] text-mute">
                 <input type="checkbox" checked={learn} onChange={(e) => toggleLearn(e.target.checked)} className="mt-0.5 accent-[#a2d47e]" />
@@ -313,6 +314,30 @@ export function Scanner({ serverAI }: { serverAI: boolean }) {
               </label>
             )}
             <Link href={`/guide?type=${type}`} className="text-center text-xs text-leaf">Full recycling guide →</Link>
+          </section>
+
+          <section className="sheet-up card flex flex-col gap-3 p-4" style={{ animationDelay: "160ms" }}>
+            {!fixOpen ? (
+              <button type="button" onClick={() => setFixOpen(true)} className="flex items-center justify-between text-left text-sm">
+                <span><span className="font-semibold">Not identified correctly?</span><span className="block text-xs text-mute">Tell us what it really is and we&apos;ll log it right.</span></span>
+                <ChevronDown size={18} className="shrink-0 text-leaf" aria-hidden />
+              </button>
+            ) : (
+              <>
+                <p className="text-sm font-semibold">What is this item?</p>
+                <p className="-mt-2 text-xs text-mute">The AI said &ldquo;{result.label}&rdquo;. Type what it actually is.</p>
+                <input value={fixName} onChange={(e) => setFixName(e.target.value)} maxLength={60} placeholder="e.g. juice carton, phone charger" aria-label="What the item really is" className="input py-2.5" autoFocus />
+                <fieldset className="flex flex-wrap gap-2">
+                  <legend className="mb-2 text-xs text-white/50">Which bin does it go in?</legend>
+                  {WASTE_TYPES.map((t) => (
+                    <button key={t} type="button" onClick={() => pickType(t)} aria-pressed={t === type}
+                      className={`chip ${t === type ? "chip-on" : ""}`}><Glyph name={WASTE_GLYPH[t]} className="-ml-0.5 mr-1 inline h-4 w-4 align-[-3px]" />{GUIDE[t].name}</button>
+                  ))}
+                </fieldset>
+                <button type="button" className="btn" onClick={save} disabled={busy || fixName.trim().length < 2 || !(Number(weight) > 0)}>Save &amp; log · +{g.points} EC</button>
+                <button type="button" className="text-center text-xs text-mute" onClick={() => { setFixOpen(false); setFixName(""); pickType(result.wasteType); }}>Cancel</button>
+              </>
+            )}
           </section>
         </>
       )}
