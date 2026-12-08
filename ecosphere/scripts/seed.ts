@@ -70,7 +70,7 @@ async function main() {
   const { count } = await db.from("profiles").select("id", { count: "exact", head: true });
   if ((count ?? 0) > 0) return console.log("Seed skipped: data exists (use --reset).");
 
-  const [sunrise, valley] = await ins("schools", [{ name: "Sunrise High School", city: "Dubai" }, { name: "Green Valley Academy", city: "Sharjah" }]);
+  const [sunrise, valley] = await ins("schools", [{ name: "Mayoor Private School", city: "Dubai" }, { name: "Green Valley Academy", city: "Sharjah" }]);
   const [dubaiGreen] = await ins("communities", [
     { name: "Dubai Green Community", city: "Dubai", description: "Neighbours sorting, swapping and composting together." },
     { name: "Sharjah Eco Collective", city: "Sharjah", description: "Beach clean-ups and repair cafés." },
@@ -161,8 +161,8 @@ async function main() {
   const at = (d: number, h: number) => { const x = new Date(Date.now() + d * DAY); x.setHours(h, 0, 0, 0); return x.toISOString(); };
   const events = await ins("events", [
     { kind: "EVENT", title: "Green Expo 2026", description: "Swap, repair and upcycle stalls plus a recycling quiz.", location: "Community Hall", startsAt: at(2, 10), organizerId: community.id },
-    { kind: "WORKSHOP", title: "Upcycling Workshop: Bottle Planters", description: "Turn plastic bottles into self-watering planters.", location: "Sunrise High · Art Room", startsAt: at(4, 14), schoolId: sunrise.id, organizerId: teacher.id },
-    { kind: "CAMPAIGN", title: "Zero Plastic Lunch Week", description: "Bring lunch in reusable boxes all week.", location: "Sunrise High", startsAt: at(6, 8), schoolId: sunrise.id, organizerId: priya.id },
+    { kind: "WORKSHOP", title: "Upcycling Workshop: Bottle Planters", description: "Turn plastic bottles into self-watering planters.", location: "Mayoor Private School · Art Room", startsAt: at(4, 14), schoolId: sunrise.id, organizerId: teacher.id },
+    { kind: "CAMPAIGN", title: "Zero Plastic Lunch Week", description: "Bring lunch in reusable boxes all week.", location: "Mayoor Private School", startsAt: at(6, 8), schoolId: sunrise.id, organizerId: priya.id },
     { kind: "PROGRAM", title: "Monthly E-waste Collection Drive", description: "Drop old phones, chargers and batteries for safe recycling.", location: "City Recycling Centre", startsAt: at(9, 9), organizerId: community.id },
     { kind: "WORKSHOP", title: "Home Composting 101", description: "Learn to turn food scraps into rich soil.", location: "Community Garden", startsAt: at(12, 17), organizerId: community.id },
   ]);
@@ -177,7 +177,7 @@ async function main() {
   await ins("notifications", [
     { kind: "PICKUP", title: "Waste collection tomorrow at 9 AM", body: "Put sorted bins out by 8:30 AM.", createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
     { kind: "CHALLENGE", title: "New challenge: Reduce Food Waste", body: "Compost 2 kg of food scraps to earn 100 points.", createdAt: ago(1) },
-    { kind: "ANNOUNCEMENT", title: "School achieved 85% recycling rate!", body: "Amazing work, Sunrise High School.", createdAt: ago(1) },
+    { kind: "ANNOUNCEMENT", title: "School achieved 85% recycling rate!", body: "Amazing work, Mayoor Private School.", createdAt: ago(1) },
     { kind: "EVENT", title: "Community event: Green Expo 2026", body: "Swap, repair and upcycle stalls this Saturday.", createdAt: ago(2) },
     { userId: sara.id, kind: "HEALTH", title: "Health & safety alert · Grade 7", body: "Incident: Minor spill in the lab, cleaned up", createdAt: ago(0.2) },
     { userId: sara.id, kind: "ANNOUNCEMENT", title: "Parent-teacher eco meeting", body: "Thursday 4 PM, school library. All parents welcome.", createdAt: ago(1) },
