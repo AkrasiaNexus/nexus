@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { createAnimatable, createScope } from "animejs";
 import { LeafLogo } from "@/components/art";
@@ -11,7 +10,6 @@ import { Phone } from "./Phone";
 import { HomeScreen, MarketScreen, RewardsScreen, ROLES, RoleScreens, ScannerScreen, StatsScreen, WelcomeScreen } from "./Screens";
 import { CHAPTERS } from "./chapters";
 import { buildTimeline } from "./timeline";
-import { createAmbient, type Ambient } from "./ambient";
 import "./phone.css";
 import "./cinematic.css";
 
@@ -23,18 +21,6 @@ function Words({ text, hl }: { text: string; hl: readonly string[] }) {
 
 export function Cinematic() {
   const root = useRef<HTMLElement>(null);
-  const ambient = useRef<Ambient | null>(null);
-  const [sound, setSound] = useState(false);
-  const [soundBusy, setSoundBusy] = useState(false);
-  const jumping = useRef(false); // programmatic nav jumps shouldn't chime through every chapter
-  const toggleSound = async () => {
-    ambient.current ??= createAmbient();
-    setSoundBusy(true);
-    if (ambient.current.on) ambient.current.stop(); else await ambient.current.start();
-    setSound(ambient.current.on);
-    setSoundBusy(false);
-  };
-  useEffect(() => () => ambient.current?.dispose(), []);
 
   useEffect(() => {
     // Responsive animation scope: the timeline is rebuilt (and the old one reverted) when these queries flip.
@@ -55,7 +41,7 @@ export function Cinematic() {
         measure();
         if (window.innerWidth !== stableWidth) restore(resume);
         stableWidth = window.innerWidth;
-        const tl = buildTimeline(root.current!, { mobile: !!self?.matches.mobile, reduce: !!self?.matches.reduce, onChapter: (i) => { if (!jumping.current) ambient.current?.chime(i); } });
+        const tl = buildTimeline(root.current!, { mobile: !!self?.matches.mobile, reduce: !!self?.matches.reduce });
         // The hook reacts in the first second: on a mouse/trackpad the phone leans toward the cursor,
         // layered on top of (not fighting) the scroll timeline, which owns the outer rig.
         let off = () => {};
@@ -83,8 +69,6 @@ export function Cinematic() {
   // Nav/footer jumps land on a chapter's place in the pinned track.
   const jump = (chapter: number) => (e: React.MouseEvent) => {
     e.preventDefault();
-    jumping.current = true;
-    window.setTimeout(() => { jumping.current = false; }, 1400);
     const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
     const top = track.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: top + ((track.offsetHeight - window.innerHeight) * (chapter + 0.45)) / 10, behavior: "smooth" });
@@ -97,11 +81,6 @@ export function Cinematic() {
       <nav className="cine-nav" aria-label="Main">
         <a href="#top" onClick={jump(0)} className="flex items-center gap-2 font-semibold"><LeafLogo size={22} />EcoSphere <span className="text-leaf">AI</span></a>
         <div className="flex items-center gap-1 text-sm">
-          <button type="button" onClick={toggleSound} disabled={soundBusy} aria-pressed={sound} aria-label={sound ? "Turn sound off" : "Turn sound on"}
-            className="flex items-center gap-1.5 rounded-full px-3 py-2 text-white/70 hover:text-white">
-            {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}<span className="hidden sm:inline">Sound</span>
-            {sound && <span className="cine-eq" aria-hidden><i /><i /><i /></span>}
-          </button>
           <a href="#features" onClick={jump(2)} className="hidden rounded-full px-3 py-2 text-white/70 hover:text-white sm:inline">Features</a>
           <Link href="/login" className="rounded-full px-3 py-2 text-white/70 hover:text-white">Log in</Link>
           <Link href="/signup" className="rounded-full bg-leaf px-4 py-2 font-semibold text-ink hover:brightness-105">Get started</Link>
@@ -183,7 +162,7 @@ export function Cinematic() {
 
           <div data-final-logo className="cine-final-logo" style={{ opacity: 0 }}><LeafLogo size={40} /><span className="text-xl font-semibold">EcoSphere <span className="text-leaf">AI</span></span></div>
           <div data-cta className="cine-cta" style={{ opacity: 0, pointerEvents: "none" }} inert>
-            <Link href="/login" className="btn-ghost bg-black/40 px-6">Explore EcoSphere AI</Link>
+            <Link href="/login" className="btn-ghost bg-black/40 px-6">Login to EcoSphere</Link>
             <Link href="/signup" className="btn px-6">Get Started</Link>
           </div>
         </div>
