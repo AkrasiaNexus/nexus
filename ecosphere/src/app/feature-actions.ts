@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { audit, requireUser, verifyPassword } from "@/lib/auth";
+import { CHALLENGE_CREATORS, audit, requireUser, verifyPassword } from "@/lib/auth";
 import { admin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { notifyCommunity, notifySchool } from "@/lib/notify";
@@ -194,6 +194,30 @@ export async function createClassChallenge(_: FormState, fd: FormData): Promise<
   await audit(teacher.id, "CHALLENGE_CREATED", parsed.data.title);
   revalidatePath("/rewards");
   return { ok: "Challenge published to your class." };
+}
+
+// Challenges tab: leaders publish to their own reach (platform, school, community or class).
+export async function createScopedChallenge(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireUser(CHALLENGE_CREATORS);
+  const parsed = classChallengeSchema.safeParse(formObject(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (parsed.data.endsAt <= new Date()) return { error: "Pick an end date in the future." };
+  const scope: { schoolId?: string; className?: string; communityId?: string } | null =
+    me.role === "SCHOOL_ADMIN" ? (me.schoolId ? { schoolId: me.schoolId } : null)
+    : me.role === "TEACHER" ? (me.schoolId && me.grade ? { schoolId: me.schoolId, className: me.grade } : null)
+    : me.role === "COMMUNITY_ADMIN" ? (me.communityId ? { communityId: me.communityId } : null)
+    : {};
+  if (!scope) return { error: "Your account isn't linked to a school, class or community yet." };
+  const { error } = await admin().from("challenges").insert({ ...parsed.data, endsAt: parsed.data.endsAt.toISOString(), ...scope, creatorId: me.id });
+  if (error) return { error: "Could not create the challenge." };
+  const n = { kind: "CHALLENGE" as const, title: `New challenge: ${parsed.data.title}`, body: `+${parsed.data.rewardPoints} EC · ends ${parsed.data.endsAt.toLocaleDateString()}` };
+  if (scope.communityId) await notifyCommunity(scope.communityId, n);
+  else if (scope.schoolId) await notifySchool(scope.schoolId, n, scope.className);
+  else await admin().from("notifications").insert(n); // no userId = everyone
+  await audit(me.id, "CHALLENGE_CREATED", parsed.data.title);
+  revalidatePath("/challenges");
+  const reach = scope.communityId ? "your community" : scope.className ? "your class" : scope.schoolId ? "your school" : "everyone";
+  return { ok: `Challenge published to ${reach}.` };
 }
 
 // Teacher: announcement to their class and its parents.

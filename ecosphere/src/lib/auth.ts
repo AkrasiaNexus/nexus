@@ -26,6 +26,8 @@ export async function currentUser() {
 // Admins must use an authenticator app. The database enforces the same rule (mfa_satisfied, migration 0015).
 // shortcut: 2FA switched off for the demo (no phone); restore ["SUPER_ADMIN", "SCHOOL_ADMIN", "COMMUNITY_ADMIN"] and undo migration 0017 before go-live.
 export const MFA_ROLES: Role[] = [];
+// Leaders who can publish challenges from the Challenges tab (each to their own school, class, community or everyone).
+export const CHALLENGE_CREATORS: Role[] = ["SUPER_ADMIN", "SCHOOL_ADMIN", "COMMUNITY_ADMIN", "TEACHER"];
 
 // True once this session passed the second factor (aal2). Reads the session token locally, no network call.
 export const hasMfaSession = cache(async () => {

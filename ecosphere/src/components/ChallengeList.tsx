@@ -29,7 +29,7 @@ export async function ChallengeList({ userId, limit }: { userId: string; limit?:
               <div className="flex-1">
                 <p className="font-medium">{c.title}</p>
                 <p className="text-xs text-white/60">{c.description}</p>
-                <p className="mt-0.5 text-[11px] text-white/40">{c.className ? `Class challenge · ${c.className}` : "Platform challenge"} · ends {c.endsAt.toLocaleDateString()}</p>
+                <p className="mt-0.5 text-[11px] text-white/40">{c.className ? `Class challenge · ${c.className}` : c.schoolId ? "School challenge" : c.communityId ? "Community challenge" : "Platform challenge"} · ends {c.endsAt.toLocaleDateString()}</p>
               </div>
               <span className="chip shrink-0">+{c.rewardPoints}</span>
             </div>
