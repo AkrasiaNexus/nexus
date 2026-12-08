@@ -10,7 +10,7 @@ export function buildCsp(nonce: string, isDev = process.env.NODE_ENV !== "produc
     `img-src 'self' data: blob: ${supabase}`,
     "font-src 'self' data:",
     // Scanner: CLIP model files from Hugging Face, ONNX runtime wasm from jsDelivr.
-    `connect-src 'self' ${supabase} ${ws} https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net`,
+    `connect-src 'self' blob: ${supabase} ${ws} https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net`,
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",
