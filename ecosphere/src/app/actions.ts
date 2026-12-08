@@ -73,11 +73,11 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const fail = async () => { await allow(ipKey, 200, 15); await audit(profile?.id ?? null, "LOGIN_FAIL"); return { error: "Wrong email/ID or password." }; };
   if (!profile?.active) return fail();
   const adminCode = process.env.ADMIN_LOGIN_CODE;
-  if (ADMIN_ROLES.includes(profile.role) && adminCode && fd.get("adminCode") !== adminCode) return fail();
+  if (ADMIN_ROLES.includes(profile.role) && adminCode && fd.get("adminCode") !== adminCode) { console.error("Login failed: wrong Admin Code (ADMIN_LOGIN_CODE is set)"); return fail(); }
 
   await setRemember(fd.get("remember") === "on");
   const { error } = await (await createClient()).auth.signInWithPassword({ email: profile.email, password });
-  if (error) return fail();
+  if (error) { console.error(`Login failed: ${error.message} (check password / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)`); return fail(); }
   await admin().from("rate_hits").delete().in("key", [failKey, acctKey]);
   await audit(profile.id, "LOGIN");
   redirect("/home");
