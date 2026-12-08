@@ -8,7 +8,7 @@ import { navFor } from "@/lib/nav";
 export const dynamic = "force-dynamic";
 
 const ROLE_LABEL: Record<string, string> = {
-  STUDENT: "Student", PARENT: "Parent", EMPLOYEE: "Employee", TEACHER: "Teacher", HEALTH_MONITOR: "Health Monitor",
+  STUDENT: "Student", PARENT: "Parent", EMPLOYEE: "External Organisation Worker", TEACHER: "Teacher", HEALTH_MONITOR: "Health Monitor",
   SCHOOL_ADMIN: "School Admin", COMMUNITY: "Community Member", COMMUNITY_ADMIN: "Community Admin", SUPER_ADMIN: "Super Admin",
 };
 

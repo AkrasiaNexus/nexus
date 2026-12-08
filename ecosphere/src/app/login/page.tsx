@@ -8,7 +8,7 @@ import { login } from "../actions";
 import { LeafLogo } from "@/components/art";
 
 const DEMO = [
-  ["Student", "ayaan@eco.demo"], ["Parent", "sara@eco.demo"], ["Employee", "rohan@eco.demo"],
+  ["Student", "ayaan@eco.demo"], ["Parent", "sara@eco.demo"], ["External Organisation Worker", "rohan@eco.demo"],
   ["Teacher", "daniel@eco.demo"], ["Health Monitor", "nurse@eco.demo"], ["Community", "community@eco.demo"],
   ["School Admin*", "priya@eco.demo"], ["Super Admin*", "admin@eco.demo"],
 ];

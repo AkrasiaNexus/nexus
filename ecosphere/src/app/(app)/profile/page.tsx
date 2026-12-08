@@ -11,11 +11,11 @@ import { LeafDecor } from "@/components/art";
 import { Bars, Header, IconCircle, MenuRow, Stat } from "@/components/ui";
 
 const ROLE_NAME: Record<Role, string> = {
-  STUDENT: "Student", PARENT: "Parent", EMPLOYEE: "Employee", SCHOOL_ADMIN: "School Administrator", COMMUNITY: "Community Member",
+  STUDENT: "Student", PARENT: "Parent", EMPLOYEE: "External Organisation Worker", SCHOOL_ADMIN: "School Administrator", COMMUNITY: "Community Member",
   SUPER_ADMIN: "Super Administrator", TEACHER: "Teacher", HEALTH_MONITOR: "Health Monitor", COMMUNITY_ADMIN: "Community Admin",
 };
 const TITLE: Record<Role, string> = {
-  STUDENT: "Student Profile", PARENT: "Parent Profile", EMPLOYEE: "Employee Profile", SCHOOL_ADMIN: "School Admin Profile", COMMUNITY: "Community Profile",
+  STUDENT: "Student Profile", PARENT: "Parent Profile", EMPLOYEE: "External Organisation Worker Profile", SCHOOL_ADMIN: "School Admin Profile", COMMUNITY: "Community Profile",
   SUPER_ADMIN: "Super Admin Profile", TEACHER: "Teacher Profile", HEALTH_MONITOR: "Health Monitor Profile", COMMUNITY_ADMIN: "Community Admin Profile",
 };
 const COMMUNITY_GOAL_KG = 100; // monthly target for a community's collective sorting

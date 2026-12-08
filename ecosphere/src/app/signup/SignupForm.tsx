@@ -10,10 +10,10 @@ import { signup } from "../actions";
 const ROLES = [
   { id: "STUDENT", name: "Student", hint: "Track your progress and earn rewards", icon: GraduationCap },
   { id: "PARENT", name: "Parent", hint: "Monitor your child's impact", icon: Users },
-  { id: "EMPLOYEE", name: "Employee", hint: "Contribute at work", icon: Briefcase },
   { id: "TEACHER", name: "Teacher / Staff", hint: "Manage your class, assign tasks", icon: Presentation },
   { id: "HEALTH_MONITOR", name: "Health Monitor", hint: "Classroom health, safety & attendance", icon: HeartPulse },
   { id: "SCHOOL_ADMIN", name: "School Administrator", hint: "Manage your school", icon: School },
+  { id: "EMPLOYEE", name: "External Organisation Worker", hint: "Contribute from your organisation", icon: Briefcase },
   { id: "COMMUNITY", name: "Community Member", hint: "Join the green community", icon: UsersRound },
   { id: "COMMUNITY_ADMIN", name: "Community Admin", hint: "Run your community's campaigns", icon: Sprout },
   { id: "SUPER_ADMIN", name: "Super Administrator", hint: "Full platform access", icon: Crown },
