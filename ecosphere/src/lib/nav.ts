@@ -12,6 +12,7 @@ export const NAV: NavSection[] = [
     title: "Main",
     items: [
       { href: "/home", label: "Dashboard", icon: "Home" },
+      { href: "/needs-you", label: "Needs You", icon: "ListTodo" },
       { href: "/stats", label: "Statistics", icon: "BarChart3" },
       { href: "/scan", label: "AI Waste Scanner", icon: "ScanLine" },
       { href: "/guide", label: "Recycling Guide", icon: "BookOpen" },

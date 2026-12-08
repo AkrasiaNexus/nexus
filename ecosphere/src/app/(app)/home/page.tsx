@@ -7,6 +7,8 @@ import { cosmeticsFor, impactFor, scanScope, withDates, type Scope, notification
 import { Avatar } from "@/components/Avatar";
 import { goalPercent } from "@/lib/rewards";
 import { LeafGoal } from "@/components/LeafGoal";
+import { NeedsYou } from "@/components/NeedsYou";
+import { needsFor } from "@/lib/needsYou";
 import { PillMenu, Stat } from "@/components/ui";
 
 const SCOPE_LABEL: Record<string, string> = { PARENT: "My Children", TEACHER: "My Class", HEALTH_MONITOR: "My Class", SCHOOL_ADMIN: "My School", SUPER_ADMIN: "Platform", EMPLOYEE: "Me", COMMUNITY: "Me" };
@@ -52,10 +54,11 @@ export default async function Home(props: { searchParams: Promise<Params> }) {
     sb.from("challenges").select("title, endsAt").gte("endsAt", now.toISOString()).lte("endsAt", inAWeek.toISOString()).order("endsAt").limit(1).maybeSingle(),
     sb.from("scans").select("wasteType, weightKg").eq("userId", user.id),
   ]);
-  const [announceRes, recentScans, recentBuys] = await Promise.all([
+  const [announceRes, recentScans, recentBuys, needs] = await Promise.all([
     sb.from("notifications").select("id, title, body, createdAt").eq("kind", "ANNOUNCEMENT").or(`userId.eq.${user.id},userId.is.null`).order("createdAt", { ascending: false }).limit(2),
     sb.from("scans").select("id, label, points, createdAt").eq("userId", user.id).order("createdAt", { ascending: false }).limit(3),
     sb.from("purchases").select("id, points, createdAt, listing:listings(title)").eq("userId", user.id).order("createdAt", { ascending: false }).limit(2),
+    needsFor(user),
   ]);
   const announcements = withDates(announceRes.data, "createdAt");
   const recent = [
@@ -143,7 +146,10 @@ export default async function Home(props: { searchParams: Promise<Params> }) {
 
     <div className="mt-5 flex flex-col gap-5 lg:mt-0">
 
-      <section>
+      {/* Laptop: role to-dos replace the tiles (sidebar already has every link). Phone: tiles stay. */}
+      <NeedsYou panel={needs} className="hidden lg:flex" />
+
+      <section className="lg:hidden">
         <h2 className="mb-3 text-lg font-semibold">Quick Actions</h2>
         <div className="stagger -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
           {actions.map(({ href, label, icon: Icon }) => (
