@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Lightbulb, Search } from "lucide-react";
 import { Header, IconCircle } from "@/components/ui";
-import { mapsLink } from "@/lib/partners";
+import { PAPER_DROP_OFF, mapsLink, placeLink } from "@/lib/partners";
 import { EXAMPLES, REUSE, TOPICS, info, searchGuide, shortName, type Topic } from "@/lib/guide";
 import { Glyph, WASTE_GLYPH } from "@/components/Glyph";
 
@@ -78,8 +78,8 @@ export default async function Guide(props: { searchParams: Promise<{ type?: stri
             <h3 className="text-sm font-medium text-leaf">Reuse & repurpose first</h3>
             <ul className="list-disc space-y-1 pl-5 text-sm text-white/65">{REUSE[type].map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
-          <a href={mapsLink(DROP_OFF[type] ?? "recycling centre")}
-            target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-leaf">📍 Where to drop it off nearby ↗</a>
+          <a href={type === "PAPER" ? placeLink(PAPER_DROP_OFF) : mapsLink(DROP_OFF[type] ?? "recycling centre")}
+            target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-leaf">📍 {type === "PAPER" ? "Drop off at P Square Paper Trading" : "Where to drop it off nearby"} ↗</a>
         </section>
         <Link href="/partners" className="btn-ghost">Local recyclers, NGOs & partners</Link>
       </div>
