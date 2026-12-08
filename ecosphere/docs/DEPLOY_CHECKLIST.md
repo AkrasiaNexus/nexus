@@ -33,3 +33,5 @@ Claude: when the user asks to deploy EcoSphere (app or website), walk them throu
 - [ ] **Enrol real admins yourself** right after creating them (first to enrol owns the account); super admins get a notification on every new enrolment.
 - [ ] Super admins' own 2FA can only be reset in the Supabase dashboard (Auth → Users → factors).
 - [ ] Known UI bug workaround: `src/components/RouterNudge.tsx` (vercel/next.js#96233). Remove when Next fixes it.
+
+- [ ] **Turn admin 2FA back ON** (switched off for the demo): restore `MFA_ROLES` in `src/lib/auth.ts` and re-apply the `mfa_satisfied` body from `0015_admin_mfa.sql` (see `0017_mfa_off_for_demo.sql`).
