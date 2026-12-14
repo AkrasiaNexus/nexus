@@ -140,6 +140,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .btn.small{font-size:13px;padding:9px 12px;justify-self:start}
 .led.taxi{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .pad{position:relative;height:148px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.ctl input[type=text],.ctl textarea{box-sizing:border-box;width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;color:inherit}
+.ctl textarea{resize:vertical;min-height:62px}
+.album{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0 0}
+.album li{position:relative;width:84px}
+.album img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line)}
+.album .cap{box-sizing:border-box;width:84px;font-size:11px;color:var(--muted);margin-top:3px;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:2px 0}
+.album .kill{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:50%;background:var(--fg);color:var(--bg);font-size:12px;line-height:1;cursor:pointer;padding:0}
+.addshot{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;width:84px;height:84px;font-size:26px;cursor:pointer;padding:0}
 .padhint{font-size:13px;color:var(--muted);text-align:center;padding:0 14px}
 .pad .dot{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--sea);opacity:.6;pointer-events:none;transition:background .15s,opacity .15s}
 .pad .dot.win{background:var(--accent);opacity:1;box-shadow:0 0 0 4px var(--accent-text)}
@@ -217,6 +225,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <section class="panel" aria-labelledby="spotsTitle">
     <div class="ph"><h3 id="spotsTitle">All spots</h3><span id="spotCount"></span></div>
     <div class="spotgrid" id="spotgrid"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="addTitle">
+    <div class="ph"><h3 id="addTitle">Know somewhere better?</h3><span id="mineCount"></span></div>
+    <p class="hint">Add a spot only you know about. Private keeps it in this browser. Public sends it along in your sync code to whoever you paste it to.</p>
+    <div class="ctl"><label class="lbl" for="spotName">Name</label><input type="text" id="spotName" maxlength="60" placeholder="the roof car park behind the souk"></div>
+    <div class="ctl"><label class="lbl" for="spotWhere">Where it is</label><input type="text" id="spotWhere" maxlength="60" placeholder="area, street or nearest landmark"></div>
+    <div class="ctl"><label class="lbl" for="spotWhy">What makes it worth going</label><textarea id="spotWhy" rows="3" maxlength="400" placeholder="What you do there, what it costs, when it is good."></textarea></div>
+    <div class="ctl"><span class="lbl">Who can see it</span><div class="chips" id="spotVis"></div></div>
+    <div class="ctl" id="pubChecks">
+      <span class="lbl">Checks before it goes public</span>
+      <label class="check"><input type="checkbox" id="chkOpen"> Anyone can walk in. It is not private property and not fenced off.</label>
+      <label class="check"><input type="checkbox" id="chkHome"> It is not anyone's home, and I have not named or pointed at a person.</label>
+    </div>
+    <button class="btn primary" id="spotAdd" type="button">Add this spot</button>
+    <p class="fine" id="spotStatus" role="status"></p>
+    <ol class="lore" id="mine"></ol>
   </section>
 
   <footer class="foot">
@@ -443,6 +468,11 @@ const MAIN = [
   { id:'hunt', name:'Split Hunt', min:4, cost:0, title:s=>`Team War at ${s.short}` },
 ];
 const CREW = [['friends','Friends'],['family','Family']];
+const VIS = [['public','Public'],['private','Private']];
+// No server means no moderator, so a public spot has to clear checks on this device first.
+// It stops the accidental and the careless; it cannot stop someone determined.
+const RESIDENTIAL = /\b(villa|apartment|apt|flat\s*\d|someone'?s\s+(house|home|place)|my\s+(house|home|room|bedroom)|his\s+(house|home|place|room)|her\s+(house|home|place|room)|their\s+(house|home|place)|friend'?s\s+(house|home|place|flat|villa|room)|bedroom|living\s*room|back\s*garden|backyard)\b/i;
+const SHOT_PX = 800, SHOT_Q = 0.7, SHOTS_PER_ENTRY = 3, SHOT_STORE = 'lore-abudhabi.album.v1';
 // Games for the dead parts of a night: waiting for a bus, 40 minutes sat on it, the silence when nobody has a plan.
 const FILLERS = [
   { id:'finger', name:'Finger Fate', min:2, when:'while you wait',
@@ -736,7 +766,7 @@ const today = gulfNow();
 const SUNSET = sunsetMinutes(today);
 const SUNRISE = sunsetMinutes(today, 24.45, 54.38, true);
 const WEEKDAY = today.getUTCDay();
-const state = { n: 4, crew: 'friends', start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [] };
+const state = { n: 4, crew: 'friends', vis: 'public', start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
 
 // The Lore Book and map live in a Campfire CRDT so friends can merge them without a server.
 // state.lore and state.explored are views of it for the rendering code.
@@ -745,7 +775,76 @@ let book = Campfire.emptyState();
 
 function refreshViews() {
   state.explored = book.explored.slice();
-  state.lore = Campfire.visibleEntries(book);
+  const all = Campfire.visibleEntries(book);
+  state.lore = all.filter(e => !e.id.startsWith('spot-'));
+  state.mine = all.filter(e => e.id.startsWith('spot-'));
+}
+
+// Entry ids survive validation, so the kind rides in the prefix. Keep ids inside
+// Campfire's /^[A-Za-z0-9-]{1,48}$/ or the sync code is refused.
+const newId = kind => `${kind}-${replica}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+// Spots marked private are dropped before a code is made, so they never leave this browser.
+const privateIds = new Set();
+const shareable = b => ({ ...b, entries: Object.fromEntries(Object.entries(b.entries).filter(([id]) => !privateIds.has(id))) });
+
+// Photos live outside the CRDT. A sync code is pasted text capped at 512 KB inflated,
+// and three photos is already about 300 KB of base64, so an album cannot travel in one.
+// shortcut: albums are per-browser, upgrade to a real backend to share them.
+let album = {};
+function savePrivate() {
+  try { localStorage.setItem(SHOT_STORE + '.private', JSON.stringify([...privateIds])); } catch (e) {}
+}
+function loadPrivate() {
+  try { for (const id of JSON.parse(localStorage.getItem(SHOT_STORE + '.private') || '[]')) privateIds.add(id); } catch (e) {}
+}
+function loadAlbum() {
+  try { album = JSON.parse(localStorage.getItem(SHOT_STORE) || '{}') || {}; } catch (e) { album = {}; }
+}
+function saveAlbum() {
+  try { localStorage.setItem(SHOT_STORE, JSON.stringify(album)); return true; } catch (e) { return false; }
+}
+const shotsFor = id => album[id] || [];
+
+// Phones take 4 MB photos and localStorage holds about 5 MB, so resize before storing.
+function shrinkShot(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, SHOT_PX / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * scale));
+      cv.height = Math.max(1, Math.round(img.height * scale));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      try { resolve(cv.toDataURL('image/jpeg', SHOT_Q)); } catch (e) { reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+
+async function addShots(entryId, files) {
+  const room = SHOTS_PER_ENTRY - shotsFor(entryId).length;
+  if (room <= 0) return toast(`That entry already has ${SHOTS_PER_ENTRY} photos.`);
+  const before = JSON.stringify(album);
+  let added = 0;
+  for (const file of [...files].slice(0, room)) {
+    try {
+      const src = await shrinkShot(file);
+      album = { ...album, [entryId]: [...shotsFor(entryId), { src, cap: '' }] };
+      added++;
+    } catch (e) { toast('Could not read that photo.'); }
+  }
+  if (!added) return;
+  if (!saveAlbum()) {
+    album = JSON.parse(before);
+    renderLore();
+    return toast('No room left in this browser for more photos. Remove a few first.');
+  }
+  renderLore();
+  toast(added === 1 ? 'Added to the album.' : `${added} photos added.`);
 }
 
 function loadBook() {
@@ -1027,7 +1126,7 @@ const setSyncStatus = msg => { document.getElementById('syncStatus').textContent
 async function refreshCode() {
   const box = document.getElementById('myCode');
   try {
-    box.value = await Campfire.encode(book);
+    box.value = await Campfire.encode(shareable(book));
   } catch (e) {
     box.value = '';
     setSyncStatus('This browser can’t make sync codes (it needs CompressionStream).');
@@ -1066,6 +1165,97 @@ async function mergeCode() {
   setSyncStatus(`Merged: ${entries} new ${entries === 1 ? 'entry' : 'entries'}, ${places} new ${places === 1 ? 'place' : 'places'}. Send your code back so they get yours too.`);
 }
 
+function albumFor(e) {
+  const ul = document.createElement('ul');
+  ul.className = 'album';
+  shotsFor(e.id).forEach((shot, i) => {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.src = shot.src; img.loading = 'lazy';
+    img.alt = shot.cap || ('Photo from ' + e.title);
+    const cap = document.createElement('input');
+    cap.className = 'cap'; cap.type = 'text'; cap.value = shot.cap || '';
+    cap.maxLength = 80; cap.placeholder = 'caption';
+    cap.setAttribute('aria-label', 'Caption for this photo');
+    cap.addEventListener('input', () => {
+      const next = shotsFor(e.id).map((x, j) => j === i ? { ...x, cap: cap.value } : x);
+      album = { ...album, [e.id]: next };
+      saveAlbum();
+    });
+    const kill = document.createElement('button');
+    kill.className = 'kill'; kill.type = 'button'; kill.textContent = '\u00d7';
+    kill.setAttribute('aria-label', 'Remove this photo');
+    kill.onclick = () => {
+      album = { ...album, [e.id]: shotsFor(e.id).filter((_, j) => j !== i) };
+      saveAlbum(); renderLore();
+    };
+    li.append(img, kill, cap);
+    ul.append(li);
+  });
+  if (shotsFor(e.id).length < SHOTS_PER_ENTRY) {
+    const li = document.createElement('li');
+    const add = document.createElement('button');
+    add.className = 'addshot'; add.type = 'button'; add.textContent = '+';
+    add.setAttribute('aria-label', 'Add a photo to ' + e.title);
+    const file = document.createElement('input');
+    file.type = 'file'; file.accept = 'image/*'; file.multiple = true; file.hidden = true;
+    file.onchange = () => { if (file.files.length) addShots(e.id, file.files); file.value = ''; };
+    add.onclick = () => file.click();
+    li.append(add, file);
+    ul.append(li);
+  }
+  return ul;
+}
+
+function renderMine() {
+  const ol = document.getElementById('mine');
+  ol.replaceChildren();
+  document.getElementById('mineCount').textContent = state.mine.length ? `${state.mine.length} added` : '';
+  for (const e of state.mine) {
+    const li = document.createElement('li');
+    const t = document.createElement('div'); t.className = 'lt'; t.textContent = e.title;
+    const m = document.createElement('div'); m.className = 'lm';
+    m.textContent = `${e.meta || 'somewhere'} \u00b7 ${privateIds.has(e.id) ? 'private' : 'public'}`;
+    const w = document.createElement('div'); w.textContent = e.note || '';
+    const kill = document.createElement('button');
+    kill.className = 'btn ghost small'; kill.type = 'button'; kill.textContent = 'Remove';
+    kill.onclick = () => {
+      book = Campfire.removeEntry(book, replica, e.id);
+      privateIds.delete(e.id); savePrivate();
+      refreshViews(); save(); renderMine(); refreshCode();
+    };
+    li.append(t, m, w, kill);
+    ol.append(li);
+  }
+}
+
+function submitSpot() {
+  const name = document.getElementById('spotName').value.trim();
+  const where = document.getElementById('spotWhere').value.trim();
+  const why = document.getElementById('spotWhy').value.trim();
+  const out = document.getElementById('spotStatus');
+  if (name.length < 3) return void (out.textContent = 'Give it a name first.');
+  if (why.length < 10) return void (out.textContent = 'Say a line about what makes it worth going.');
+  if (state.vis === 'public') {
+    const hit = [name, where, why].map(t => t.match(RESIDENTIAL)).find(Boolean);
+    if (hit) return void (out.textContent = `That reads like somewhere private ("${hit[0]}"). Somebody's home is never a public spot. Save it as private, or reword it if it really is open to anyone.`);
+    if (!document.getElementById('chkOpen').checked || !document.getElementById('chkHome').checked)
+      return void (out.textContent = 'Tick both checks before this can go public.');
+  }
+  const id = newId('spot');
+  // title, meta and note are the only fields Campfire carries, so the spot is written into them.
+  book = Campfire.addEntry(book, replica, id, { title: name.slice(0, 60), meta: where.slice(0, 60) || 'no area given', created: Date.now() });
+  book = Campfire.setNote(book, replica, id, why.slice(0, 400));
+  if (state.vis === 'private') { privateIds.add(id); savePrivate(); }
+  refreshViews();
+  save();
+  for (const f of ['spotName', 'spotWhere', 'spotWhy']) document.getElementById(f).value = '';
+  for (const c of ['chkOpen', 'chkHome']) document.getElementById(c).checked = false;
+  out.textContent = state.vis === 'public' ? 'Added. It rides along in your sync code.' : 'Added, and kept private to this browser.';
+  renderMine();
+  refreshCode();
+}
+
 function renderLore() {
   const ol = document.getElementById('lore');
   ol.replaceChildren();
@@ -1085,7 +1275,7 @@ function renderLore() {
     inp.id = 'note-' + e.id; inp.placeholder = 'What happened? One line.'; inp.value = e.note; inp.maxLength = 140;
     inp.setAttribute('aria-label', 'Lore note for ' + e.title);
     inp.addEventListener('input', () => { book = Campfire.setNote(book, replica, e.id, inp.value); refreshViews(); save(); });
-    li.append(t, m, inp);
+    li.append(t, m, inp, albumFor(e));
     ol.append(li);
   }
 }
@@ -1169,6 +1359,21 @@ function setup() {
     b.onclick = () => { state.crew = c; rollCurrent(); };
     cw.append(b);
   }
+  const vs = document.getElementById('spotVis');
+  for (const [v, label] of VIS) {
+    const b = document.createElement('button');
+    b.dataset.s = v; b.textContent = label;
+    b.setAttribute('aria-pressed', String(v === state.vis));
+    b.onclick = () => {
+      state.vis = v;
+      for (const x of vs.children) x.setAttribute('aria-pressed', String(x.dataset.s === v));
+      document.getElementById('pubChecks').hidden = v !== 'public';
+      document.getElementById('spotStatus').textContent = '';
+    };
+    vs.append(b);
+  }
+  document.getElementById('pubChecks').hidden = state.vis !== 'public';
+  document.getElementById('spotAdd').onclick = submitSpot;
   const vb = document.getElementById('vibes');
   for (const [v, label] of VIBES) {
     const b = document.createElement('button');
@@ -1234,7 +1439,10 @@ function setup() {
   share.addEventListener('toggle', () => { if (share.open) refreshCode(); });
   document.getElementById('copyCode').onclick = copyCode;
   document.getElementById('mergeCode').onclick = mergeCode;
+  loadAlbum();
+  loadPrivate();
   renderLore();
+  renderMine();
   if (saveBlocked) setSyncStatus('Your saved Lore Book couldn’t be read, so it has been left untouched. Changes on this page won’t be saved.');
   rollQuest();
 }

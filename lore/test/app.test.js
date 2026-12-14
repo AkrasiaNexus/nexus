@@ -136,6 +136,28 @@ test('family mode drops 18+ and edgy spots but keeps family-tagged markets', asy
   assert.ok(r.park, 'plain chill park stays');
 });
 
+test('a private spot never reaches the sync code, a public one does', async () => {
+  const r = await page.evaluate(async () => {
+    const pub = newId('spot'), prv = newId('spot');
+    book = Campfire.addEntry(book, replica, pub, { title: 'Public roof', meta: 'Mina', created: Date.now() });
+    book = Campfire.addEntry(book, replica, prv, { title: 'Private stairwell', meta: 'Khalidiya', created: Date.now() });
+    privateIds.add(prv);
+    const text = JSON.stringify(await Campfire.decode(await Campfire.encode(shareable(book))));
+    return { pub: text.includes('Public roof'), priv: text.includes('Private stairwell') };
+  });
+  assert.ok(r.pub, 'public spot travels');
+  assert.equal(r.priv, false, 'private spot is stripped before encoding');
+});
+
+test('a public submission is refused when it reads like somebody\'s home', async () => {
+  const hit = await page.evaluate(() => [
+    RESIDENTIAL.test('We chill at my friends villa on the roof'),
+    RESIDENTIAL.test('Round the back of his house'),
+    RESIDENTIAL.test('Empty top floor of the car park behind the fish market')
+  ]);
+  assert.deepEqual(hit, [true, true, false]);
+});
+
 test('the planner respects closing times and the curfew', async () => {
   const r = await page.evaluate(() => {
     const mina = byId('mina');
