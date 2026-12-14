@@ -69,10 +69,8 @@ test('every region has a hub inside its own map, spots of its own, and a readabl
     regions: REGIONS,
     maxLines: GRID_LINES,
     counts: Object.fromEntries(Object.keys(REGIONS).map(r => [r, SPOTS.filter(s => (s.region || 'ad') === r).length])),
-    grids: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => {
-      const fit = span => GRID_STEPS.find(n => span / n <= GRID_LINES) || GRID_STEPS[GRID_STEPS.length - 1];
-      return [r, [(v.map.e - v.map.w) / fit(v.map.e - v.map.w), (v.map.n - v.map.s) / fit(v.map.n - v.map.s)]];
-    })),
+    grids: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) =>
+      [r, [(v.map.e - v.map.w) / gridStep(v.map.e - v.map.w), (v.map.n - v.map.s) / gridStep(v.map.n - v.map.s)]])),
   }));
 
   // Assert: you can always start from the hub, there is always somewhere to go, and the grid stays legible.
@@ -230,6 +228,41 @@ test('a public submission is refused when it reads like somebody\'s home', async
     RESIDENTIAL.test('Empty top floor of the car park behind the fish market')
   ]);
   assert.deepEqual(hit, [true, true, false]);
+});
+
+test('a quest never sends you home after the last bus of the night', async () => {
+  // Arrange: every hour the pickers offer, against every spot that names a last bus, plus one spot
+  // stripped of its closing time so only the bus can hold it back.
+  const { late, capped, wantCap, combos } = await page.evaluate(() => {
+    const keep = [state.region, state.start, state.curfew];
+    const timed = SPOTS.filter(s => s.lastBus);
+    const late = [];
+    for (const s of timed) {
+      state.region = s.region || 'ad';
+      for (let start = 5 * 60; start <= 22 * 60; start += 30) {
+        for (let curfew = 6 * 60; curfew <= 23 * 60 + 30; curfew += 30) {
+          state.start = start; state.curfew = curfew;
+          const q = planQuest(s, MAIN[0]);
+          const atStop = q.leave + walkMin(s.walk / 1000);
+          if (!q.fail && atStop > s.lastBus) late.push(`${s.id} ${hhmm(start)}-${hhmm(curfew)} reaches the stop at ${hhmm(atStop)}`);
+        }
+      }
+    }
+    state.region = timed[0] && timed[0].region || 'ad';
+    state.start = 16 * 60; state.curfew = 23 * 60;
+    const open = planQuest({ ...timed[0], arriveBy: null, maxStay: null }, MAIN[0]);
+    [state.region, state.start, state.curfew] = keep;
+    const ids = new Set(timed.map(s => s.id));
+    const first = timed[0];
+    return { late, capped: open.leave, wantCap: first.lastBus - walkMin(first.walk / 1000),
+      combos: BOSSES.filter(b => ids.has(b.a) || ids.has(b.b)).map(b => b.id) };
+  });
+
+  // Assert: nothing is ever planned past the bus, the cap is what holds it, and no combo plans these
+  // spots behind the planner's back.
+  assert.deepEqual(late, [], 'a quest sent you to the stop after the last bus');
+  assert.equal(capped, wantCap, 'with no closing time of its own, the last bus minus the walk is the deadline');
+  assert.deepEqual(combos, [], 'combos do not cap the last bus, so none may use a spot that has one');
 });
 
 test('the planner respects closing times and the curfew', async () => {

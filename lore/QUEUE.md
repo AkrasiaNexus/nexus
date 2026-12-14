@@ -45,3 +45,6 @@ From the last hour of prompts, in order received:
    and the Gold Centre are in that list.
 4. Does the pitch build need to differ from the personal one beyond the seeded
    demo night? Right now `#demo` is the only difference.
+5. Baniyas is 40 km out and bus 402's destination board reads "Al Wathba Souq",
+   which is the one place the no-far rule names. "Whole of Abu Dhabi" overrides
+   it, so it is in; say the word and it comes out.

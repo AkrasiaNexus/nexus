@@ -293,6 +293,8 @@ const hub = () => REGIONS[state.region];
 const spotRegion = s => s.region || 'ad';
 const WALK_M_PER_MIN = 80, FAR_FROM_HUB_KM = 2.5;
 const GRID_STEPS = [0.02, 0.04, 0.1, 0.2, 0.5], GRID_LINES = 8;
+// Al Dhafra's window is four times taller than the island's, so the grid step follows the span instead of being fixed.
+const gridStep = span => GRID_STEPS.find(n => span / n <= GRID_LINES) || GRID_STEPS[GRID_STEPS.length - 1];
 const SPOTS = [
   { id:'tc', name:'Old Tourist Club Food Walk', short:'Tourist Club', ar:'الزاهية', lat:24.4885, lng:54.3673, km:2.8, dur:22, walk:1006,
     legs:[{ line:'N2', toward:'Al Zahiyah Bus Stn', from:'Abu Dhabi Bus Station', to:'Gold Center, Sultan Bin Zayed St' }],
@@ -633,21 +635,21 @@ const SPOTS = [
     cover:'All of you behind the biggest pile of produce in the market.' },
   { id:'mirfashore', name:'Mirfa Shore Walk', short:'Mirfa Shore', ar:'المرفأ', region:'dhafra', lat:24.0976, lng:53.4878, km:99.3, dur:95, walk:1500,
     legs:[{ line:'X71', toward:'Marfa Bus Station', from:'Madinat Zayed Bus Station', to:'Marfa Bus Station' }],
-    tags:['sunset','chill'], entry:0, spend:0, arriveBy:18*60, maxStay:120,
+    tags:['sunset','chill'], entry:0, spend:0, arriveBy:18*60, maxStay:120, lastBus:20*60+30,
     why:'Mirfa is a small coastal town on the Gulf with a public walkway and an open beach, and the wind that makes it a kitesurfing spot in winter. Flat water, almost nobody there on a weekday, and the sun going down over the sea instead of over a skyline.',
     extra:'The X71 runs about every two hours and the last bus back from Marfa leaves at 20:30, so work backwards from that. Marfa Bus Station is in the town and the shore is roughly a 20 minute walk from it.',
     hunt:'a kite on the water and the furthest thing you can see out to sea',
     cover:'Lined up on the walkway with the sea behind you, right after the sun goes.' },
   { id:'mirfafish', name:'Mirfa Fish Market', short:'Mirfa Fish', ar:'المرفأ', region:'dhafra', lat:24.0996, lng:53.4935, km:99.3, dur:95, walk:1200,
     legs:[{ line:'X71', toward:'Marfa Bus Station', from:'Madinat Zayed Bus Station', to:'Marfa Bus Station' }],
-    tags:['chaos','food'], entry:0, spend:20, arriveBy:18*60, maxStay:90,
+    tags:['chaos','food'], entry:0, spend:20, arriveBy:18*60, maxStay:90, lastBus:20*60+30,
     why:'A working fish market in a town of a few thousand people, the opposite of the Mina Zayed scale. You see the whole catch, you hear the whole argument about the price, and it is over in twenty minutes.',
     extra:'A market like this winds down early in the evening, so this one is a late-afternoon spot, not a late-night one. Same X71 as the shore walk, last bus back from Marfa 20:30.',
     hunt:'the ugliest fish on the ice',
     cover:'Everyone holding up a fish, or pretending to.' },
   { id:'liwadates', name:'Liwa Dates Run', short:'Liwa Dates', ar:'ليوا', region:'dhafra', lat:23.1369, lng:53.7988, km:59.9, dur:50, walk:900,
     legs:[{ line:'X71', toward:"Mezaira'a Bus Station", from:'Madinat Zayed Bus Station', to:"Mezaira'a Bus Station" }],
-    tags:['food','chill'], entry:0, spend:25, arriveBy:19*60, maxStay:90,
+    tags:['food','chill'], entry:0, spend:25, arriveBy:19*60, maxStay:90, lastBus:21*60+25,
     why:"Mezaira'a is the town at the top of the Liwa oasis, where the farms are and where the dates actually come from. The factory store sells by the kilo at prices the city does not, and there is a restaurant a few doors down for the rest of dinner.",
     extra:"The X71 is about 45 minutes each way and runs roughly every two hours; the last bus back to Zayed City leaves Mezaira'a at 21:25. Bring cash.",
     hunt:'the most expensive date in the shop and the cheapest one',
@@ -1160,7 +1162,9 @@ function planQuest(s, main) {
   const arrive = state.start + s.dur;
   if (s.arriveBy && arrive > s.arriveBy) return { fail: `Get there by ${hhmm(s.arriveBy)}. Start earlier.` };
   const latest = state.curfew - s.dur;
-  const leave = s.maxStay ? Math.min(latest, arrive + s.maxStay) : latest;
+  // Out west the last bus, not the curfew, is the real deadline, and you still have to walk to the stop.
+  const busCall = s.lastBus ? s.lastBus - walkMin(s.walk / 1000) : Infinity;
+  const leave = Math.min(latest, busCall, s.maxStay ? arrive + s.maxStay : Infinity);
   const stay = leave - arrive;
   if (stay < 45) return { fail: `Under 45 minutes there before you'd need to head home.` };
   const cost = 2 * tripCost(s) + s.entry + s.spend + main.cost;
@@ -1594,9 +1598,7 @@ function drawMap() {
   ctx.fillStyle = c('--map-bg'); ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = c('--map-grid'); ctx.lineWidth = 1;
   ctx.fillStyle = c('--muted'); ctx.font = `10px ${c('--font-mono')}`;
-  // Al Dhafra's window is four times taller than the island's, so the grid step follows the span instead of being fixed.
-  const step = span => GRID_STEPS.find(n => span / n <= GRID_LINES) || GRID_STEPS[GRID_STEPS.length - 1];
-  const stepX = step(B.e - B.w), stepY = step(B.n - B.s);
+  const stepX = gridStep(B.e - B.w), stepY = gridStep(B.n - B.s);
   for (let lng = Math.ceil(B.w / stepX) * stepX; lng < B.e; lng += stepX) { const [x] = P(B.n, lng); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.fillText(lng.toFixed(2) + '°E', x + 3, H - 6); }
   for (let lat = Math.ceil(B.s / stepY) * stepY; lat < B.n; lat += stepY) { const [, y] = P(lat, B.w); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillText(lat.toFixed(2) + '°N', 4, y - 3); }
 
