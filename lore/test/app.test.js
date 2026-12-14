@@ -11,6 +11,10 @@ const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food', 'family', 'the
 
 let server, base, browser, page;
 
+// Every page except the first-visit test starts as a returning visitor, so the intro stays out of the way.
+const RETURNING = { adults: false, crew: 'friends' };
+const asReturning = c => c.addInitScript(you => localStorage.setItem('lore-abudhabi.you.v1', JSON.stringify(you)), RETURNING);
+
 test.before(async () => {
   build();
   server = http.createServer((req, res) => {
@@ -23,7 +27,9 @@ test.before(async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}/`;
   browser = await chromium.launch();
-  page = await browser.newPage();
+  const shared = await browser.newContext();
+  await asReturning(shared);
+  page = await shared.newPage();
   await page.goto(base);
   await page.waitForSelector('#quest h2');
 });
@@ -226,6 +232,7 @@ test('the planner respects closing times and the curfew', async () => {
 
 test('two phones share a Lore Book by swapping a code', async () => {
   const phoneA = await browser.newContext();
+  await asReturning(phoneA);
   const a = await phoneA.newPage();
   await a.goto(base);
   await a.waitForSelector('#done');
@@ -235,6 +242,7 @@ test('two phones share a Lore Book by swapping a code', async () => {
   const code = await a.inputValue('#myCode');
 
   const phoneB = await browser.newContext();
+  await asReturning(phoneB);
   const b = await phoneB.newPage();
   await b.goto(base);
   await b.waitForSelector('#quest h2');
@@ -257,6 +265,7 @@ test('two phones share a Lore Book by swapping a code', async () => {
 
 test('a code that would overflow the Lore Book is refused and changes nothing', async () => {
   const context = await browser.newContext();
+  await asReturning(context);
   const p = await context.newPage();
   await p.goto(base);
   await p.waitForSelector('#done');
@@ -280,6 +289,7 @@ test('a code that would overflow the Lore Book is refused and changes nothing', 
 
 test('a saved Lore Book that cannot be read is never overwritten', async () => {
   const context = await browser.newContext();
+  await asReturning(context);
   const corrupt = JSON.stringify({ replica: 'ali', book: { v: 1, clock: -5, entries: {}, explored: [] } });
   await context.addInitScript(raw => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lore-abudhabi.v2', raw); sessionStorage.setItem('seeded', '1'); } }, corrupt);
   const p = await context.newPage();
@@ -293,6 +303,7 @@ test('a saved Lore Book that cannot be read is never overwritten', async () => {
 
 test('an old v1 Lore Book is migrated, notes and map included', async () => {
   const context = await browser.newContext();
+  await asReturning(context);
   await context.addInitScript(() => {
     if (!localStorage.getItem('lore-abudhabi.v2')) {
       localStorage.setItem('lore-abudhabi.v1', JSON.stringify({ explored: ['mina'], lore: [{ id: 'x', title: 'The Mina Draft', meta: 'Nov 10 · 4 out · Mina', note: 'Omar bought a cactus' }] }));
@@ -309,6 +320,7 @@ test('an old v1 Lore Book is migrated, notes and map included', async () => {
 
 test('installs as a PWA and still works offline', async () => {
   const context = await browser.newContext();
+  await asReturning(context);
   const p = await context.newPage();
   await p.goto(base);
   const manifest = await p.evaluate(async () => {
@@ -326,5 +338,31 @@ test('installs as a PWA and still works offline', async () => {
   await p.reload();
   await p.waitForSelector('#quest h2');
   assert.equal(await p.title(), 'Lore Abu Dhabi');
+  await context.close();
+});
+
+test('first visit asks about age and crew, then never asks again', async () => {
+  // Arrange: a brand new visitor, so nothing is saved yet.
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  await p.goto(base);
+
+  // Act: answer both questions, one tap each.
+  await p.waitForSelector('#intro:not([hidden])');
+  assert.match(await p.textContent('#introQ'), /18/);
+  await p.click('#introPick button[data-v="no"]');
+  assert.match(await p.textContent('#introQ'), /out with/i);
+  await p.click('#introPick button[data-v="family"]');
+
+  // Assert: it closes, the answers stick, and the 18+ box agrees with them.
+  await p.waitForSelector('#intro[hidden]', { state: 'attached' });
+  assert.deepEqual(await p.evaluate(() => [state.adults, state.crew]), [false, 'family']);
+  assert.equal(await p.isChecked('#adults'), false);
+
+  // Assert: a second visit skips it and restores what was answered.
+  await p.reload();
+  await p.waitForSelector('#quest h2');
+  assert.equal(await p.getAttribute('#intro', 'hidden'), '');
+  assert.deepEqual(await p.evaluate(() => [state.adults, state.crew]), [false, 'family']);
   await context.close();
 });

@@ -154,10 +154,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 .foot{font-size:12.5px;color:var(--muted);max-width:90ch;display:grid;gap:4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
+.intro{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:24px;z-index:30}
+.intro[hidden]{display:none}
+.intro .panel{max-width:34ch;gap:12px}
+.intro h2{font-family:var(--font-display);font-size:21px;font-weight:600}
 .pop{animation:pop .25s ease-out}
 @keyframes pop{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+
+<div class="intro" id="intro" hidden>
+  <div class="panel">
+    <div class="brand">Lore <small>Abu Dhabi · v0</small></div>
+    <h2 id="introQ"></h2>
+    <p class="hint" id="introWhy"></p>
+    <div class="chips" id="introPick"></div>
+  </div>
+</div>
 
 <div class="wrap">
   <header class="top">
@@ -660,6 +673,13 @@ const BINGO = ['a cat asleep in a shop doorway','a Patrol with every window tint
 const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chill'],['edge','Edge'],['food','Food'],['themepark','Theme parks'],['pricey','Big spend']];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const YOU = 'lore-abudhabi.you.v1';
+const INTRO = [
+  { q: 'Is everyone 18 or over?', why: 'It only decides which spots can come up. Nothing leaves this phone.',
+    opts: [['yes', 'Yes'], ['no', 'Not everyone']], set: v => { state.adults = v === 'yes'; } },
+  { q: "Who are you out with?", why: 'Family trims the list to spots that work with parents and younger ones along.',
+    opts: CREW, set: v => { state.crew = v; } },
+];
 const STORE = 'lore-abudhabi.v2';
 const STORE_V1 = 'lore-abudhabi.v1';
 
@@ -1563,7 +1583,7 @@ function setup() {
   for (const [c, label] of CREW) {
     const b = document.createElement('button');
     b.dataset.c = c; b.textContent = label;
-    b.onclick = () => { state.crew = c; rollCurrent(); };
+    b.onclick = () => { state.crew = c; saveYou(); rollCurrent(); };
     cw.append(b);
   }
   const vs = document.getElementById('spotVis');
@@ -1622,7 +1642,7 @@ function setup() {
   bud.oninput = () => { state.budget = +bud.value; renderControls(); };
   bud.onchange = rollCurrent;
   const ad = document.getElementById('adults');
-  ad.onchange = () => { state.adults = ad.checked; rollCurrent(); };
+  ad.onchange = () => { state.adults = ad.checked; saveYou(); rollCurrent(); };
   let padHold = null;
   const padOf = e => e.target.closest && e.target.closest('#pad');
   const padDraw = (pad, touches) => {
@@ -1677,6 +1697,50 @@ function setup() {
   renderMine();
   if (saveBlocked) setSyncStatus('Your saved Lore Book couldn’t be read, so it has been left untouched. Changes on this page won’t be saved.');
   rollQuest();
+  loadYou() || askIntro();
+}
+
+// Two taps on a first visit beats a form nobody finishes. Answers stay in localStorage, never on a server.
+function askIntro(step = 0) {
+  const box = document.getElementById('intro');
+  const s = INTRO[step];
+  if (!s) {
+    box.hidden = true;
+    saveYou();
+    return rollCurrent();
+  }
+  box.hidden = false;
+  document.getElementById('introQ').textContent = s.q;
+  document.getElementById('introWhy').textContent = s.why;
+  const pick = document.getElementById('introPick');
+  pick.textContent = '';
+  for (const [v, label] of s.opts) {
+    const b = document.createElement('button');
+    b.dataset.v = v; b.textContent = label;
+    b.onclick = () => { s.set(v); syncYou(); askIntro(step + 1); };
+    pick.append(b);
+  }
+}
+
+// Saved answers are user data from a previous visit, so check them rather than trust them.
+function loadYou() {
+  let you = null;
+  try { you = JSON.parse(localStorage.getItem(YOU) || 'null'); } catch (e) {}
+  if (!you || typeof you !== 'object') return false;
+  state.adults = you.adults === true;
+  if (CREW.some(([c]) => c === you.crew)) state.crew = you.crew;
+  syncYou();
+  rollCurrent();
+  return true;
+}
+
+function syncYou() {
+  document.getElementById('adults').checked = state.adults;
+  renderControls();
+}
+
+function saveYou() {
+  try { localStorage.setItem(YOU, JSON.stringify({ adults: state.adults, crew: state.crew })); } catch (e) {}
 }
 const rollCurrent = () => state.quest && state.quest.kind === 'boss' ? rollBoss() : rollQuest();
 setup();
