@@ -484,3 +484,43 @@ test('the demo link opens a lived-in app and never writes to this browser', asyn
   assert.deepEqual(await p.evaluate(dump), before);
   await context.close();
 });
+
+test('an entry keeps twenty photos, shows three, and hides the rest behind a drop-down', async () => {
+  // Arrange: a demo book with one entry carrying a full album of twenty photos.
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  await p.goto(base + '#demo');
+  await p.waitForSelector('#quest h2');
+  const fill = n => p.evaluate(count => {
+    const dot = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+    const id = state.lore[0].id;
+    album = { [id]: Array.from({ length: count }, (_, i) => ({ src: dot, cap: 'shot ' + i })) };
+    renderLore();
+    return { id, cap: SHOTS_PER_ENTRY, shown: SHOTS_SHOWN };
+  }, n);
+
+  // Act: twenty photos on one entry.
+  const { id, ...limits } = await fill(20);
+  const entry = `#lore > li:has(#note-${id})`;
+
+  // Assert: three on screen, the other seventeen folded away, and no room to add a twenty-first.
+  assert.deepEqual(limits, { cap: 20, shown: 3 }, 'twenty per entry, three on screen');
+  assert.equal(await p.locator(`${entry} .album img:visible`).count(), 3, 'only the first three are on screen');
+  assert.match(await p.textContent(`${entry} details summary`), /17 more photos/);
+  assert.equal(await p.locator(`${entry} .addshot`).count(), 0, 'a full entry offers no add button');
+
+  // Act: open the drop-down.
+  await p.click(`${entry} details summary`);
+
+  // Assert: every photo is reachable, captions and all.
+  assert.equal(await p.locator(`${entry} .album img:visible`).count(), 20, 'all twenty are reachable');
+  assert.equal(await p.inputValue(`${entry} details .album .cap`), 'shot 3', 'the fourth photo is the first one folded away');
+
+  // Act: back down to two photos.
+  await fill(2);
+
+  // Assert: a short album is a plain row with somewhere to add more.
+  assert.equal(await p.locator(`${entry} details`).count(), 0, 'nothing to fold away');
+  assert.equal(await p.locator(`${entry} .addshot`).count(), 1, 'room for more');
+  await context.close();
+});

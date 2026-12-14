@@ -147,6 +147,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .album li{position:relative;width:84px}
 .album img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line)}
 .album .cap{box-sizing:border-box;width:84px;font-size:11px;color:var(--muted);margin-top:3px;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:2px 0}
+.album+details>summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:6px;list-style-position:inside}
 .album .kill{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:50%;background:var(--fg);color:var(--bg);font-size:12px;line-height:1;cursor:pointer;padding:0}
 .addshot{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;width:84px;height:84px;font-size:26px;cursor:pointer;padding:0}
 .padhint{font-size:13px;color:var(--muted);text-align:center;padding:0 14px}
@@ -286,7 +287,7 @@ const REGIONS = {
     map: { w: 55.69, e: 55.86, s: 24.03, n: 24.32 },
     reach: 'Al Ain is a day trip: the X90 intercity bus from Abu Dhabi Bus Station takes about 2 hours 10 minutes and costs roughly AED 25 to 30 each way, on top of everything below. Start early.' },
   dhafra: { label: 'Al Dhafra', hub: 'Madinat Zayed Bus Station', lat: 23.6509, lng: 53.7067,
-    map: { w: 53.44, e: 53.82, s: 22.95, n: 24.13 },
+    map: { w: 52.60, e: 53.82, s: 22.95, n: 24.13 },
     reach: 'Al Dhafra is the western half of the emirate and it runs on its own. Capital Express CX60 from Abu Dhabi Bus Station reaches Madinat Zayed in about 2 hours 30 minutes, so pick this region only if you are already out west. Madinat Zayed Bus Station closes at 22:00, so set your home time before that.' },
 };
 const hub = () => REGIONS[state.region];
@@ -768,6 +769,88 @@ const SPOTS = [
     extra:'Free to walk to and nothing to pay at the door. Hours are not published anywhere reliable, but Madinat Zayed Bus Station shuts at 22:00, which is the real deadline out here.',
     hunt:'the shop that looks least changed since it opened and the cheapest karak in the building',
     cover:'Under the main atrium looking up, everyone in a ring.' },
+  // The rest of the candidate list, added 14 Dec 2026, everything that is still open. Al Ain legs from Firecrawl maps transit
+  // directions out of Al Ain Central Bus Station (the 9xx city lines); mainland legs out of Abu Dhabi Bus Station. Distances
+  // and drive times from OSRM. Where the nearest stop is kilometres from the gate, these price a cab instead of pretending,
+  // and the ones with a long cab only clear the budget slider when the group is big.
+  { id:'buraimisouq', name:'Al Ain Fruit & Vegetable Souq', short:'Al Ain Souq', ar:'سوق الخضار والفواكه', region:'alain', lat:24.2446, lng:55.7729, km:5.8, dur:47, walk:2182,
+    legs:[{ line:'914', toward:'Al Towayyah East', from:'Othman Bin Affan St / Al Ain Central Bus Station', to:'Shakhbout Bin Sultan St / Al Mudeef Garden' }],
+    tags:['chaos','food'], entry:0, spend:10,
+    why:'The wholesale fruit and vegetable market north of the centre, where the farms unload and the whole city buys by the box. Nothing here is arranged for anyone looking.',
+    extra:'The 914 gets you most of the way, then it is a long walk, about 2.2 km in total across the trip. Line 904 runs the same stop if the 914 is gone. Trade is a morning and late-afternoon business, so go before 19:00.',
+    hunt:'the biggest box anyone will sell you and the most unfamiliar vegetable in the hall',
+    cover:'Each of you holding a different box on one shoulder.' },
+  { id:'baladiya', name:'Al Baladiya Park', short:'Al Baladiya', ar:'حديقة البلدية', region:'alain', lat:24.2313, lng:55.7440, km:4.3, dur:27, walk:1118,
+    legs:[{ line:'919', toward:'Al Rawdah / Al Sharqiyah', from:'Othman Bin Affan St / Al Ain Central Bus Station', to:'Khalifa Bin Zayed St / Sheikh Khalifa Bin Zayed Grand Mosque' }],
+    tags:['chill','family'], entry:0, spend:0,
+    why:'A plain municipal park near the Grand Mosque, which is the point: lawns, old shade trees, families after work and nobody taking photographs of it.',
+    extra:'The quickest bus trip in Al Ain on this list, 12 minutes on the 919 and about a kilometre on foot. Free, so bring food from the souq.',
+    hunt:'the oldest tree in the park and the best shade in it',
+    cover:'All of you lying on the grass, camera held straight above.' },
+  { id:'manazif', name:'Manazif Park', short:'Manazif', ar:'حديقة منازف', region:'alain', lat:24.2751, lng:55.7277, km:12.3, dur:57, walk:2267,
+    legs:[{ line:'913', toward:"Na'ifa / ADVETI", from:'Abu Bakr Al Siddiq St / Al Souq', to:'Bani Yas St / Humairi Mosque' }],
+    tags:['chill','family'], entry:0, spend:0, lastBus:23*60,
+    why:'A neighbourhood park out towards Zakhir that OpenStreetMap records as open until midnight, which in Al Ain makes it the one place still going when everything else has shut.',
+    extra:'Board the 913 on Abu Bakr Al Siddiq Street by the souq, not at the station, and expect about 2.3 km of walking across the trip. Open 06:00 to midnight per OpenStreetMap, which is the only source for that, so treat it as likely rather than certain.',
+    hunt:'whatever is still open nearby after 22:00 and the quietest corner of the park',
+    cover:'Under the one working floodlight, everyone half in shadow.' },
+  { id:'marizhab', name:'Marizhab Park', short:'Marizhab', ar:'حديقة مريزب', region:'alain', lat:24.2664, lng:55.7384, km:9.3, dur:20, walk:0,
+    legs:[], taxi:{ min:12, km:9.3, from:'Al Ain Bus Station' },
+    tags:['chill','family'], entry:0, spend:0,
+    why:'A small park in the Marizhab neighbourhood, residential and unvisited, 12 minutes out of the centre. The kind of place you only end up at if something sends you there.',
+    extra:'No bus stops near it, so this is a cab from the bus station, about 12 minutes, split between you. Nothing to pay once you are there and no published hours, so go while it is light.',
+    hunt:'the newest-looking thing in the park and the oldest',
+    cover:'Sitting along the kerb outside the gate like you are waiting for something.' },
+  { id:'heritagevillage', name:'Al Ain Heritage Village', short:'Heritage Village', ar:'القرية التراثية', region:'alain', lat:24.3104, lng:55.7460, km:15.1, dur:22, walk:0,
+    legs:[], taxi:{ min:16, km:15.1, from:'Al Ain Bus Station' },
+    tags:['chill','family'], entry:0, spend:0,
+    why:'A rebuilt old village out past Hili: mud-brick rooms, palm-frond huts and the tools people actually used, with none of the crowd a museum gets.',
+    extra:'The buses that pass near it leave three or four kilometres of walking, so take a cab, about 16 minutes from the bus station, split between you. Opening hours are not published anywhere reliable, so ring ahead or treat the trip as a gamble.',
+    hunt:'the tool none of you can name and the smallest doorway you can fit through',
+    cover:'In a mud-brick doorway, one behind the other, all looking out.' },
+  { id:'makani', name:'Makani Mall, MBZ', short:'Makani', ar:'مكاني مول', lat:24.3536, lng:54.5592, km:25.9, dur:60, walk:1637,
+    legs:[{ line:'102', toward:'MBZ City Bus Station', from:'Abu Dhabi Bus Station', to:'Al Manhal St / An Nisaylah St' }],
+    tags:['food','chill'], entry:0, spend:15,
+    why:'The Zone 7 mall MBZ City actually uses: a supermarket, a food court and the shops around it, open until midnight. Nothing about it is a destination, which is why it is on this list.',
+    extra:'The 102 drops you on Al Manhal Street and it is about 1.6 km of walking across the trip, so budget an hour each way. OpenStreetMap has it open 08:00 to midnight every day.',
+    hunt:'the cheapest meal in the food court and the strangest thing in the supermarket',
+    cover:'In the car park with the mall sign lit behind you.' },
+  { id:'royalcity', name:'Royal City Market', short:'Royal City', ar:'سوق المدينة الملكية', lat:24.4240, lng:54.7305, km:43.0, dur:64, walk:577,
+    legs:[{ line:'300', toward:'Al Shamkhah / Makani Mall', from:'Abu Dhabi Bus Station', to:'Al Rajjah St / Al Qudra School' }],
+    tags:['food','chaos'], entry:0, spend:12,
+    why:'A market block in the Royal City part of Al Shamkha: grocers, butchers, barbers and cafeterias serving the people who live out here, an hour from the island and nothing like it.',
+    extra:'One bus the whole way, the 300 towards Al Shamkhah, about 57 minutes, then under 600 m on foot, the shortest walk of anything this far out. Check the last 300 back before you settle in.',
+    hunt:'the cheapest full plate on the block and a shop sign in four languages',
+    cover:'Outside the busiest cafeteria on the row, everyone holding a glass of karak.' },
+  { id:'airportpark', name:'New Airport Park', short:'Airport Park', ar:'حديقة المطار', lat:24.4217, lng:54.6454, km:33.0, dur:89, walk:1384,
+    legs:[{ line:'N2', toward:'Zayed International Airport / Terminal A', from:'Abu Dhabi Bus Station', to:'Zayed International Airport ECC' },
+          { line:'K4', toward:'Airport Terminal 2', from:'Zayed International Airport ECC', to:'Cargo Terminal' }],
+    tags:['chill','edge'], entry:0, spend:0, lastBus:22*60,
+    why:'A park built for the people who work the airport, right under the approach. Planes come over low every few minutes and almost nobody who does not work here has been.',
+    extra:'Two buses: the N2 to the airport interchange, then the K4 towards Terminal 2, about an hour and a half each way, so this is a whole afternoon. OpenStreetMap gives it 08:30 to 22:00 on weekdays and 23:00 at weekends, and the airport buses run late, but check the K4 back before dark.',
+    hunt:'the lowest plane anyone catches on camera and the airline none of you recognise',
+    cover:'All of you flat on the grass looking up as something comes over.' },
+  { id:'shamkhapark', name:'Al Shamkha Park', short:'Shamkha Park', ar:'حديقة الشامخة', lat:24.4318, lng:54.7037, km:41.7, dur:36, walk:0,
+    legs:[], taxi:{ min:32, km:41.7, from:'Abu Dhabi Bus Station' },
+    tags:['chill','family'], entry:0, spend:0,
+    why:'The big community park in Al Shamkha, built for a town of thousands and still mostly used by them. Football, lawns, and a long way from anyone you know.',
+    extra:'The nearest bus stop is over five kilometres away, an hour and a quarter on foot, so the honest way here is a cab from the station, about 32 minutes, split between you. That fare is the real cost of this one: only do it with a full group.',
+    hunt:'a football game you could join and the furthest corner of the park',
+    cover:'Spread across the pitch with the floodlights behind you.' },
+  { id:'dhafeerfort', name:'Dhafeer Fort', short:'Dhafeer Fort', ar:'قلعة الظفير', region:'dhafra', lat:23.1268, lng:53.7544, km:62.4, dur:40, walk:0,
+    legs:[], taxi:{ min:37, km:62.4, from:'Madinat Zayed Bus Station' },
+    tags:['chill','edge'], entry:0, spend:0,
+    why:'A mud fort out on the edge of the Liwa crescent, unstaffed and unsigned, with a hundred kilometres of nothing behind it. You look at it from the outside and that is the whole visit.',
+    extra:'No bus and no published hours: it is a long cab from Madinat Zayed, about 37 minutes each way, and the fare is the real cost. Agree the way back before you leave, because nothing passes out there. Stay outside anything fenced or locked.',
+    hunt:'the oldest-looking wall on the fort and the furthest thing any of you can see',
+    cover:'Lined up along the fort wall with the desert running out behind you.' },
+  { id:'ruwaiscinema', name:'CineRoyal Ruwais', short:'Ruwais', ar:'الرويس', region:'dhafra', lat:24.0750, lng:52.6709, km:181.2, dur:105, walk:0,
+    legs:[], taxi:{ min:100, km:181.2, from:'Madinat Zayed Bus Station' },
+    tags:['chill','pricey'], entry:35, spend:0,
+    why:'A cinema in the ADNOC town at the far western end of the emirate, built for the refinery shift and showing the same films as everywhere else to almost nobody.',
+    extra:'This is the furthest thing in the app by a long way: 181 km from Madinat Zayed, about an hour and three quarters each way, with no bus and no realistic cab fare unless the whole group is in. It is here because it exists and it is open, not because it is sensible. Ticket prices are around AED 35; check the listings before you go.',
+    hunt:'the emptiest screening any of you have ever sat in',
+    cover:'All of you in a row of empty seats, screen light on your faces.' },
 ];
 const BOSSES = [
   { id:'oasisfort', name:'Oasis and Fort', a:'aloasis', b:'jahili', link:'hub', stayA:75,
@@ -813,7 +896,7 @@ const VIS = [['public','Public'],['private','Private']];
 // No server means no moderator, so a public spot has to clear checks on this device first.
 // It stops the accidental and the careless; it cannot stop someone determined.
 const RESIDENTIAL = /\b(villa|apartment|apt|flat\s*\d|someone'?s\s+(house|home|place)|my\s+(house|home|room|bedroom)|his\s+(house|home|place|room)|her\s+(house|home|place|room)|their\s+(house|home|place)|friend'?s\s+(house|home|place|flat|villa|room)|bedroom|living\s*room|back\s*garden|backyard)\b/i;
-const SHOT_PX = 800, SHOT_Q = 0.7, SHOTS_PER_ENTRY = 3, SHOT_STORE = 'lore-abudhabi.album.v1';
+const SHOT_PX = 800, SHOT_Q = 0.7, SHOTS_PER_ENTRY = 20, SHOTS_SHOWN = 3, SHOT_STORE = 'lore-abudhabi.album.v1';
 // Games for the dead parts of a day out: waiting for a bus, 40 minutes sat on it, the silence when nobody has a plan.
 const FILLERS = [
   { id:'finger', name:'Finger Fate', min:2, when:'while you wait',
@@ -1160,7 +1243,7 @@ const privateIds = new Set();
 const shareable = b => ({ ...b, entries: Object.fromEntries(Object.entries(b.entries).filter(([id]) => !privateIds.has(id))) });
 
 // Photos live outside the CRDT. A sync code is pasted text capped at 512 KB inflated,
-// and three photos is already about 300 KB of base64, so an album cannot travel in one.
+// and three photos is already about 300 KB of base64, twenty far more, so an album cannot travel in one.
 // shortcut: albums are per-browser, upgrade to a real backend to share them.
 let album = {};
 function savePrivate() {
@@ -1554,9 +1637,8 @@ async function mergeCode() {
 }
 
 function albumFor(e) {
-  const ul = document.createElement('ul');
-  ul.className = 'album';
-  shotsFor(e.id).forEach((shot, i) => {
+  const shots = shotsFor(e.id);
+  const tile = (shot, i) => {
     const li = document.createElement('li');
     const img = document.createElement('img');
     img.src = shot.src; img.loading = 'lazy';
@@ -1578,9 +1660,16 @@ function albumFor(e) {
       saveAlbum(); renderLore();
     };
     li.append(img, kill, cap);
-    ul.append(li);
-  });
-  if (shotsFor(e.id).length < SHOTS_PER_ENTRY) {
+    return li;
+  };
+  const row = items => {
+    const ul = document.createElement('ul');
+    ul.className = 'album';
+    ul.append(...items);
+    return ul;
+  };
+  const first = row(shots.slice(0, SHOTS_SHOWN).map(tile));
+  if (shots.length < SHOTS_PER_ENTRY) {
     const li = document.createElement('li');
     const add = document.createElement('button');
     add.className = 'addshot'; add.type = 'button'; add.textContent = '+';
@@ -1590,9 +1679,18 @@ function albumFor(e) {
     file.onchange = () => { if (file.files.length) addShots(e.id, file.files); file.value = ''; };
     add.onclick = () => file.click();
     li.append(add, file);
-    ul.append(li);
+    first.append(li);
   }
-  return ul;
+  if (shots.length <= SHOTS_SHOWN) return first;
+  // <details> does the opening and closing itself, keyboard and screen reader included.
+  const rest = document.createElement('details');
+  const sum = document.createElement('summary');
+  const hidden = shots.length - SHOTS_SHOWN;
+  sum.textContent = `${hidden} more photo${hidden === 1 ? '' : 's'}`;
+  rest.append(sum, row(shots.slice(SHOTS_SHOWN).map((shot, j) => tile(shot, j + SHOTS_SHOWN))));
+  const wrap = document.createElement('div');
+  wrap.append(first, rest);
+  return wrap;
 }
 
 function renderMine() {
