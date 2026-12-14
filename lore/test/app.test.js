@@ -145,9 +145,15 @@ test('a theme park day is reachable by bus and still fits the budget slider', as
   });
   assert.ok(r.length >= 3, 'the theme parks are in the list');
   for (const p of r) {
-    assert.ok(p.lines.length >= 2 && p.lines[0] === '190', `${p.id}: a real bus from the station, not a taxi`);
-    assert.ok(p.pricey, `${p.id}: carries the big-spend tag`);
-    assert.ok(p.each > 100 && p.each <= p.cap, `${p.id}: AED ${p.each} each has to fit under the slider's ${p.cap}`);
+    assert.ok(p.lines.length >= 1, `${p.id}: a real bus, not a taxi`);
+    assert.ok(p.each <= p.cap, `${p.id}: AED ${p.each} each has to fit under the slider's ${p.cap}`);
+  }
+  // The Yas parks are the expensive ones and the only ones that need a second leg.
+  const yas = r.filter(p => p.lines[0] === '190');
+  assert.ok(yas.length >= 3, 'the Yas parks are reached by the 190');
+  for (const p of yas) {
+    assert.ok(p.lines.length >= 2, `${p.id}: the free Yas Express leg`);
+    assert.ok(p.pricey && p.each > 100, `${p.id}: a big-spend day, tagged as one`);
   }
 });
 
