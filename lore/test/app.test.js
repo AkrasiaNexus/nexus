@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { build, DIST } = require('../tools/build.js');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food']);
+const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food', 'family']);
 
 let server, base, browser, page;
 
@@ -113,6 +113,27 @@ test('a home time before the out time is refused with a clear reason', async () 
     return q.kind === 'none' ? q.why : 'planned anyway';
   });
   assert.match(why, /home time is before your out time/);
+});
+
+test('family mode drops 18+ and edgy spots but keeps family-tagged markets', async () => {
+  const r = await page.evaluate(() => {
+    const keep = state.crew;
+    state.crew = 'family';
+    const allowed = SPOTS.filter(allowedToday).map(s => s.id);
+    state.crew = keep;
+    return {
+      turf: allowed.includes('turf'),
+      ledge: allowed.includes('breakwater'),
+      mina: allowed.includes('mina'),
+      gold: allowed.includes('gold'),
+      park: allowed.includes('khalifa')
+    };
+  });
+  assert.equal(r.turf, false, '18+ race night is out');
+  assert.equal(r.ledge, false, 'unfenced rock ledge is out');
+  assert.ok(r.mina, 'family-tagged market stays');
+  assert.ok(r.gold, 'family-tagged gold centre stays');
+  assert.ok(r.park, 'plain chill park stays');
 });
 
 test('the planner respects closing times and the curfew', async () => {

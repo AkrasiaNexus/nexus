@@ -139,6 +139,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .nofit,.spotcard .nofit{color:var(--danger)}
 .btn.small{font-size:13px;padding:9px 12px;justify-self:start}
 .led.taxi{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.pad{position:relative;height:148px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.padhint{font-size:13px;color:var(--muted);text-align:center;padding:0 14px}
+.pad .dot{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--sea);opacity:.6;pointer-events:none;transition:background .15s,opacity .15s}
+.pad .dot.win{background:var(--accent);opacity:1;box-shadow:0 0 0 4px var(--accent-text)}
 
 .foot{font-size:12.5px;color:var(--muted);max-width:90ch;display:grid;gap:4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
@@ -167,12 +171,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <div class="ctl">
           <label class="lbl" for="budget">Budget each <output id="budgetOut"></output></label>
-          <input type="range" id="budget" min="5" max="40" step="1" value="15">
+          <input type="range" id="budget" min="5" max="300" step="5" value="15">
           <p class="hint">Covers travel both ways (bus, or a shared cab where no bus goes), entry, food and game money.</p>
         </div>
         <div class="ctl">
           <span class="lbl">Vibe</span>
           <div class="chips" id="vibes"></div>
+        </div>
+        <div class="ctl">
+          <span class="lbl">Who you're out with</span>
+          <div class="chips" id="crew"></div>
         </div>
         <label class="check"><input type="checkbox" id="adults"> Everyone's 18+</label>
         <div class="actions">
@@ -230,7 +238,7 @@ const SPOTS = [
     hunt:'the oldest shop sign on the street', cover:'Line up under the brightest shop sign you can find, everyone looking a different way.' },
   { id:'mina', name:'Mina Zayed Markets', short:'Mina', ar:'ميناء زايد', lat:24.5143, lng:54.3758, km:9.3, dur:35, walk:559,
     legs:[{ line:'54', toward:'Zayed Port / Fish Market', from:'Abu Dhabi Bus Station', to:'Fish Market' }],
-    tags:['chaos'], entry:0, spend:0, arriveBy:18*60+30, maxStay:120,
+    tags:['chaos','family'], entry:0, spend:0, arriveBy:18*60+30, maxStay:120,
     why:'The fish market, the plant souk with 30+ nurseries spilling onto the pavement, and the fruit and vegetable market next door. Loud, real, and nothing like a mall.',
     extra:'Plant stalls set their own hours and wind down in the evening. Get there by 18:30. Cheap dinner move: buy a fish at the market and hand it to one of the restaurants on site to grill or fry.',
     hunt:'the biggest fish on a counter and the smallest cactus in the plant souk', cover:'Stand in the middle of the plant souk, buried in greenery. Ask the stall owner first.' },
@@ -297,7 +305,7 @@ const SPOTS = [
   { id:'dates', name:'Mina Dates Market', short:'Dates Market', ar:'سوق التمور', lat:24.5159, lng:54.3799, km:7.5, dur:38, walk:608,
     legs:[{ line:'56', toward:'Zayed Port / Al Mina Centre', from:'Abu Dhabi Bus Station', to:'Vegetable Market, Al Lulu-ah St' }],
     taxi:{ min:14, km:8.7, from:'Abu Dhabi Bus Station' },
-    tags:['food','chaos'], entry:0, spend:0, arriveBy:21*60, maxStay:60,
+    tags:['food','chaos','family'], entry:0, spend:0, arriveBy:21*60, maxStay:60,
     why:'A hall in Mina Zayed stacked floor to ceiling with dates from all over the region, plus nuts and sweets, and sellers hand out samples. It stays open well after the plant souk next door winds down.',
     extra:'Free to walk in; buying is optional and there is no fixed price. Listings say it is open until somewhere between 22:00 and midnight, not officially confirmed, so get there by 21:00.',
     hunt:'the weirdest stuffed date on any counter, then the stall with the biggest pyramid of dates', cover:'Between two walls of date boxes, everyone holding up a different sample.' },
@@ -340,19 +348,19 @@ const SPOTS = [
     extra:'Official hours are Sunday to Thursday 10:00-22:00; the WTC mall around it stays open later. Nothing to pay unless you buy, and the shops expect you to bargain. The souvenir stalls by the entrances are the touristy end, the spice and fabric aisles further in are the better wander.',
     hunt:'the strangest thing for sale and the lowest price anyone can bargain down to', cover:'Standing under the wooden lattice ceiling looking straight up, faces in the gaps.' },
   // Added 20 Nov 2026. Bus legs from Moovit (DARB lines from Abu Dhabi Bus Station); dur is an estimate.
-  {"id": "carpet", "name": "Carpet Souk Haggle", "short": "Carpet Souk", "ar": "سوق السجاد", "lat": 24.5122, "lng": 54.3798, "km": 6.1, "dur": 31, "walk": 550, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Al Mina Street / Zayed Port"}], "tags": ["chaos"], "entry": 0, "spend": 0, "why": "One of the city's oldest markets, a run of shops along Al Meena Street piled with Persian, Afghan and local rugs. You are not buying a carpet. You are finding out how low a price can go for one you will never buy.", "extra": "Be polite and walk away smiling. Shops wind down through the evening, so go early.", "hunt": "the oldest-looking rug and the loudest pattern in the souk", "cover": "Everyone sitting on a stack of rugs like it is a throne. Ask the shopkeeper first."},
-  {"id": "dhows", "name": "Dhow Harbour at Dusk", "short": "Dhow Harbour", "ar": "ميناء زايد", "lat": 24.516, "lng": 54.373, "km": 7.2, "dur": 37, "walk": 800, "legs": [{"line": "54", "toward": "Zayed Port / Fish Market", "from": "Abu Dhabi Bus Station", "to": "Fish Market"}], "tags": ["sunset", "edge"], "entry": 0, "spend": 0, "why": "Wooden dhows still line the water at Mina Zayed, the old working harbour behind the fish market. Walk the quay as the light goes and the boats turn into silhouettes.", "extra": "Stay on the public quayside and keep off the boats and moorings unless a crew invites you.", "hunt": "a dhow with a name painted in English and one with a cat on deck", "cover": "Silhouettes against the masts right after sunset."},
-  {"id": "minaart", "name": "Mina Art Run", "short": "Souq Al Mina", "ar": "سوق الميناء", "lat": 24.5165, "lng": 54.379, "km": 6.3, "dur": 31, "walk": 500, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "St 20 / Vegetable Market"}], "tags": ["edge", "chill"], "entry": 0, "spend": 0, "why": "The Public Art Abu Dhabi Biennial has dropped free installations and murals into Souq Al Mina and Mina Zayed, on until 15 February 2027. Nearby, 421 Arts Campus runs free exhibitions in old port warehouses.", "extra": "421 is open Tuesday to Sunday, 10am to 8pm, free. The Biennial pieces are outdoors around the souq.", "hunt": "the strangest artwork and the one that would look best as an album cover", "cover": "Pose like you are part of the installation."},
+  {"id": "carpet", "name": "Carpet Souk Haggle", "short": "Carpet Souk", "ar": "سوق السجاد", "lat": 24.5122, "lng": 54.3798, "km": 6.1, "dur": 31, "walk": 550, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Al Mina Street / Zayed Port"}], "tags": ["chaos", "family"], "entry": 0, "spend": 0, "why": "One of the city's oldest markets, a run of shops along Al Meena Street piled with Persian, Afghan and local rugs. You are not buying a carpet. You are finding out how low a price can go for one you will never buy.", "extra": "Be polite and walk away smiling. Shops wind down through the evening, so go early.", "hunt": "the oldest-looking rug and the loudest pattern in the souk", "cover": "Everyone sitting on a stack of rugs like it is a throne. Ask the shopkeeper first."},
+  {"id": "dhows", "name": "Dhow Harbour at Dusk", "short": "Dhow Harbour", "ar": "ميناء زايد", "lat": 24.516, "lng": 54.373, "km": 7.2, "dur": 37, "walk": 800, "legs": [{"line": "54", "toward": "Zayed Port / Fish Market", "from": "Abu Dhabi Bus Station", "to": "Fish Market"}], "tags": ["sunset", "edge", "family"], "entry": 0, "spend": 0, "why": "Wooden dhows still line the water at Mina Zayed, the old working harbour behind the fish market. Walk the quay as the light goes and the boats turn into silhouettes.", "extra": "Stay on the public quayside and keep off the boats and moorings unless a crew invites you.", "hunt": "a dhow with a name painted in English and one with a cat on deck", "cover": "Silhouettes against the masts right after sunset."},
+  {"id": "minaart", "name": "Mina Art Run", "short": "Souq Al Mina", "ar": "سوق الميناء", "lat": 24.5165, "lng": 54.379, "km": 6.3, "dur": 31, "walk": 500, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "St 20 / Vegetable Market"}], "tags": ["edge", "chill", "family"], "entry": 0, "spend": 0, "why": "The Public Art Abu Dhabi Biennial has dropped free installations and murals into Souq Al Mina and Mina Zayed, on until 15 February 2027. Nearby, 421 Arts Campus runs free exhibitions in old port warehouses.", "extra": "421 is open Tuesday to Sunday, 10am to 8pm, free. The Biennial pieces are outdoors around the souq.", "hunt": "the strangest artwork and the one that would look best as an album cover", "cover": "Pose like you are part of the installation."},
   {"id": "loop56", "name": "The 56 Loop", "short": "New Mina Souq", "ar": "سوق الميناء الجديد", "lat": 24.5195, "lng": 54.3815, "km": 6.9, "dur": 36, "walk": 150, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "St 20 / New Mina Souq"}], "tags": ["chaos"], "entry": 0, "spend": 0, "why": "Ride bus 56 to the very end of the line: down Sultan Bin Zayed St, through downtown and Electra, then deep into the Mina streets. Window seats only. Get off at the last stop and explore whatever is there.", "extra": "The whole route from Khalifa Park to New Mina Souq is 57 stops and about an hour.", "hunt": "the weirdest shop sign seen from the bus", "cover": "All of you at the last stop pretending you missed it."},
   {"id": "afghan", "name": "Afghan Bread Run", "short": "Al Zahiyah", "ar": "الزاهية", "lat": 24.4905, "lng": 54.37, "km": 2.9, "dur": 22, "walk": 1000, "legs": [{"line": "N2", "toward": "Al Zahiyah Bus Stn", "from": "Abu Dhabi Bus Station", "to": "Gold Center, Sultan Bin Zayed St"}], "tags": ["food"], "entry": 0, "spend": 3, "why": "Hole-in-the-wall Afghan bakeries around the old Tourist Club area bake huge flatbreads in a tandoor while you watch, from about AED 1 a piece, cash only. Order one filled with zaatar, cheese, honey or spicy potato.", "extra": "Bring coins and small notes. AED 3 each gets you two breads (estimate).", "hunt": "the bakery with the biggest tandoor", "cover": "Everyone holding a flatbread bigger than their face."},
   {"id": "bonna", "name": "Injera Night", "short": "Bonna Annee", "ar": "الزاهية", "lat": 24.491, "lng": 54.376, "km": 3.8, "dur": 24, "walk": 1100, "legs": [{"line": "N2", "toward": "Al Zahiyah Bus Stn", "from": "Abu Dhabi Bus Station", "to": "Gold Center, Sultan Bin Zayed St"}], "tags": ["food"], "entry": 0, "spend": 20, "why": "Bonna Annee is a small Ethiopian restaurant off Salam Street in Al Zahiyah. Everyone eats with their hands from one big injera, the spongy fermented flatbread, with spiced meat and veg on top.", "extra": "Huge portions for the price, so share platters. About AED 20 each (estimate).", "hunt": "the dish none of you can pronounce", "cover": "Hands-in over the shared platter, before anyone eats.", "maxStay": 120},
   {"id": "hankook", "name": "Floor Seat Korean", "short": "Hankook", "lat": 24.47, "lng": 54.3745, "km": 0, "dur": 4, "walk": 300, "legs": [], "tags": ["food"], "entry": 0, "spend": 25, "why": "Hankook Korean Restaurant is right across the road from the bus station and Al Wahda Mall, with side rooms where you sit on the floor around the table. Zero travel time, so the whole evening goes on food and talking.", "extra": "About AED 25 each if you share dishes (estimate).", "hunt": "the side dish nobody ordered", "cover": "Cross-legged around the table like a family photo.", "maxStay": 120},
-  {"id": "cafeteria", "name": "Cafeteria Roulette", "short": "Al Wahda", "ar": "الوحدة", "lat": 24.469, "lng": 54.372, "km": 0, "dur": 7, "walk": 500, "legs": [], "tags": ["food", "chaos"], "entry": 0, "spend": 8, "why": "The streets around Al Wahda are full of family-run cafeterias doing sandwiches, karak and fresh juice for a few dirhams. Walk out of the bus station, pick one at random and order the cheapest thing on the menu. Repeat.", "extra": "Three rounds at about AED 3 each is a full meal (estimate).", "hunt": "a juice flavour you have never heard of", "cover": "Lined up at the counter like a police line-up.", "maxStay": 120},
-  {"id": "brutal", "name": "Brutalist Bus Station Hunt", "short": "Bus Station", "ar": "محطة الحافلات", "lat": 24.4717, "lng": 54.3776, "km": 0, "dur": 2, "walk": 200, "legs": [], "tags": ["edge"], "entry": 0, "spend": 0, "why": "You start every quest at Abu Dhabi Bus Station, and most people never look at it. The 1980s terminal and its sculptural concrete taxi canopy are protected as modern heritage. Treat it like a museum for once.", "extra": "Stay in public areas and out of the way of buses.", "hunt": "the best concrete angle and the oldest sign in the station", "cover": "Stand under the concrete canopy looking like an album cover."},
-  {"id": "culture", "name": "Cultural Foundation Night", "short": "Cultural Foundation", "ar": "المجمع الثقافي", "lat": 24.4828, "lng": 54.3574, "km": 4.1, "dur": 18, "walk": 300, "legs": [{"line": "54", "toward": "Zayed Port / Fish Market", "from": "Abu Dhabi Bus Station", "to": "Sheikh Rashid Bin Saeed Street / Hamdan Street"}], "tags": ["chill", "edge"], "entry": 0, "spend": 0, "why": "A 1981 brutalist landmark next to Qasr Al Hosn, with a free library and exhibitions. Read, browse the galleries, then walk the lit-up Al Hosn grounds outside.", "extra": "Open Saturday to Thursday 9am to 8pm, Friday 2pm to 8pm. Arrive by 7pm.", "hunt": "the oldest book you can find and the best view of the fort", "cover": "Sitting on the concrete steps with the fort behind you.", "arriveBy": 1140, "maxStay": 60},
-  {"id": "gold", "name": "Gold Centre Price Check", "short": "Gold Centre", "ar": "سوق الذهب", "lat": 24.4836, "lng": 54.3657, "km": 2.2, "dur": 15, "walk": 200, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Sultan Bin Zayed Street / Madinat Zayed Shopping Centre"}], "tags": ["chaos"], "entry": 0, "spend": 0, "why": "The Gold Centre at Madinat Zayed Shopping Centre is wall-to-wall jewellery shops. Each of you guesses the price of the heaviest chain in the window, then one person politely asks. Closest guess wins.", "extra": "Window shopping only. Ask nicely and say thank you.", "hunt": "the heaviest-looking chain and the smallest ring", "cover": "Everyone pointing at the window in shock."},
+  {"id": "cafeteria", "name": "Cafeteria Roulette", "short": "Al Wahda", "ar": "الوحدة", "lat": 24.469, "lng": 54.372, "km": 0, "dur": 7, "walk": 500, "legs": [], "tags": ["food", "chaos", "family"], "entry": 0, "spend": 8, "why": "The streets around Al Wahda are full of family-run cafeterias doing sandwiches, karak and fresh juice for a few dirhams. Walk out of the bus station, pick one at random and order the cheapest thing on the menu. Repeat.", "extra": "Three rounds at about AED 3 each is a full meal (estimate).", "hunt": "a juice flavour you have never heard of", "cover": "Lined up at the counter like a police line-up.", "maxStay": 120},
+  {"id": "brutal", "name": "Brutalist Bus Station Hunt", "short": "Bus Station", "ar": "محطة الحافلات", "lat": 24.4717, "lng": 54.3776, "km": 0, "dur": 2, "walk": 200, "legs": [], "tags": ["edge", "family"], "entry": 0, "spend": 0, "why": "You start every quest at Abu Dhabi Bus Station, and most people never look at it. The 1980s terminal and its sculptural concrete taxi canopy are protected as modern heritage. Treat it like a museum for once.", "extra": "Stay in public areas and out of the way of buses.", "hunt": "the best concrete angle and the oldest sign in the station", "cover": "Stand under the concrete canopy looking like an album cover."},
+  {"id": "culture", "name": "Cultural Foundation Night", "short": "Cultural Foundation", "ar": "المجمع الثقافي", "lat": 24.4828, "lng": 54.3574, "km": 4.1, "dur": 18, "walk": 300, "legs": [{"line": "54", "toward": "Zayed Port / Fish Market", "from": "Abu Dhabi Bus Station", "to": "Sheikh Rashid Bin Saeed Street / Hamdan Street"}], "tags": ["chill", "edge", "family"], "entry": 0, "spend": 0, "why": "A 1981 brutalist landmark next to Qasr Al Hosn, with a free library and exhibitions. Read, browse the galleries, then walk the lit-up Al Hosn grounds outside.", "extra": "Open Saturday to Thursday 9am to 8pm, Friday 2pm to 8pm. Arrive by 7pm.", "hunt": "the oldest book you can find and the best view of the fort", "cover": "Sitting on the concrete steps with the fort behind you.", "arriveBy": 1140, "maxStay": 60},
+  {"id": "gold", "name": "Gold Centre Price Check", "short": "Gold Centre", "ar": "سوق الذهب", "lat": 24.4836, "lng": 54.3657, "km": 2.2, "dur": 15, "walk": 200, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Sultan Bin Zayed Street / Madinat Zayed Shopping Centre"}], "tags": ["chaos", "family"], "entry": 0, "spend": 0, "why": "The Gold Centre at Madinat Zayed Shopping Centre is wall-to-wall jewellery shops. Each of you guesses the price of the heaviest chain in the window, then one person politely asks. Closest guess wins.", "extra": "Window shopping only. Ask nicely and say thank you.", "hunt": "the heaviest-looking chain and the smallest ring", "cover": "Everyone pointing at the window in shock."},
   {"id": "karak", "name": "Karak at Shay Madhboot", "short": "Shay Madhboot", "ar": "المرور", "lat": 24.4474, "lng": 54.4041, "km": 5.3, "dur": 20, "walk": 500, "legs": [{"line": "56", "toward": "Khalifa Park", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Sultan Bin Zayed Street / Dihan Street"}], "tags": ["chill", "food"], "entry": 0, "spend": 8, "why": "A tiny Al Muroor shop on Dihan Street built around tea: caramelised karak, Moroccan tea and stuffed parotta for a few dirhams. Order every karak they do and vote.", "extra": "About AED 8 each for two teas and a parotta (estimate).", "hunt": "the strangest tea on the menu", "cover": "Cheers with your karak cups.", "maxStay": 120},
-  {"id": "electra", "name": "Electra Street Crawl", "short": "Electra", "lat": 24.49, "lng": 54.3625, "km": 3.1, "dur": 21, "walk": 600, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Zayed 1st Street / Electra Park"}], "tags": ["food", "chaos"], "entry": 0, "spend": 10, "why": "Zayed the First Street, still called Electra by everyone, is old downtown: electronics shops, tailors and cheap cafeterias. Get off at Electra Park and crawl: one snack per stop, a different cuisine each time.", "extra": "Set a group cap of AED 10 each and stick to it (estimate).", "hunt": "the oldest shop sign and a shop that sells something you cannot identify", "cover": "Lined up under the brightest neon you can find."},
+  {"id": "electra", "name": "Electra Street Crawl", "short": "Electra", "lat": 24.49, "lng": 54.3625, "km": 3.1, "dur": 21, "walk": 600, "legs": [{"line": "56", "toward": "New Mina Souq", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Zayed 1st Street / Electra Park"}], "tags": ["food", "chaos", "family"], "entry": 0, "spend": 10, "why": "Zayed the First Street, still called Electra by everyone, is old downtown: electronics shops, tailors and cheap cafeterias. Get off at Electra Park and crawl: one snack per stop, a different cuisine each time.", "extra": "Set a group cap of AED 10 each and stick to it (estimate).", "hunt": "the oldest shop sign and a shop that sells something you cannot identify", "cover": "Lined up under the brightest neon you can find."},
   {"id": "heritage", "name": "Heritage Village Evening", "short": "Heritage Village", "ar": "القرية التراثية", "lat": 24.479, "lng": 54.3215, "km": 8.8, "dur": 43, "walk": 900, "legs": [{"line": "34", "toward": "Emirates Palace Hotel", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Street 18 / Marina Mall"}], "tags": ["chill", "sunset"], "entry": 0, "spend": 0, "why": "A rebuilt old oasis village on the breakwater: a falaj water channel, a goat-hair tent, craft workshops and a campfire with coffee pots, looking back at the skyline. Free, and quiet in the evening.", "extra": "Open daily until 9pm (Fridays 3pm to 9pm). Arrive by 8pm.", "hunt": "the coffee pot, the falaj and the best skyline gap", "cover": "Sitting in the tent entrance like you live there.", "arriveBy": 1200, "maxStay": 60},
   {"id": "beach", "name": "Corniche Gate 4 Sunset", "short": "Corniche Beach", "ar": "شاطئ الكورنيش", "lat": 24.4742, "lng": 54.3402, "km": 5.3, "dur": 29, "walk": 400, "legs": [{"line": "34", "toward": "Emirates Palace Hotel", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Corniche Street / Public Beach Main Entrance"}], "tags": ["sunset", "chill"], "entry": 0, "spend": 0, "why": "The Corniche's Blue Flag beach in the middle of the city. Most gates charge AED 10, but Gate 4 (Al Sahil) is free. Sit on the sand for sunset and stay for the lights.", "extra": "If you end up at a paid gate, it is AED 10 each. Swimming only where lifeguards are on duty.", "hunt": "the furthest ship on the horizon", "cover": "Backs to the camera, feet in the water, skyline on the left."},
   {"id": "bike", "name": "Corniche Bike Relay", "short": "Corniche", "ar": "الكورنيش", "lat": 24.476, "lng": 54.345, "km": 5.3, "dur": 29, "walk": 300, "legs": [{"line": "34", "toward": "Emirates Palace Hotel", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Corniche Street / Public Beach Main Entrance"}], "tags": ["chaos", "sunset"], "entry": 0, "spend": 0, "why": "Careem bikes are docked along the Corniche. Grab bikes and race the waterfront cycle path toward the breakwater, swapping riders at each docking station.", "extra": "Bike hire is paid in the Careem app and is not in the cost shown; check the price before you unlock.", "hunt": "every docking station between the beach and the breakwater", "cover": "Bikes in a line, front wheels up."},
@@ -389,7 +397,7 @@ const SPOTS = [
   {"id": "founder", "name": "The Constellation at Night", "short": "Founders Memorial", "lat": 24.4632, "lng": 54.3224, "km": 7.5, "dur": 40, "walk": 500, "legs": [{"line": "34", "toward": "Emirates Palace Hotel", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "King Abdullah bin Abdulaziz Al Saud St / Emirates Palace Hotel"}], "tags": ["sunset", "chill"], "entry": 0, "spend": 0, "why": "A portrait of Sheikh Zayed made from 1,327 shapes on cables inside a 30-metre pavilion; the face appears and vanishes as you walk around it. Go after sunset when 1,985 lights bring it alive in the dark.", "extra": "Open daily 9am to 10pm. Free entry and free cultural tours if booked. The Welcome Centre has the full story.", "hunt": "the exact angle where the face snaps into focus and the angle where it vanishes completely", "cover": "Standing under the shapes with the lights falling through them, faces looking straight up."},
   // Added 11 Dec 2026. Routes from Firecrawl maps (transit from Abu Dhabi Bus Station); hours from Google Maps listings.
   {"id": "marinasq", "name": "Marina Square Point", "short": "Marina Square", "lat": 24.4913, "lng": 54.392, "km": 4.5, "dur": 23, "walk": 1119, "legs": [{"line": "73", "toward": "Al Reem / Shams Abu Dhabi", "from": "Abu Dhabi Bus Station", "to": "Marina Square, Hazza Bin Zayed St"}], "tags": ["chill"], "entry": 0, "spend": 0, "why": "The quiet tip of the waterfront promenade around Marina Square on Reem Island, looking straight across the channel at Al Maryah and the downtown towers lit up. Benches, still water and mostly just residents out walking, so you can actually hear each other talk.", "extra": "Google Maps lists the viewpoint as open 24 hours, and it is free. Reviewers say it is better at night than in the day, and one says the sunset angle is not great, so come after dark. Marina Square has cafés if you want a drink. Stick to the public promenade, not the residential towers.", "hunt": "the tallest tower you can name across the water and a boat moving through the channel", "cover": "Sitting on the promenade edge with the Al Maryah skyline lit up behind you."},
-  {"id": "nightmarket", "name": "Madinat Zayed Night Market", "short": "Night Market", "lat": 24.4848, "lng": 54.3648, "km": 3.1, "dur": 25, "walk": 837, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "LLH Hospital, Sultan Bin Zayed St"}], "tags": ["food", "chaos"], "entry": 0, "spend": 15, "days": [1, 2, 3, 4, 5, 6], "why": "An open-air night market in the Madinat Zayed Shopping Centre car park, with rows of food stalls (lots of Filipino street food, plus momos), claw machines and small carnival rides. Loud, crowded and cheap, and almost nobody outside the area knows it is there.", "extra": "Google Maps lists it 4pm to 11pm, closed Sundays, and reviews from the last few weeks confirm the stalls are running. No entry fee is mentioned anywhere, but that is not officially confirmed, and stall prices are not published (AED 15 each for a couple of snacks is an estimate). Reviewers warn about scammers and say it can get messy, so keep phones and wallets close.", "hunt": "the strangest snack on any menu and the stall with the longest queue", "cover": "Everyone holding up a different snack, stall lights behind you."},
+  {"id": "nightmarket", "name": "Madinat Zayed Night Market", "short": "Night Market", "lat": 24.4848, "lng": 54.3648, "km": 3.1, "dur": 25, "walk": 837, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "LLH Hospital, Sultan Bin Zayed St"}], "tags": ["food", "chaos", "family"], "entry": 0, "spend": 15, "days": [1, 2, 3, 4, 5, 6], "why": "An open-air night market in the Madinat Zayed Shopping Centre car park, with rows of food stalls (lots of Filipino street food, plus momos), claw machines and small carnival rides. Loud, crowded and cheap, and almost nobody outside the area knows it is there.", "extra": "Google Maps lists it 4pm to 11pm, closed Sundays, and reviews from the last few weeks confirm the stalls are running. No entry fee is mentioned anywhere, but that is not officially confirmed, and stall prices are not published (AED 15 each for a couple of snacks is an estimate). Reviewers warn about scammers and say it can get messy, so keep phones and wallets close.", "hunt": "the strangest snack on any menu and the stall with the longest queue", "cover": "Everyone holding up a different snack, stall lights behind you."},
   // Added 13 Dec 2026. Route from Firecrawl maps (transit and driving from Abu Dhabi Bus Station); hours from its Google Maps listing.
   { id:'hamdan', name:'Hamdan Centre Time Capsule', short:'Hamdan Centre', ar:'مركز حمدان', lat:24.4889, lng:54.3626, km:3.6, dur:25, walk:830,
     legs:[{ line:'160', toward:'Abu Dhabi / Capital Park', from:'Sultan Bin Zayed St / Abu Dhabi Bus Station', to:'Sultan Bin Zayed St / Capital Park' }],
@@ -434,6 +442,19 @@ const MAIN = [
   { id:'draft', name:'The AED 5 Draft', min:2, cost:5, title:s=>`The ${s.short} Draft` },
   { id:'hunt', name:'Split Hunt', min:4, cost:0, title:s=>`Team War at ${s.short}` },
 ];
+const CREW = [['friends','Friends'],['family','Family']];
+// Games for the dead parts of a night: waiting for a bus, 40 minutes sat on it, the silence when nobody has a plan.
+const FILLERS = [
+  { id:'finger', name:'Finger Fate', min:2, when:'while you wait',
+    how:'Everyone holds a finger on the pad. After a few seconds it picks one of you, and that person takes the dare.' },
+  { id:'truths', name:'Two Truths, One Lie', min:3, when:'on the bus',
+    how:'Three things about yourself, one of them false. The group votes on the lie. Guess wrong and you owe that person a karak.' },
+  { id:'unfort', name:'Fortunately, Unfortunately', min:2, when:'for awkward silence',
+    how:'Someone starts a story with "Fortunately...". The next person answers with "Unfortunately...". Keep alternating. First one to stall loses.' },
+  { id:'bingo', name:'Window Bingo', min:1, when:'on the bus',
+    how:'Five things to spot out the window on the way. First to call all five wins. Last one buys the karak.' },
+];
+const BINGO = ['a cat asleep in a shop doorway','a Patrol with every window tinted','someone carrying a tray of karak','a cricket game on a sand patch','a shop sign with a spelling mistake','a building wrapped in printed mesh','scaffolding made of wood','a minaret lit green','pigeons all taking off at once','someone selling corn from a cart','a cat on a wall watching you','a shop still running a CRT monitor'];
 const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chill'],['edge','Edge'],['food','Food']];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -715,7 +736,7 @@ const today = gulfNow();
 const SUNSET = sunsetMinutes(today);
 const SUNRISE = sunsetMinutes(today, 24.45, 54.38, true);
 const WEEKDAY = today.getUTCDay();
-const state = { n: 4, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [] };
+const state = { n: 4, crew: 'friends', start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [] };
 
 // The Lore Book and map live in a Campfire CRDT so friends can merge them without a server.
 // state.lore and state.explored are views of it for the rendering code.
@@ -758,8 +779,11 @@ function save() {
 loadBook();
 refreshViews();
 
+// Family mode leans on what spots already declare: nothing 18+, nothing edge or chaos,
+// unless the spot carries the family tag, which marks the ones that are fine despite it.
+const familyOK = s => !s.adult && (s.tags.includes('family') || (!s.tags.includes('edge') && !s.tags.includes('chaos')));
 const windowTooShort = () => state.curfew - state.start < 45;
-const allowedToday = s => (!s.days || s.days.includes(WEEKDAY)) && (!s.adult || state.adults);
+const allowedToday = s => (!s.days || s.days.includes(WEEKDAY)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
 const mainsFor = n => MAIN.filter(g => n >= g.min);
 
 function planQuest(s, main) {
@@ -808,7 +832,7 @@ function rollQuest() {
   const pool = fresh.length ? fresh : options;
   if (!pool.length) { state.quest = { kind: 'none' }; return render(); }
   const o = pick(pool);
-  state.quest = { kind: 'quest', spot: o.s, main: o.g, plan: o.plan, dares: shuffle(DARES).slice(0, Math.max(2, state.n)) };
+  state.quest = { kind: 'quest', spot: o.s, main: o.g, plan: o.plan, dares: shuffle(DARES).slice(0, Math.max(2, state.n)), filler: pick(FILLERS.filter(f => state.n >= f.min)), bingo: shuffle(BINGO).slice(0, 5) };
   render();
 }
 
@@ -819,7 +843,7 @@ function rollBoss() {
   const ok = planned.filter(p => !p.plan.fail && p.plan.cost <= state.budget);
   const fresh = ok.filter(p => !state.quest || state.quest.kind !== 'boss' || p.b.id !== state.quest.boss.id);
   const chosen = (fresh.length ? pick(fresh) : ok.length ? pick(ok) : pick(planned));
-  state.quest = { kind: 'boss', boss: chosen.b, plan: chosen.plan, dares: shuffle(DARES).slice(0, Math.max(2, state.n)) };
+  state.quest = { kind: 'boss', boss: chosen.b, plan: chosen.plan, dares: shuffle(DARES).slice(0, Math.max(2, state.n)), filler: pick(FILLERS.filter(f => state.n >= f.min)), bingo: shuffle(BINGO).slice(0, 5) };
   render();
 }
 
@@ -893,6 +917,20 @@ function mainHTML(g, s, q) {
     <p>Split into teams of ${Math.ceil(state.n / 2)} and ${Math.floor(state.n / 2)}. First team to get a photo of ${s.hunt} wins. The losing team walks to the bus stop at the back.</p></div>`;
 }
 
+function fillerHTML(q) {
+  const f = q.filler;
+  if (!f) return '';
+  const body = f.id === 'bingo'
+    ? `<ul class="dares">${q.bingo.map((b, i) => `<li><b>${i + 1}</b><span>${b}</span></li>`).join('')}</ul>`
+    : f.id === 'finger'
+      ? `<div class="pad" id="pad"><span class="padhint">Everyone hold a finger here</span></div>
+         <button class="btn ghost small" id="padPick" type="button">No touchscreen? Pick for us</button>
+         <p class="fine" id="padOut" role="status"></p>`
+      : '';
+  return `<div class="sec"><h4>Dead time</h4><div class="game"><h5>${f.name} <em>${f.when}</em></h5>
+    <p>${f.how}</p>${body}</div></div>`;
+}
+
 function coverHTML(s) {
   return `<div class="game"><h5>Cover Art <em>finisher</em></h5>
     <p>Make one photo look like an album cover. Name the album before you take it. ${s.cover}</p>
@@ -938,6 +976,7 @@ function render() {
         <div class="sec"><h4>Getting there · ${s.dur} min door to door, about ${Math.round(s.walk / 80)} min of it walking</h4><ul class="legs">${legsHTML(s)}${taxiHTML(s)}</ul></div>
         ${p.fail ? '' : sunNote(s, p.arrive)}${s.extra ? `<p class="note">${s.extra}</p>` : ''}
         <div class="sec"><h4>The game</h4>${mainHTML(q.main, s, q)}${coverHTML(s)}</div>
+        ${fillerHTML(q)}
         <div class="qactions"><button class="btn ghost" id="reroll">Reroll</button><button class="btn primary" id="done">We did it</button></div>
       </div>`;
   } else {
@@ -951,7 +990,8 @@ function render() {
             ? `<li><span class="led walk">WALK</span><p>${b.linkText || 'Fish Market to Al Zahiyah, about 3.5 km'}<small>${b.linkMin} minutes. Nobody takes a taxi.</small></p></li>` : legsHTML(B)}</ul></div>
          ${b.stayA === 'sunset' ? sunNote(A, p.arriveA) : ''}${A.extra ? `<p class="note">${A.extra}</p>` : ''}
          <div class="sec"><h4>Stop 1 game</h4>${npcHTML(q.dares)}</div>
-         <div class="sec"><h4>Stop 2 finisher</h4>${coverHTML(B)}</div>`;
+         <div class="sec"><h4>Stop 2 finisher</h4>${coverHTML(B)}</div>
+         ${fillerHTML(q)}`;
     el.innerHTML = `<div class="qhead pop">
         <div class="eyebrow"><span class="tag kind boss">Boss Fight</span><span class="tag">2 stops</span>${badges}</div>
         <h2>${b.name}</h2>${A.ar && B.ar ? `<span class="ar" lang="ar" dir="rtl">${A.ar} ← ${B.ar}</span>` : ''}<p class="why">${b.why}</p></div>
@@ -1053,6 +1093,7 @@ function renderLore() {
 function renderControls() {
   document.getElementById('people').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === state.n)));
   document.getElementById('vibes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.vibe)));
+  document.getElementById('crew').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === state.crew)));
   document.getElementById('peopleHint').textContent = state.n === 1 ? 'Solo run. Dares double up.' : `You + ${state.n - 1}. ${state.n >= 4 ? 'Enough for team games.' : state.n >= 2 ? 'Team games unlock at 4.' : ''}`;
   document.getElementById('budgetOut').textContent = 'AED ' + state.budget;
   document.getElementById('explored').textContent = `${state.explored.length} of ${SPOTS.length} explored`;
@@ -1121,6 +1162,13 @@ function setup() {
     b.onclick = () => { state.n = i; rollCurrent(); };
     ppl.append(b);
   }
+  const cw = document.getElementById('crew');
+  for (const [c, label] of CREW) {
+    const b = document.createElement('button');
+    b.dataset.c = c; b.textContent = label;
+    b.onclick = () => { state.crew = c; rollCurrent(); };
+    cw.append(b);
+  }
   const vb = document.getElementById('vibes');
   for (const [v, label] of VIBES) {
     const b = document.createElement('button');
@@ -1138,6 +1186,43 @@ function setup() {
   bud.onchange = rollCurrent;
   const ad = document.getElementById('adults');
   ad.onchange = () => { state.adults = ad.checked; rollCurrent(); };
+  let padHold = null;
+  const padOf = e => e.target.closest && e.target.closest('#pad');
+  const padDraw = (pad, touches) => {
+    pad.querySelectorAll('.dot').forEach(d => d.remove());
+    const r = pad.getBoundingClientRect();
+    for (const t of touches) {
+      const d = document.createElement('i');
+      d.className = 'dot'; d.dataset.id = t.identifier;
+      d.style.left = (t.clientX - r.left) + 'px'; d.style.top = (t.clientY - r.top) + 'px';
+      pad.append(d);
+    }
+  };
+  const padSay = msg => { const o = document.getElementById('padOut'); if (o) o.textContent = msg; };
+  const padChoose = pad => {
+    const dots = [...pad.querySelectorAll('.dot')];
+    if (dots.length < 2) return;
+    const win = pick(dots);
+    for (const d of dots) d.classList.toggle('win', d === win);
+    padSay('Amber finger takes it: ' + pick(DARES));
+  };
+  document.addEventListener('touchstart', e => {
+    const pad = padOf(e); if (!pad) return;
+    padDraw(pad, e.touches); padSay('');
+    clearTimeout(padHold);
+    if (e.touches.length >= 2) padHold = setTimeout(() => padChoose(pad), 2500);
+  }, { passive: true });
+  document.addEventListener('touchmove', e => { const pad = padOf(e); if (pad) padDraw(pad, e.touches); }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const pad = padOf(e); if (!pad) return;
+    clearTimeout(padHold);
+    if (!e.touches.length) pad.querySelectorAll('.dot').forEach(d => d.remove());
+    else padDraw(pad, e.touches);
+  }, { passive: true });
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('#padPick')) return;
+    padSay(`${state.n === 1 ? 'You' : 'Player ' + (1 + Math.floor(Math.random() * state.n))} takes it: ${pick(DARES)}`);
+  });
   document.getElementById('roll').onclick = rollQuest;
   document.getElementById('boss').onclick = rollBoss;
   document.getElementById('sunline').innerHTML = `${DAYS[WEEKDAY]} · Sunrise <b>${hhmm(SUNRISE)}</b> · Sunset <b>${hhmm(SUNSET)}</b>`;
