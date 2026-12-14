@@ -5,15 +5,34 @@ From the last hour of prompts, in order received:
 - [x] Theme parks on Yas with REAL bus legs, not taxi-only (`e0441eb`)
 - [x] `themepark` + `pricey` vibe tags, budget slider raised to AED 400
 - [x] Boss Fight renamed Combo everywhere a player can see it
-- [ ] Niche aesthetic / fun cafes as spots
-- [ ] Mussafah spots (south of the old map bounds)
-- [ ] Al Qana premium spots (aquarium, Pixoul, Adrenark) — expensive but sick
-- [ ] Whole of Abu Dhabi emirate, Al Ain included → needs a region picker,
-      which is also what makes the other emirates cheap to add later
-- [ ] Onboarding: age + crew on first visit, two taps
+- [x] Whole of Abu Dhabi emirate, Al Ain included → region picker (`793980d`, `423e10e`)
+- [x] Mussafah spots, south of the old map bounds (`1b6e2ee`)
+- [x] Al Qana premium spots: the aquarium and Adrenark, by bus 110 (`1b6e2ee`)
+- [x] Niche aesthetic / fun cafes as spots (`c51c1ce`)
+- [x] Onboarding: age + crew on first visit, two taps (`6f5c7b6`)
+- [x] UI inspiration: 10 apps + 10 software + 10 websites to pick from
+      → https://claude.ai/artifact/C84YsVgx2635mbkkmjnycq
+- [x] Republish the live artifact (v24, in step with the repo)
 - [ ] Duplicate the app: one personal build, one for the business pitch
-- [ ] UI inspiration: 10 app designs + 10 software designs + 10 websites to pick from
+      (needs a word from the user on what actually differs between the two)
 - [ ] Visual redesign — only AFTER the user picks the UI
-- [ ] Republish the live artifact (it is behind the repo)
 - [ ] REMIND THE USER: slides + a website still to do
 - [ ] Later, on the user's word: the same treatment for the other emirates
+
+## Researched and deliberately not added
+
+- **Masdar City / Luma Cafe** — Rome2rio puts it at 2h 9m each way by bus from
+  Abu Dhabi Bus Station. That eats a 4pm-to-10:30pm window on its own.
+- **Nolu's Cafe (Al Bandar), Milestones Coffee (Khalidiya)** — real places with
+  real coordinates, but no bus line could be verified to either, and the user
+  does not want taxi-only spots.
+- **Pixoul Gaming (Al Qana)** — alqana.ae listed it temporarily closed.
+- **Last Exit (Jebel Ali Hills)** — Dubai emirate, 91 km, no bus, off the map.
+  Asked the user twice (skip / flag / extend the map); never answered.
+
+## Still unanswered by the user
+
+1. Last Exit — skip, flag as off-map, or extend the map?
+2. Photo cap is 3 per Lore Book entry at ~800px JPEG. Enough?
+3. The 11 `family`-tagged spots are a judgment call, not the user's. Mina Zayed
+   and the Gold Centre are in that list.
