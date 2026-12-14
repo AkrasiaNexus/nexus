@@ -197,6 +197,18 @@ If you wrote 200 lines and it could be 50, rewrite it before submitting.
 ```
 
 Strong success criteria = loop independently. Weak criteria = stop and ask.
+
+## 19. Monthly reference-site update check (always ON)
+Standing job: once a month, check every design reference site the user has given for updates and report what's new (features, animations, components, redesigns, pricing). A durable Routine fires a fresh session monthly to do this; this section is the memory so any session knows the job and the baseline.
+- **Reference sites + update sources:**
+  1. anime.js — https://animejs.com/changelog (baseline: v5.0.1, Dec 2026 — oklch/display-p3 color, muted, scrambleText, grid stagger, createLayout, spring.stretch, visual Editor)
+  2. GSAP — https://gsap.com + GreenSock releases (now 100% free, Webflow-owned)
+  3. Rive — https://rive.app (changelog/releases)
+  4. Spline — https://spline.design + https://updates.spline.design
+  5. Manus — https://manus.im (blog/updates)
+  6. Watermelon UI — https://ui.watermelon.sh (catalog/changelog)
+- Method: firecrawl_scrape with maxAge:0 (or web search) per site; report ONLY changes since ~last month, grouped per site, design/taste-relevant flagged; "no changes" if none.
+- The list grows as the user adds references — append new ones here.
 ---
 
 ## Project context: "Verdict" (financial-literacy club product)
