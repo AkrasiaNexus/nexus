@@ -281,14 +281,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 const GULF = 240;
 const REGIONS = {
   ad: { label: 'Abu Dhabi City', hub: 'Abu Dhabi Bus Station', lat: 24.4717, lng: 54.3776,
-    map: { w: 54.305, e: 54.625, s: 24.310, n: 24.548 }, reach: '' },
+    map: { w: 54.305, e: 54.68, s: 24.26, n: 24.548 }, reach: '' },
   alain: { label: 'Al Ain', hub: 'Al Ain Bus Station', lat: 24.2192, lng: 55.7716,
     map: { w: 55.69, e: 55.86, s: 24.03, n: 24.32 },
     reach: 'Al Ain is a day trip: the X90 intercity bus from Abu Dhabi Bus Station takes about 2 hours 10 minutes and costs roughly AED 25 to 30 each way, on top of everything below. Start early.' },
+  dhafra: { label: 'Al Dhafra', hub: 'Madinat Zayed Bus Station', lat: 23.6509, lng: 53.7067,
+    map: { w: 53.44, e: 53.82, s: 22.95, n: 24.13 },
+    reach: 'Al Dhafra is the western half of the emirate and it runs on its own. Capital Express CX60 from Abu Dhabi Bus Station reaches Madinat Zayed in about 2 hours 30 minutes, so pick this region only if you are already out west. Madinat Zayed Bus Station closes at 22:00, so set your home time before that.' },
 };
 const hub = () => REGIONS[state.region];
 const spotRegion = s => s.region || 'ad';
 const WALK_M_PER_MIN = 80, FAR_FROM_HUB_KM = 2.5;
+const GRID_STEPS = [0.02, 0.04, 0.1, 0.2, 0.5], GRID_LINES = 8;
 const SPOTS = [
   { id:'tc', name:'Old Tourist Club Food Walk', short:'Tourist Club', ar:'الزاهية', lat:24.4885, lng:54.3673, km:2.8, dur:22, walk:1006,
     legs:[{ line:'N2', toward:'Al Zahiyah Bus Stn', from:'Abu Dhabi Bus Station', to:'Gold Center, Sultan Bin Zayed St' }],
@@ -615,6 +619,55 @@ const SPOTS = [
     extra:'Usually AED 10 to 20 a head. Hours were not published anywhere official when this was added, so it is a safer bet earlier in the evening than late. Walkable from Al Zahiyah, or a short ride on the N2.',
     hunt:'the filling nobody in the group has heard of',
     cover:'Everyone holding a ka\'ek sandwich, all mid-bite, nobody looking at the camera.' },
+  // The rest of the emirate, added 14 Dec 2026. Coordinates from OpenStreetMap; road distances and drive times from OSRM.
+  // Al Dhafra is its own region because nothing out there is a night out from the island: Capital Express CX60 takes about
+  // 2h30 from Abu Dhabi Bus Station to Madinat Zayed. Inside the region, line X71 runs Marfa - Zayed City - Mezaira'a about
+  // every two hours, last bus back from Marfa 20:30 and from Mezaira'a 21:25 (capitalexpress.ae timetable). Those distances
+  // are measured from Madinat Zayed Bus Station, which OpenStreetMap records as open 06:00 to 22:00.
+  { id:'mzsouq', name:'Madinat Zayed Souq Block', short:'MZ Souq', ar:'مدينة زايد', region:'dhafra', lat:23.6498, lng:53.7048, km:0, dur:4, walk:250,
+    legs:[],
+    tags:['food','chaos','family'], entry:0, spend:12, maxStay:120,
+    why:'The local market and the cafes around it sit two minutes from the bus station door, which is the whole point: in Zayed City you do not travel to the evening, you walk out into it. Vegetables stacked on the pavement, a tea place on the corner, and nobody performing for visitors.',
+    extra:'Everything here is a few minutes on foot from the station, so this is the one Al Dhafra spot that costs nothing to reach. About AED 12 each for tea and something to eat (estimate).',
+    hunt:'the vegetable nobody in the group can name',
+    cover:'All of you behind the biggest pile of produce in the market.' },
+  { id:'mirfashore', name:'Mirfa Shore Walk', short:'Mirfa Shore', ar:'المرفأ', region:'dhafra', lat:24.0976, lng:53.4878, km:99.3, dur:95, walk:1500,
+    legs:[{ line:'X71', toward:'Marfa Bus Station', from:'Madinat Zayed Bus Station', to:'Marfa Bus Station' }],
+    tags:['sunset','chill'], entry:0, spend:0, arriveBy:18*60, maxStay:120,
+    why:'Mirfa is a small coastal town on the Gulf with a public walkway and an open beach, and the wind that makes it a kitesurfing spot in winter. Flat water, almost nobody there on a weekday, and the sun going down over the sea instead of over a skyline.',
+    extra:'The X71 runs about every two hours and the last bus back from Marfa leaves at 20:30, so work backwards from that. Marfa Bus Station is in the town and the shore is roughly a 20 minute walk from it.',
+    hunt:'a kite on the water and the furthest thing you can see out to sea',
+    cover:'Lined up on the walkway with the sea behind you, right after the sun goes.' },
+  { id:'mirfafish', name:'Mirfa Fish Market', short:'Mirfa Fish', ar:'المرفأ', region:'dhafra', lat:24.0996, lng:53.4935, km:99.3, dur:95, walk:1200,
+    legs:[{ line:'X71', toward:'Marfa Bus Station', from:'Madinat Zayed Bus Station', to:'Marfa Bus Station' }],
+    tags:['chaos','food'], entry:0, spend:20, arriveBy:18*60, maxStay:90,
+    why:'A working fish market in a town of a few thousand people, the opposite of the Mina Zayed scale. You see the whole catch, you hear the whole argument about the price, and it is over in twenty minutes.',
+    extra:'A market like this winds down early in the evening, so this one is a late-afternoon spot, not a late-night one. Same X71 as the shore walk, last bus back from Marfa 20:30.',
+    hunt:'the ugliest fish on the ice',
+    cover:'Everyone holding up a fish, or pretending to.' },
+  { id:'liwadates', name:'Liwa Dates Run', short:'Liwa Dates', ar:'ليوا', region:'dhafra', lat:23.1369, lng:53.7988, km:59.9, dur:50, walk:900,
+    legs:[{ line:'X71', toward:"Mezaira'a Bus Station", from:'Madinat Zayed Bus Station', to:"Mezaira'a Bus Station" }],
+    tags:['food','chill'], entry:0, spend:25, arriveBy:19*60, maxStay:90,
+    why:"Mezaira'a is the town at the top of the Liwa oasis, where the farms are and where the dates actually come from. The factory store sells by the kilo at prices the city does not, and there is a restaurant a few doors down for the rest of dinner.",
+    extra:"The X71 is about 45 minutes each way and runs roughly every two hours; the last bus back to Zayed City leaves Mezaira'a at 21:25. Bring cash.",
+    hunt:'the most expensive date in the shop and the cheapest one',
+    cover:'Everyone holding a box of dates like it is a trophy.' },
+  { id:'moreeb', name:'Moreeb Dune', short:'Moreeb', ar:'تل مرعب', region:'dhafra', lat:22.9805, lng:53.7866, km:86.3, dur:76, walk:300,
+    legs:[], taxi:{ min:76, km:86.3, from:'Madinat Zayed Bus Station' },
+    tags:['sunset','edge'], entry:0, spend:0, arriveBy:17*60+30, maxStay:90,
+    why:'A 206 metre sand mountain at the bottom of the Liwa crescent, steep enough that cars race up it once a year and lose. Walk up the shoulder, sit near the top and watch the light go flat orange across a hundred kilometres of empty dunes.',
+    extra:'There is no bus to the dune. It is a long cab from Madinat Zayed and the fare is the real cost of this one, so only do it with a full group splitting it, and agree the way back before you leave. Go for sunset and come down before full dark.',
+    hunt:'a footprint that is not yours and the highest point any of you reaches',
+    cover:'Silhouettes along the ridge, spaced out, right as the sun drops.' },
+  // Baniyas, on the mainland. Bus 402 (Al Wathba Souq) runs 07:10 to 23:10 about every two hours and its stop list on Moovit
+  // includes both Abu Dhabi Al Wahda Bus Station, a few minutes' walk from the main bus station, and Street 1 / Baniyas Court.
+  { id:'baniyas', name:'Baniyas Park & Souq', short:'Baniyas', ar:'بني ياس', lat:24.2778, lng:54.6553, km:40.1, dur:55, walk:900,
+    legs:[{ line:'402', toward:'Al Wathba Souq', from:'Abu Dhabi Al Wahda Bus Station', to:'Street 1 / Baniyas Court' }],
+    tags:['chill','family','food'], entry:0, spend:15, maxStay:120,
+    why:'Baniyas is a mainland town of its own, far enough out that nothing about it is aimed at anyone visiting. The park fills up after dark with families and football, and the souq streets around Baniyas Court do cheap food with no queue.',
+    extra:"Board the 402 at Al Wahda, a few minutes' walk from the main bus station, not at the station itself. It runs about every two hours and the last one through Baniyas is late, but check it before you commit to the evening.",
+    hunt:'the best five-dirham thing any of you can find',
+    cover:'All of you on the park grass with the floodlights behind you.' },
 ];
 const BOSSES = [
   { id:'oasisfort', name:'Oasis and Fort', a:'aloasis', b:'jahili', link:'hub', stayA:75,
@@ -1541,8 +1594,11 @@ function drawMap() {
   ctx.fillStyle = c('--map-bg'); ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = c('--map-grid'); ctx.lineWidth = 1;
   ctx.fillStyle = c('--muted'); ctx.font = `10px ${c('--font-mono')}`;
-  for (let lng = Math.ceil(B.w / 0.04) * 0.04; lng < B.e; lng += 0.04) { const [x] = P(B.n, lng); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.fillText(lng.toFixed(2) + '°E', x + 3, H - 6); }
-  for (let lat = Math.ceil(B.s / 0.04) * 0.04; lat < B.n; lat += 0.04) { const [, y] = P(lat, B.w); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillText(lat.toFixed(2) + '°N', 4, y - 3); }
+  // Al Dhafra's window is four times taller than the island's, so the grid step follows the span instead of being fixed.
+  const step = span => GRID_STEPS.find(n => span / n <= GRID_LINES) || GRID_STEPS[GRID_STEPS.length - 1];
+  const stepX = step(B.e - B.w), stepY = step(B.n - B.s);
+  for (let lng = Math.ceil(B.w / stepX) * stepX; lng < B.e; lng += stepX) { const [x] = P(B.n, lng); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.fillText(lng.toFixed(2) + '°E', x + 3, H - 6); }
+  for (let lat = Math.ceil(B.s / stepY) * stepY; lat < B.n; lat += stepY) { const [, y] = P(lat, B.w); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillText(lat.toFixed(2) + '°N', 4, y - 3); }
 
   const fog = document.createElement('canvas');
   fog.width = cv.width; fog.height = cv.height;

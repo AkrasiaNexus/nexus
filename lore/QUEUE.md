@@ -21,6 +21,9 @@ From the last hour of prompts, in order received:
       more than seeded content.
 - [ ] Visual redesign — only AFTER the user picks the UI
 - [ ] REMIND THE USER: slides + a website still to do
+- [x] The whole Abu Dhabi emirate, not just the city and Al Ain: third region Al Dhafra
+      (hub Madinat Zayed Bus Station, line X71 to Mirfa and Liwa, Moreeb Dune by cab)
+      plus Baniyas on the mainland by bus 402. 83 spots now.
 - [ ] Later, on the user's word: the same treatment for the other emirates
 
 ## Researched and deliberately not added

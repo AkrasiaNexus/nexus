@@ -63,6 +63,26 @@ test('every spot has complete, sane data', async () => {
   for (const b of bosses) assert.ok(ids.has(b.a) && ids.has(b.b), `boss ${b.id} uses real spots`);
 });
 
+test('every region has a hub inside its own map, spots of its own, and a readable grid', async () => {
+  // Arrange: the regions as the app defines them.
+  const { regions, counts, grids, maxLines } = await page.evaluate(() => ({
+    regions: REGIONS,
+    maxLines: GRID_LINES,
+    counts: Object.fromEntries(Object.keys(REGIONS).map(r => [r, SPOTS.filter(s => (s.region || 'ad') === r).length])),
+    grids: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => {
+      const fit = span => GRID_STEPS.find(n => span / n <= GRID_LINES) || GRID_STEPS[GRID_STEPS.length - 1];
+      return [r, [(v.map.e - v.map.w) / fit(v.map.e - v.map.w), (v.map.n - v.map.s) / fit(v.map.n - v.map.s)]];
+    })),
+  }));
+
+  // Assert: you can always start from the hub, there is always somewhere to go, and the grid stays legible.
+  for (const [id, r] of Object.entries(regions)) {
+    assert.ok(r.lat >= r.map.s && r.lat <= r.map.n && r.lng >= r.map.w && r.lng <= r.map.e, `region ${id}: hub is on its own map`);
+    assert.ok(counts[id] >= 3, `region ${id}: has spots of its own`);
+    for (const lines of grids[id]) assert.ok(lines <= maxLines, `region ${id}: grid draws at most ${maxLines} lines an axis`);
+  }
+});
+
 test('bus and taxi fares follow the published Abu Dhabi rules', async () => {
   const r = await page.evaluate(() => [fare(10), fare(0), fare(200), taxiFare(1), taxiFare(9.7)]);
   assert.deepEqual(r.map(x => +x.toFixed(2)), [2.5, 2, 5, 12, 22.65]);
