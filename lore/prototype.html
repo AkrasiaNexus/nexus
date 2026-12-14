@@ -211,9 +211,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
     <section class="col">
       <div class="panel">
-        <div class="ph"><h3>Your Abu Dhabi</h3><span id="explored"></span></div>
+        <div class="ph"><h3 id="mapTitle">Your Abu Dhabi</h3><span id="explored"></span></div>
         <div class="mapbox"><canvas id="map" aria-label="Fog of war map of Abu Dhabi spots"></canvas></div>
-        <p class="hint">Finish a quest to clear the fog around it. The square is the bus station, where every route starts.</p>
+        <p class="hint">Finish a quest to clear the fog around it. The square is the bus station you start from.</p>
       </div>
       <div class="panel">
         <div class="ph"><h3>Lore Book</h3><span id="loreCount"></span></div>
@@ -255,7 +255,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </section>
 
   <footer class="foot">
-    <p>Every route starts at Abu Dhabi Bus Station. The first 10 spots use Google Maps transit data for ITC buses (10 Nov 2026); the rest use DARB line lists from Moovit (20 Nov 2026), with estimated trip times. A few spots have no direct bus and are priced as a shared cab. Check a route the first time you take it.</p>
+    <p>Every route starts at the bus station of the region you pick: Abu Dhabi Bus Station, or Al Ain Bus Station. The first 10 spots use Google Maps transit data for ITC buses (10 Nov 2026); the rest use DARB line lists from Moovit (20 Nov 2026), with estimated trip times. A few spots have no direct bus and are priced as a shared cab. Check a route the first time you take it.</p>
     <p>Fares are estimates using Hafilat's AED 2 + 5 fils per km, capped at AED 5 a trip. Taxi estimates use Abu Dhabi's metered fare from admobility.gov.ae: AED 5 flag fall + AED 1.82/km, AED 12 minimum, 4 people per cab. Spot hours and prices are from wow-abudhabi.com and digiflow.ae (both checked Sept 2026). Your map and Lore Book save in this browser only.</p>
   </footer>
 </div>
@@ -1413,6 +1413,7 @@ function renderControls() {
   document.getElementById('crew').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === state.crew)));
   document.getElementById('peopleHint').textContent = state.n === 1 ? 'Solo run. Dares double up.' : `You + ${state.n - 1}. ${state.n >= 4 ? 'Enough for team games.' : state.n >= 2 ? 'Team games unlock at 4.' : ''}`;
   document.getElementById('budgetOut').textContent = 'AED ' + state.budget;
+  document.getElementById('mapTitle').textContent = `Your ${hub().label}`;
   document.getElementById('explored').textContent = `${state.explored.filter(id => { const s = byId(id); return s && spotRegion(s) === state.region; }).length} of ${SPOTS.filter(s => spotRegion(s) === state.region).length} explored`;
 }
 
