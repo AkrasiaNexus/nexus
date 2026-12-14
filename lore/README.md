@@ -19,14 +19,17 @@ Most hangouts end up in a mall because nobody knows where else to go, and growin
 - **Group size (1–8)** changes the fare totals, how many dares get dealt, and which games unlock. Team games need 4 or more.
 - **Time window** ("out from" / "home by"). Every quest gets a timeline: bus there, time at the spot, bus home, with today's sunset marked. Spots that don't fit get filtered out.
 - **Budget cap per person**, covering bus fare both ways, entry, food and game money.
-- **49 spots**: 38 by bus with real DARB/ITC lines and walking distance, 3 a short walk from the station, and 8 where no direct bus goes, priced as a cab split per person.
-- **Vibe filter**: sunset, chaos, chill, edge, food.
+- **77 spots**, 70 around Abu Dhabi City and 7 around Al Ain: 65 by bus with real DARB/ITC lines and walking distance, 5 a short walk from the station, and 7 where no direct bus goes, priced as a cab split per person.
+- **Vibe filter**: sunset, chaos, chill, edge, food, theme parks, big spend.
+- **Region picker**: Abu Dhabi City or Al Ain, each with its own hub station and map.
 - **Games:** NPC Dialogue (a deck of harmless stranger dares, one per person), the AED 5 Draft, Split Hunt (4+ people), and Cover Art (an album-cover group photo that becomes the Lore Book entry).
 - **Combos:** two-stop runs, for example markets before dusk followed by a 3.5 km walk to dinner.
 - **All spots** browser, so you can pick a spot directly instead of rolling.
 - **Fog-of-war map** and **Lore Book**, saved in the browser.
 - **Shared Lore Book with no server:** copy your sync code into the group chat, and paste a friend's code to merge their entries and cleared map into yours. Built on [Campfire](../campfire), a CRDT that guarantees everyone ends up with the same book.
 
+- **Two questions on a first visit** (everyone 18 or over? who are you out with?), then never again. Both answers stay in the browser.
+- **Demo mode:** add `#demo` to the end of the link and it opens a night already lived in, five spots cleared and three Lore Book entries. That version reads and writes nothing, so showing the app never touches your own book.
 - **Installable PWA:** add it to your home screen, and it keeps working offline once loaded.
 
 ## How it works
@@ -79,6 +82,7 @@ npm test
 - **Hostile codes:** a code that would overflow the Lore Book is refused and changes nothing, and a saved book that can't be read is never overwritten.
 - **Migration:** an old v1 save keeps its entries, notes and map.
 - **PWA end to end:** builds the app, checks the manifest, installs the service worker, cuts the network, reloads, and confirms a quest still renders.
+- **Demo mode:** `#demo` opens seeded, skips the first-visit questions, hides the viewer's own saved book, and leaves this browser's storage exactly as it found it.
 
 ## Roadmap
 
