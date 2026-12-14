@@ -20,7 +20,9 @@ From the last hour of prompts, in order received:
       own book. ASSUMPTION — say the word if the two builds should differ in
       more than seeded content.
 - [ ] Visual redesign — only AFTER the user picks the UI
-- [ ] REMIND THE USER: slides + a website still to do
+- [x] Slides: pitch deck → https://claude.ai/artifact/Nnud2uFDbSfV3eeYk6HPW7 (PRIVATE, share it)
+- [x] Website: landing page → https://claude.ai/artifact/VH4afUQp55p2FVTJRr2oRy (PRIVATE, share it),
+      source `site/index.html`, also built into `dist/site/` for Netlify
 - [x] The whole Abu Dhabi emirate, not just the city and Al Ain: third region Al Dhafra
       (hub Madinat Zayed Bus Station, line X71 to Mirfa and Liwa, Moreeb Dune by cab)
       plus Baniyas on the mainland by bus 402. 83 spots now.

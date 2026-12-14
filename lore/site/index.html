@@ -1,0 +1,262 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Lore for Abu Dhabi</title>
+<meta name="claude:search" content="The front page for Lore, a web app that turns a free evening in Abu Dhabi into a sidequest: one niche spot, the real bus line that reaches it, a timeline that gets you home, and a game to play when you arrive. It explains the 4pm-to-10:30pm window, shows a worked night with real times and fares, lists the games and the shared Lore Book, and links to a demo night. Think of it as a landing page for a night-out generator or quest app, in ink and amber with a bus-station departure board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column of bands, the app's own ink-and-amber palette, with the night's timeline set as a bus-station departure board. */
+:root{
+  --bg:#EDF0F5; --surface:#FFFFFF; --surface-2:#E3E8F0; --fg:#0E1729; --muted:#556178; --line:#CBD3DF;
+  --accent:#F2A41F; --accent-ink:#1C1404; --accent-text:#8F5507; --sea:#15857B;
+  --board-bg:#0B111C; --board-fg:#FFB547; --board-dim:#5E6B82; --board-line:rgba(255,181,71,.18);
+  --font-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --font-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1220; --surface:#111B2C; --surface-2:#18233A; --fg:#E6EBF4; --muted:#8E9AB2; --line:#26324A;
+  --accent:#FFB547; --accent-ink:#1C1404; --accent-text:#FFC46B; --sea:#2EC4B6;
+  --board-bg:#060B15; --board-fg:#FFB547; --board-dim:#6B7892; --board-line:rgba(255,181,71,.22); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1220; --surface:#111B2C; --surface-2:#18233A; --fg:#E6EBF4; --muted:#8E9AB2; --line:#26324A;
+  --accent:#FFB547; --accent-ink:#1C1404; --accent-text:#FFC46B; --sea:#2EC4B6;
+  --board-bg:#060B15; --board-fg:#FFB547; --board-dim:#6B7892; --board-line:rgba(255,181,71,.22); color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0}
+.in{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:64px}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,4.4vw,36px)}
+h3{font-size:19px;font-weight:500}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+.lede{font-size:clamp(17px,2.2vw,19px);color:var(--muted)}
+.stack{display:grid;gap:18px}
+.band{background:var(--surface)}
+.band .in{padding-block:56px}
+
+/* Hero: the ground runs up under the phone's status bar, the text starts below it. */
+.hero{background:var(--board-bg);color:#EAF0FA;margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+.hero .in{padding-top:calc(env(safe-area-inset-top,0px) + 72px);padding-bottom:64px;display:grid;gap:26px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font-family:var(--font-display);font-weight:700;font-size:clamp(40px,8vw,68px);letter-spacing:-.03em;line-height:1;color:#F7FAFF}
+.brand span{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--board-dim)}
+.hero h1{font-size:clamp(24px,3.6vw,34px);font-weight:500;line-height:1.3;max-width:20ch}
+.hero p{color:#A9B6CC;max-width:56ch}
+.hero .accent{color:var(--board-fg)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;border-radius:12px;padding:13px 20px;font-family:var(--font-display);font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:#2A3A55;color:#EAF0FA}
+.btn.quiet{border-color:var(--line);color:var(--fg)}
+.btn:hover{filter:brightness(1.07)}
+.counts{display:flex;flex-wrap:wrap;gap:8px 28px;font-family:var(--font-mono);font-size:13px;color:var(--board-dim);font-variant-numeric:tabular-nums;margin:0;padding:0;list-style:none}
+.counts b{color:#EAF0FA;font-weight:500}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:20px}
+.card{background:var(--surface-2);border-radius:14px;padding:18px;display:grid;gap:8px;min-width:0}
+.band .card{background:var(--bg)}
+.card p{color:var(--muted);font-size:15px}
+.card .tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+
+/* Departure board: the worked night, times in a column like a bus station display. */
+.board{background:var(--board-bg);border-radius:16px;padding:22px 18px;overflow-x:auto}
+.board table{width:100%;border-collapse:collapse;font-size:15px;min-width:420px}
+.board caption{text-align:left;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--board-dim);padding-bottom:14px}
+.board th,.board td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--board-line);vertical-align:top}
+.board tr:last-child td{border-bottom:0}
+.board .t{font-family:var(--font-mono);font-weight:500;color:var(--board-fg);font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
+.board td{color:#D6DEEC}
+.board .line{font-family:var(--font-mono);font-size:12px;color:var(--board-dim);display:block}
+.note{font-size:14px;color:var(--muted)}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:18px}
+figure{margin:0;display:grid;gap:10px;min-width:0}
+figure img{display:block;width:100%;max-width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+figcaption{font-size:14px;color:var(--muted)}
+
+.facts{display:grid;gap:0;margin:0;padding:0}
+.facts div{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-weight:500}
+.facts dd{margin:0;color:var(--muted);font-size:15px;max-width:46ch}
+footer .in{padding-block:36px;display:grid;gap:8px;border-top:1px solid var(--line)}
+footer p{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion: no-preference){.btn{transition:filter .15s}}
+</style>
+
+<header class="hero">
+  <div class="in">
+    <p class="brand"><b>Lore</b> <span>Abu Dhabi · v0</span></p>
+    <h1>It is 5pm, everyone is free, and nobody has a plan.</h1>
+    <p>Lore gives you one spot, the bus that actually reaches it, a timeline that gets you home by curfew, and something to do when you get there. Built for Abu Dhabi, where the night has to fit between the end of school and the last bus.</p>
+    <div class="cta">
+      <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a night already lived in</a>
+      <a class="btn ghost" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH">Open Lore</a>
+    </div>
+    <ul class="counts">
+      <li><b>83</b> spots</li>
+      <li><b>24</b> bus lines</li>
+      <li><b>3</b> regions of the emirate</li>
+      <li>works <b>offline</b></li>
+      <li>no account</li>
+    </ul>
+  </div>
+</header>
+
+<section class="in stack">
+  <p class="eyebrow">The 5pm problem</p>
+  <h2>The group chat stalls, and the night shrinks to whoever has a car.</h2>
+  <div class="cols">
+    <div class="card">
+      <span class="tag">Everyone suggests</span>
+      <h3>The same mall</h3>
+      <p>The places that come to mind first are the ones everybody has already been to twice this month.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Everything else</span>
+      <h3>Costs a taxi</h3>
+      <p>The interesting spots are the ones nobody can name a way to reach, so the fare decides the night.</p>
+    </div>
+    <div class="card">
+      <span class="tag">And then</span>
+      <h3>Dead time</h3>
+      <p>You get there, you sit, you scroll. The hangout was the plan, and the plan was not enough.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in stack">
+    <p class="eyebrow">What it hands you</p>
+    <h2>A night with the arithmetic already done.</h2>
+    <p class="lede">Four of you, AED 40 each to spend, out at 17:00 and home by 22:30. One tap produces this, and it comes in at seventeen.</p>
+    <div class="board">
+      <table>
+        <caption>Tonight · Old Tourist Club food walk</caption>
+        <tbody>
+          <tr><th class="t" scope="row">17:00</th><td>Leave Abu Dhabi Bus Station</td></tr>
+          <tr><th class="t" scope="row">17:22</th><td>Arrive at Tourist Club<span class="line">Bus N2 toward Al Zahiyah, off at Gold Center · 22 min door to door, 13 of it walking</span></td></tr>
+          <tr><th class="t" scope="row">19:10</th><td>The AED 5 Draft<span class="line">Everyone buys one thing for five dirhams. Four go on the table, one vote each, nobody votes for their own.</span></td></tr>
+          <tr><th class="t" scope="row">22:08</th><td>Head for the bus home</td></tr>
+          <tr><th class="t" scope="row">22:30</th><td>Back at the bus station<span class="line">AED 17.28 each, both fares and the five dirhams included</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The return leg is the part a person planning in a group chat always forgets, and it is why the night fits. Out in Al Dhafra the planner knows the last X71 leaves Marfa at 20:30, and starts you walking to the stop with the twenty minutes you need to reach it.</p>
+  </div>
+</section>
+
+<section class="in stack">
+  <p class="eyebrow">The spots</p>
+  <h2>83 places, and not one of them is a tourist brochure.</h2>
+  <div class="cols">
+    <div class="card">
+      <span class="tag">Abu Dhabi city · 71</span>
+      <h3>The island and the mainland</h3>
+      <p>Mina Zayed at closing, the Tourist Club food walk, the breakwater ledge, Mussafah's Shabiya karahi streets, Al Qana, the Yas parks, Baniyas park and souq.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Al Ain · 7</span>
+      <h3>The oasis and the mountain</h3>
+      <p>Its own bus station, its own quests. The oasis walk, Al Jahili, the Mubazzarah springs and the road up Jebel Hafeet.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Al Dhafra · 5</span>
+      <h3>The western half</h3>
+      <p>Madinat Zayed's souq block, the Mirfa shore and fish market, the Liwa dates run, Moreeb Dune at sunset. Two and a half hours from the island, so it is a region of its own.</p>
+    </div>
+  </div>
+  <p class="note">Each spot carries what it costs, what time it closes, what to look for while you are there, and the bus stop you board at. Tags let you ask for chaos, chill, food, sunset, family, or the expensive end of the city, and the budget slider throws out anything you cannot afford, fares included.</p>
+</section>
+
+<section class="band">
+  <div class="in stack">
+    <p class="eyebrow">The games</p>
+    <h2>Something to do in the dead parts of the night.</h2>
+    <div class="cols">
+      <div class="card">
+        <span class="tag">1 or more</span>
+        <h3>NPC Dialogue</h3>
+        <p>One of you has to get a line out of a stranger. The dares stay on the right side of polite, and none of them involve filming anybody.</p>
+      </div>
+      <div class="card">
+        <span class="tag">2 or more · AED 5</span>
+        <h3>The AED 5 Draft</h3>
+        <p>Five dirhams and fifteen minutes each. Everything goes on the table and the group votes. The winner picks the next quest.</p>
+      </div>
+      <div class="card">
+        <span class="tag">4 or more</span>
+        <h3>Split Hunt</h3>
+        <p>Two teams, one list, one spot. First team back with all of it takes it.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Finisher</span>
+        <h3>Cover Art</h3>
+        <p>One photo that has to work as an album cover, named before it is taken. It goes in the Lore Book.</p>
+      </div>
+      <div class="card">
+        <span class="tag">While you wait</span>
+        <h3>4 fillers</h3>
+        <p>Finger Fate, Two Truths One Lie, Fortunately Unfortunately and Window Bingo, for the bus and the queue.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Two spots, one night</span>
+        <h3>9 combos</h3>
+        <p>Pairs that work back to back, with the link between them timed: the Mina March, Sunset to Supper, the Mountain Run.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="in stack">
+  <p class="eyebrow">What you keep</p>
+  <h2>The Lore Book, and a map that clears as you go.</h2>
+  <div class="shots">
+    <figure>
+      <img src="img/quest.png" alt="A quest card: Al Marafi Street Cafés, AED 29.21 each, a timeline from 17:00 to 22:30, bus 120, and the AED 5 Draft.">
+      <figcaption>One tap. The spot, the fare, the timeline and the game.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/map.png" alt="A dark map of Abu Dhabi with amber dots, most of it under fog, a few named spots cleared.">
+      <figcaption>Everywhere you have not been yet stays under fog.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/lore.png" alt="The Lore Book list with three entries from past nights and a note field.">
+      <figcaption>Every finished night becomes an entry you can write on.</figcaption>
+    </figure>
+  </div>
+  <p class="note">Hit <b>We did it</b> and the night goes in the book with the date, the crew and what it cost. Swap a code with a friend and your two books merge, so the group ends up with one shared record of where it has been. Entries you mark private never leave your phone.</p>
+</section>
+
+<section class="band">
+  <div class="in stack">
+    <p class="eyebrow">Under it</p>
+    <h2>The parts that have to be right.</h2>
+    <dl class="facts">
+      <div><dt>Real routes</dt><dd>24 bus lines, with the stop you board at and the stop you get off, taken from published timetables and route maps.</dd></div>
+      <div><dt>Real fares</dt><dd>Abu Dhabi's published bus fare rules and the metered taxi tariff, so the budget slider is counting the same dirhams you will spend.</dd></div>
+      <div><dt>Sunset to the minute</dt><dd>Sunrise and sunset are computed for Abu Dhabi's latitude, because half the spots are only worth it at golden hour.</dd></div>
+      <div><dt>Closing times and last buses</dt><dd>A quest is refused outright if the window cannot hold it, and never plans a departure later than the last bus home.</dd></div>
+      <div><dt>No server</dt><dd>Everything lives in your browser. Sharing is a code you hand over, merged by a CRDT, so two phones can edit the same book offline and still agree.</dd></div>
+      <div><dt>24 automated tests</dt><dd>Covering the fares, the planner, the regions, the sync codes, the offline install and the first-run questions.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="in stack">
+  <h2>Pick a night.</h2>
+  <p class="lede">The demo link opens a book that already has a few nights in it and writes nothing to your browser. The plain link starts you empty.</p>
+  <div class="cta">
+    <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a night already lived in</a>
+    <a class="btn quiet" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH">Open Lore</a>
+  </div>
+</section>
+
+<footer>
+  <div class="in">
+    <p>Lore is built and tested in Abu Dhabi. Spots are added, never removed.</p>
+    <p>MIT licensed · AkrasiaNexus</p>
+  </div>
+</footer>

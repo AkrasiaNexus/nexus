@@ -30,6 +30,22 @@ ${source}
 </html>
 `;
 
+  // The landing page ships beside the app at /site, wrapped the same way so it can stay a fragment.
+  const site = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B111C">
+<link rel="icon" href="../icons/icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+${fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8')}
+</body>
+</html>
+`;
+
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST, 'icons'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'index.html'), page);
@@ -37,6 +53,11 @@ ${source}
   fs.writeFileSync(path.join(DIST, 'sw.js'), fs.readFileSync(path.join(ROOT, 'pwa', 'sw.js'), 'utf8').replace('__BUILD__', hash));
   for (const icon of fs.readdirSync(path.join(ROOT, 'pwa', 'icons'))) {
     fs.copyFileSync(path.join(ROOT, 'pwa', 'icons', icon), path.join(DIST, 'icons', icon));
+  }
+  fs.mkdirSync(path.join(DIST, 'site', 'img'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'site', 'index.html'), site);
+  for (const shot of fs.readdirSync(path.join(ROOT, 'site', 'img'))) {
+    fs.copyFileSync(path.join(ROOT, 'site', 'img', shot), path.join(DIST, 'site', 'img', shot));
   }
   return hash;
 }

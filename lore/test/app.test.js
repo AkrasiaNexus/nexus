@@ -420,6 +420,31 @@ test('first visit asks about age and crew, then never asks again', async () => {
   await context.close();
 });
 
+test('the landing page quotes numbers the app can back up', async () => {
+  // Arrange: what the site claims in print, against what the app actually holds.
+  const site = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
+  const real = await page.evaluate(() => {
+    const count = r => SPOTS.filter(s => (s.region || 'ad') === r).length;
+    return { spots: SPOTS.length, ad: count('ad'), alain: count('alain'), dhafra: count('dhafra'),
+      lines: new Set(SPOTS.flatMap(s => s.legs.map(l => l.line))).size, combos: BOSSES.length, fillers: FILLERS.length };
+  });
+  real.tests = (fs.readFileSync(__filename, 'utf8').match(/^test\(/gm) || []).length;
+
+  // Assert: every figure on the page is the live one, so the pitch cannot drift from the build.
+  const claims = [
+    [/<b>(\d+)<\/b> spots/, real.spots], [/<b>(\d+)<\/b> bus lines/, real.lines],
+    [/<h2>(\d+) places/, real.spots], [/Abu Dhabi city · (\d+)/, real.ad],
+    [/Al Ain · (\d+)/, real.alain], [/Al Dhafra · (\d+)/, real.dhafra],
+    [/<h3>(\d+) combos<\/h3>/, real.combos], [/<h3>(\d+) fillers<\/h3>/, real.fillers],
+    [/<dd>(\d+) bus lines/, real.lines], [/<dt>(\d+) automated tests<\/dt>/, real.tests],
+  ];
+  for (const [pattern, actual] of claims) {
+    const hit = site.match(pattern);
+    assert.ok(hit, `the site no longer states the number this test checks: ${pattern}`);
+    assert.equal(+hit[1], actual, `the site says ${hit[1]} where the app has ${actual} (${pattern})`);
+  }
+});
+
 test('the demo link opens a lived-in app and never writes to this browser', async () => {
   // Arrange: a fresh browser, straight to the demo link.
   const context = await browser.newContext();

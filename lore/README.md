@@ -4,6 +4,8 @@ A sidequest generator for friend hangouts in Abu Dhabi. Tell it how many people 
 
 **Live prototype:** https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH
 
+**Landing page:** https://claude.ai/artifact/VH4afUQp55p2FVTJRr2oRy (source in `site/`, served at `/site/` by the same build)
+
 <p>
   <img src="docs/phone-quest.png" alt="A quest card for Hudayriyat Island with cost per person, time there and tonight's timeline" width="260">
   <img src="docs/phone-spots.png" alt="The All spots list on a phone" width="260">
@@ -34,7 +36,7 @@ Most hangouts end up in a mall because nobody knows where else to go, and growin
 
 ## How it works
 
-`prototype.html` is the single source of truth: one self-contained HTML file with no dependencies apart from Google Fonts. `tools/build.js` wraps it into an installable app in `dist/`, adding a document shell, the web manifest, icons and a service worker. The service worker loads the page network-first so new spots show up, falls back to the cache offline, and caches fonts after their first load.
+`prototype.html` is the single source of truth: one self-contained HTML file with no dependencies apart from Google Fonts. `tools/build.js` wraps it into an installable app in `dist/`, adding a document shell, the web manifest, icons and a service worker, and wraps `site/index.html` the same way into `dist/site/`. The service worker loads the page network-first so new spots show up, falls back to the cache offline, and caches fonts after their first load.
 
 | Piece | Approach |
 |---|---|
@@ -77,12 +79,13 @@ npm test
 - **Data integrity** for every spot: complete fields, coordinates inside the map, valid bus legs and tags, bosses that point at real spots. This also guards the daily job that adds new spots.
 - **Fare and taxi maths** against the published Abu Dhabi rules.
 - **Sunset** within 5 minutes of real Abu Dhabi times in June, November and December.
-- **Planner:** market closing times, the curfew, and the 45-minute minimum stay.
+- **Planner:** market closing times, the curfew, the 45-minute minimum stay, and the last bus home: every out-time and home-time the pickers offer is swept against every spot that names one, so no quest can send you to the stop after the last X71.
 - **Sharing end to end:** two separate browser profiles. One finishes a quest and shares its code, the other merges it and gets the entry and the cleared map. A damaged code changes nothing.
 - **Hostile codes:** a code that would overflow the Lore Book is refused and changes nothing, and a saved book that can't be read is never overwritten.
 - **Migration:** an old v1 save keeps its entries, notes and map.
 - **PWA end to end:** builds the app, checks the manifest, installs the service worker, cuts the network, reloads, and confirms a quest still renders.
 - **Demo mode:** `#demo` opens seeded, skips the first-visit questions, hides the viewer's own saved book, and leaves this browser's storage exactly as it found it.
+- **Landing page:** every figure printed on `site/index.html` is checked against the live app, so the pitch cannot drift from the build.
 
 ## Roadmap
 
