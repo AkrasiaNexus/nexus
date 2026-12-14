@@ -7,7 +7,7 @@ A sidequest generator for friend hangouts in Abu Dhabi. Tell it how many people 
 **Landing page:** https://claude.ai/artifact/VH4afUQp55p2FVTJRr2oRy (source in `site/`, served at `/site/` by the same build)
 
 <p>
-  <img src="docs/phone-quest.png" alt="A quest card for Hudayriyat Island with cost per person, time there and tonight's timeline" width="260">
+  <img src="docs/phone-quest.png" alt="A quest card for Hudayriyat Island with cost per person, time there and the day's timeline" width="260">
   <img src="docs/phone-spots.png" alt="The All spots list on a phone" width="260">
   <img src="docs/phone-share.png" alt="Sharing the Lore Book with a sync code" width="260">
 </p>
@@ -31,7 +31,7 @@ Most hangouts end up in a mall because nobody knows where else to go, and growin
 - **Shared Lore Book with no server:** copy your sync code into the group chat, and paste a friend's code to merge their entries and cleared map into yours. Built on [Campfire](../campfire), a CRDT that guarantees everyone ends up with the same book.
 
 - **Two questions on a first visit** (everyone 18 or over? who are you out with?), then never again. Both answers stay in the browser.
-- **Demo mode:** add `#demo` to the end of the link and it opens a night already lived in, five spots cleared and three Lore Book entries. That version reads and writes nothing, so showing the app never touches your own book.
+- **Demo mode:** add `#demo` to the end of the link and it opens a day already lived in, five spots cleared and three Lore Book entries. That version reads and writes nothing, so showing the app never touches your own book.
 - **Installable PWA:** add it to your home screen, and it keeps working offline once loaded.
 
 ## How it works

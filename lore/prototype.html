@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
-/* Layout: night-bus game console. Quest builder + quest card on the left, fog-of-war map + Lore Book on the right; one column on phones. */
+/* Layout: bus-and-quest console. Quest builder + quest card on the left, fog-of-war map + Lore Book on the right; one column on phones. */
 :root{
   --bg:#EDF0F5; --surface:#FFFFFF; --surface-2:#E3E8F0; --fg:#0E1729; --muted:#556178; --line:#CBD3DF;
   --accent:#F2A41F; --accent-ink:#1C1404; --accent-text:#8F5507; --sea:#15857B; --danger:#B4232F;
@@ -179,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="sunline" id="sunline"></div>
   </header>
 
-  <p class="note" id="demoNote" hidden>Demo night. The map and Lore Book below are made up, and nothing you do here is saved. Drop the <b>#demo</b> off the end of the link for the real thing.</p>
+  <p class="note" id="demoNote" hidden>Demo day. The map and Lore Book below are made up, and nothing you do here is saved. Drop the <b>#demo</b> off the end of the link for the real thing.</p>
 
   <main class="grid">
     <section class="col">
@@ -716,7 +716,7 @@ const VIS = [['public','Public'],['private','Private']];
 // It stops the accidental and the careless; it cannot stop someone determined.
 const RESIDENTIAL = /\b(villa|apartment|apt|flat\s*\d|someone'?s\s+(house|home|place)|my\s+(house|home|room|bedroom)|his\s+(house|home|place|room)|her\s+(house|home|place|room)|their\s+(house|home|place)|friend'?s\s+(house|home|place|flat|villa|room)|bedroom|living\s*room|back\s*garden|backyard)\b/i;
 const SHOT_PX = 800, SHOT_Q = 0.7, SHOTS_PER_ENTRY = 3, SHOT_STORE = 'lore-abudhabi.album.v1';
-// Games for the dead parts of a night: waiting for a bus, 40 minutes sat on it, the silence when nobody has a plan.
+// Games for the dead parts of a day out: waiting for a bus, 40 minutes sat on it, the silence when nobody has a plan.
 const FILLERS = [
   { id:'finger', name:'Finger Fate', min:2, when:'while you wait',
     how:'Everyone holds a finger on the pad. After a few seconds it picks one of you, and that person takes the dare.' },
@@ -732,7 +732,7 @@ const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chi
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const YOU = 'lore-abudhabi.you.v1';
-// #demo opens a finished night for a pitch or a class demo. It writes nothing, so showing Lore never touches your own book.
+// #demo opens a day already lived in for a pitch or a class demo. It writes nothing, so showing Lore never touches your own book.
 const DEMO = location.hash === '#demo';
 const DEMO_SPOTS = ['brutal', 'mina', 'breakwater', 'shabiya', 'aquarium'];
 const DAY_MS = 864e5;
@@ -1263,7 +1263,7 @@ function renderSpots() {
     const why = spotFit(s);
     const each = 2 * tripCost(s) + s.entry + s.spend;
     return `<div class="spotcard">
-      <div class="row"><span class="${why ? 'nofit' : 'fit'}">${why ? 'Not tonight' : 'Fits tonight'}</span>${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="row"><span class="${why ? 'nofit' : 'fit'}">${why ? 'Not today' : 'Fits today'}</span>${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
       <h4>${s.name}</h4>
       <p>${s.why}</p>
       <div class="row">${s.legs.map(l => `<span class="led">${l.line}</span>`).join('')}${s.taxi ? '<span class="led taxi">TAXI</span>' : ''}<span class="meta">${near ? kmBetween(near, s).toFixed(1) + ' km away · ' : ''}${s.dur} min ${tripMode(s)} · ${aed(each)} each</span></div>
@@ -1330,7 +1330,7 @@ function sunNote(s, arrive) {
   if (!s.tags.includes('sunset')) return '';
   return arrive <= SUNSET - 10
     ? `<p class="note">Sunset is ${hhmm(SUNSET)}. You'll have ${SUNSET - arrive} minutes to find a spot.</p>`
-    : `<p class="note">You'd arrive after sunset (${hhmm(SUNSET)}). Leave by ${hhmm(SUNSET - s.dur - 15)} to catch it, or go for the night version.</p>`;
+    : `<p class="note">You'd arrive after sunset (${hhmm(SUNSET)}). Leave by ${hhmm(SUNSET - s.dur - 15)} to catch it, or save this one for after dark.</p>`;
 }
 
 function render() {
@@ -1360,7 +1360,7 @@ function render() {
         <h2>${s.name}</h2>${s.ar ? `<span class="ar" lang="ar" dir="rtl">${s.ar}</span>` : ''}<p class="why">${s.why}</p></div>
       ${statRow(dur(p.stay))}
       <div class="qbody">
-        ${p.fail ? `<p class="note bad">Doesn't fit tonight: ${p.fail}</p>` : `<div class="sec"><h4>Tonight</h4>${timelineHTML(p)}</div>`}
+        ${p.fail ? `<p class="note bad">Doesn't fit today: ${p.fail}</p>` : `<div class="sec"><h4>Today</h4>${timelineHTML(p)}</div>`}
         ${!p.fail && p.cost > state.budget ? `<p class="note bad">Over your AED ${state.budget} budget at ${aed(p.cost)} each.</p>` : ''}
         <div class="sec"><h4>Getting there · ${s.dur} min door to door, about ${Math.round(s.walk / 80)} min of it walking</h4><ul class="legs">${legsHTML(s)}${taxiHTML(s)}</ul></div>
         ${p.fail ? '' : sunNote(s, p.arrive)}${s.extra ? `<p class="note">${s.extra}</p>` : ''}
@@ -1372,8 +1372,8 @@ function render() {
     const b = q.boss, A = byId(b.a), B = byId(b.b);
     const badges = [A, B].some(s => s.adult) ? '<span class="tag warn">18+</span><span class="tag">Thursdays</span>' : '';
     const body = p.fail
-      ? `<p class="note bad">Not tonight: ${p.fail}</p>`
-      : `<div class="sec"><h4>Tonight</h4>${timelineHTML(p)}</div>
+      ? `<p class="note bad">Not today: ${p.fail}</p>`
+      : `<div class="sec"><h4>Today</h4>${timelineHTML(p)}</div>
          <div class="sec"><h4>Stop 1 · ${A.name}</h4><ul class="legs">${legsHTML(A)}</ul></div>
          <div class="sec"><h4>Then · ${b.link === 'walk' ? 'on foot' : 'back through the bus station'}</h4><ul class="legs">${b.link === 'walk'
             ? `<li><span class="led walk">WALK</span><p>${b.linkText || 'Fish Market to Al Zahiyah, about 3.5 km'}<small>${b.linkMin} minutes. Nobody takes a taxi.</small></p></li>` : legsHTML(B)}</ul></div>
@@ -1382,7 +1382,7 @@ function render() {
          <div class="sec"><h4>Stop 2 finisher</h4>${coverHTML(B)}</div>
          ${fillerHTML(q)}`;
     el.innerHTML = `<div class="qhead pop">
-        <div class="eyebrow"><span class="tag kind boss">Combo</span><span class="tag">2 stops, one night</span>${badges}</div>
+        <div class="eyebrow"><span class="tag kind boss">Combo</span><span class="tag">2 stops, one day</span>${badges}</div>
         <h2>${b.name}</h2>${A.ar && B.ar ? `<span class="ar" lang="ar" dir="rtl">${A.ar} ← ${B.ar}</span>` : ''}<p class="why">${b.why}</p></div>
       ${statRow(p.fail ? '' : dur(p.stayA + p.stayB))}
       <div class="qbody">${body}

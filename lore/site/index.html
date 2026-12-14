@@ -1,11 +1,11 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Lore for Abu Dhabi</title>
-<meta name="claude:search" content="The front page for Lore, a web app that turns a free evening in Abu Dhabi into a sidequest: one niche spot, the real bus line that reaches it, a timeline that gets you home, and a game to play when you arrive. It explains the 4pm-to-10:30pm window, shows a worked night with real times and fares, lists the games and the shared Lore Book, and links to a demo night. Think of it as a landing page for a night-out generator or quest app, in ink and amber with a bus-station departure board.">
+<meta name="claude:search" content="The front page for Lore, a web app that turns a free day in Abu Dhabi into a sidequest: one niche spot, the real bus line that reaches it, a timeline that gets you home, and a game to play when you arrive. It explains the window between when you get out and when you have to be home, shows a worked day with real times and fares, lists the games and the shared Lore Book, and links to a demo day. Think of it as a landing page for a day-out generator or quest app, in ink and amber with a bus-station departure board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: one column of bands, the app's own ink-and-amber palette, with the night's timeline set as a bus-station departure board. */
+/* Layout: one column of bands, the app's own ink-and-amber palette, with the day's timeline set as a bus-station departure board. */
 :root{
   --bg:#EDF0F5; --surface:#FFFFFF; --surface-2:#E3E8F0; --fg:#0E1729; --muted:#556178; --line:#CBD3DF;
   --accent:#F2A41F; --accent-ink:#1C1404; --accent-text:#8F5507; --sea:#15857B;
@@ -61,7 +61,7 @@ a{color:inherit}
 .card p{color:var(--muted);font-size:15px}
 .card .tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
 
-/* Departure board: the worked night, times in a column like a bus station display. */
+/* Departure board: the worked day, times in a column like a bus station display. */
 .board{background:var(--board-bg);border-radius:16px;padding:22px 18px;overflow-x:auto}
 .board table{width:100%;border-collapse:collapse;font-size:15px;min-width:420px}
 .board caption{text-align:left;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--board-dim);padding-bottom:14px}
@@ -89,10 +89,10 @@ footer p{font-size:14px;color:var(--muted)}
 <header class="hero">
   <div class="in">
     <p class="brand"><b>Lore</b> <span>Abu Dhabi · v0</span></p>
-    <h1>It is 5pm, everyone is free, and nobody has a plan.</h1>
-    <p>Lore gives you one spot, the bus that actually reaches it, a timeline that gets you home by curfew, and something to do when you get there. Built for Abu Dhabi, where the night has to fit between the end of school and the last bus.</p>
+    <h1>Everyone is free today, and nobody has a plan.</h1>
+    <p>Lore gives you one spot, the bus that actually reaches it, a timeline that gets you home by curfew, and something to do when you get there. Built for Abu Dhabi, where the day has to fit between the hour you get out and the last bus home.</p>
     <div class="cta">
-      <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a night already lived in</a>
+      <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a day already lived in</a>
       <a class="btn ghost" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH">Open Lore</a>
     </div>
     <ul class="counts">
@@ -106,8 +106,8 @@ footer p{font-size:14px;color:var(--muted)}
 </header>
 
 <section class="in stack">
-  <p class="eyebrow">The 5pm problem</p>
-  <h2>The group chat stalls, and the night shrinks to whoever has a car.</h2>
+  <p class="eyebrow">The free-day problem</p>
+  <h2>The group chat stalls, and the day shrinks to whoever has a car.</h2>
   <div class="cols">
     <div class="card">
       <span class="tag">Everyone suggests</span>
@@ -117,7 +117,7 @@ footer p{font-size:14px;color:var(--muted)}
     <div class="card">
       <span class="tag">Everything else</span>
       <h3>Costs a taxi</h3>
-      <p>The interesting spots are the ones nobody can name a way to reach, so the fare decides the night.</p>
+      <p>The interesting spots are the ones nobody can name a way to reach, so the fare decides the day.</p>
     </div>
     <div class="card">
       <span class="tag">And then</span>
@@ -130,11 +130,11 @@ footer p{font-size:14px;color:var(--muted)}
 <section class="band">
   <div class="in stack">
     <p class="eyebrow">What it hands you</p>
-    <h2>A night with the arithmetic already done.</h2>
-    <p class="lede">Four of you, AED 40 each to spend, out at 17:00 and home by 22:30. One tap produces this, and it comes in at seventeen.</p>
+    <h2>A day out with the arithmetic already done.</h2>
+    <p class="lede">Four of you, AED 40 each to spend, out from 17:00 and home by 22:30. One tap produces this, and it comes in at seventeen. Ask for a morning and it builds that instead.</p>
     <div class="board">
       <table>
-        <caption>Tonight · Old Tourist Club food walk</caption>
+        <caption>Today · Old Tourist Club food walk</caption>
         <tbody>
           <tr><th class="t" scope="row">17:00</th><td>Leave Abu Dhabi Bus Station</td></tr>
           <tr><th class="t" scope="row">17:22</th><td>Arrive at Tourist Club<span class="line">Bus N2 toward Al Zahiyah, off at Gold Center · 22 min door to door, 13 of it walking</span></td></tr>
@@ -144,7 +144,7 @@ footer p{font-size:14px;color:var(--muted)}
         </tbody>
       </table>
     </div>
-    <p class="note">The return leg is the part a person planning in a group chat always forgets, and it is why the night fits. Out in Al Dhafra the planner knows the last X71 leaves Marfa at 20:30, and starts you walking to the stop with the twenty minutes you need to reach it.</p>
+    <p class="note">The return leg is the part a person planning in a group chat always forgets, and it is why the day fits. Out in Al Dhafra the planner knows the last X71 leaves Marfa at 20:30, and starts you walking to the stop with the twenty minutes you need to reach it.</p>
   </div>
 </section>
 
@@ -174,7 +174,7 @@ footer p{font-size:14px;color:var(--muted)}
 <section class="band">
   <div class="in stack">
     <p class="eyebrow">The games</p>
-    <h2>Something to do in the dead parts of the night.</h2>
+    <h2>Something to do in the dead parts of the day.</h2>
     <div class="cols">
       <div class="card">
         <span class="tag">1 or more</span>
@@ -202,7 +202,7 @@ footer p{font-size:14px;color:var(--muted)}
         <p>Finger Fate, Two Truths One Lie, Fortunately Unfortunately and Window Bingo, for the bus and the queue.</p>
       </div>
       <div class="card">
-        <span class="tag">Two spots, one night</span>
+        <span class="tag">Two spots, one day</span>
         <h3>9 combos</h3>
         <p>Pairs that work back to back, with the link between them timed: the Mina March, Sunset to Supper, the Mountain Run.</p>
       </div>
@@ -223,11 +223,11 @@ footer p{font-size:14px;color:var(--muted)}
       <figcaption>Everywhere you have not been yet stays under fog.</figcaption>
     </figure>
     <figure>
-      <img src="img/lore.png" alt="The Lore Book list with three entries from past nights and a note field.">
-      <figcaption>Every finished night becomes an entry you can write on.</figcaption>
+      <img src="img/lore.png" alt="The Lore Book list with three entries from past days out and a note field.">
+      <figcaption>Every finished day out becomes an entry you can write on.</figcaption>
     </figure>
   </div>
-  <p class="note">Hit <b>We did it</b> and the night goes in the book with the date, the crew and what it cost. Swap a code with a friend and your two books merge, so the group ends up with one shared record of where it has been. Entries you mark private never leave your phone.</p>
+  <p class="note">Hit <b>We did it</b> and the day goes in the book with the date, the crew and what it cost. Swap a code with a friend and your two books merge, so the group ends up with one shared record of where it has been. Entries you mark private never leave your phone.</p>
 </section>
 
 <section class="band">
@@ -246,10 +246,10 @@ footer p{font-size:14px;color:var(--muted)}
 </section>
 
 <section class="in stack">
-  <h2>Pick a night.</h2>
-  <p class="lede">The demo link opens a book that already has a few nights in it and writes nothing to your browser. The plain link starts you empty.</p>
+  <h2>Pick a day.</h2>
+  <p class="lede">The demo link opens a book that already has a few days out in it and writes nothing to your browser. The plain link starts you empty.</p>
   <div class="cta">
-    <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a night already lived in</a>
+    <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a day already lived in</a>
     <a class="btn quiet" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH">Open Lore</a>
   </div>
 </section>
