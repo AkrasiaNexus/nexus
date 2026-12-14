@@ -22,7 +22,7 @@ Most hangouts end up in a mall because nobody knows where else to go, and growin
 - **49 spots**: 38 by bus with real DARB/ITC lines and walking distance, 3 a short walk from the station, and 8 where no direct bus goes, priced as a cab split per person.
 - **Vibe filter**: sunset, chaos, chill, edge, food.
 - **Games:** NPC Dialogue (a deck of harmless stranger dares, one per person), the AED 5 Draft, Split Hunt (4+ people), and Cover Art (an album-cover group photo that becomes the Lore Book entry).
-- **Boss Fights:** two-stop runs, for example markets before dusk followed by a 3.5 km walk to dinner.
+- **Combos:** two-stop runs, for example markets before dusk followed by a 3.5 km walk to dinner.
 - **All spots** browser, so you can pick a spot directly instead of rolling.
 - **Fog-of-war map** and **Lore Book**, saved in the browser.
 - **Shared Lore Book with no server:** copy your sync code into the group chat, and paste a friend's code to merge their entries and cleared map into yours. Built on [Campfire](../campfire), a CRDT that guarantees everyone ends up with the same book.

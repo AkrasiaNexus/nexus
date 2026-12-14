@@ -179,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <div class="ctl">
           <label class="lbl" for="budget">Budget each <output id="budgetOut"></output></label>
-          <input type="range" id="budget" min="5" max="300" step="5" value="15">
+          <input type="range" id="budget" min="5" max="400" step="5" value="15">
           <p class="hint">Covers travel both ways (bus, or a shared cab where no bus goes), entry, food and game money.</p>
         </div>
         <div class="ctl">
@@ -198,7 +198,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <label class="check"><input type="checkbox" id="adults"> Everyone's 18+</label>
         <div class="actions">
           <button class="btn primary" id="roll">Roll a quest</button>
-          <button class="btn boss" id="boss">Boss Fight</button>
+          <button class="btn boss" id="boss">Run a Combo</button>
         </div>
       </div>
       <article class="quest" id="quest" aria-live="polite"></article>
@@ -399,10 +399,10 @@ const SPOTS = [
   {"id": "mosque", "name": "Grand Mosque Moon Loop", "short": "Wahat Al Karama", "ar": "واحة الكرامة", "lat": 24.4142, "lng": 54.4787, "km": 16.6, "dur": 41, "walk": 400, "legs": [{"line": "54", "toward": "Al Rawdah / Zayed Grand Mosque", "from": "Abu Dhabi Bus Station", "to": "Eastern Ring Road / Sheikh Zayed Grand Mosque"}], "tags": ["chill"], "entry": 0, "spend": 0, "why": "Walk the 3 km track that loops the Sheikh Zayed Grand Mosque at night, when it glows and the track is nearly empty, then cross to Wahat Al Karama's memorial. Both are free.", "extra": "The track is open 24 hours. Wahat Al Karama is open until 10pm. Dress modestly near the mosque.", "hunt": "the angle where the mosque fits exactly in a phone frame", "cover": "Silhouettes on the track with the mosque lit up behind you."},
   {"id": "bowl", "name": "Zayed Sports City Bowling", "short": "ZSC Bowling", "ar": "مدينة زايد الرياضية", "lat": 24.4164, "lng": 54.4542, "km": 12.2, "dur": 25, "walk": 700, "legs": [{"line": "102", "toward": "Mussafah Bus Station", "from": "Abu Dhabi Al Wahda Bus Station", "to": "Saif Ghobash Street / Zayed Sports Stadium"}], "tags": ["chaos"], "entry": 0, "spend": 30, "why": "The biggest bowling alley in Abu Dhabi, under the national stadium. One game each, loser buys karak.", "extra": "AED 30 a game Monday to Thursday, AED 40 Friday to Sunday.", "hunt": "the heaviest ball anyone can actually throw", "cover": "Everyone mid-throw at the same time."},
   {"id": "fox", "name": "Al Maryah Fox Watch", "short": "Al Maryah", "ar": "جزيرة الماريه", "lat": 24.5014, "lng": 54.3891, "km": 5.3, "dur": 41, "walk": 950, "legs": [{"line": "54", "toward": "Zayed Port / Fish Market", "from": "Abu Dhabi Bus Station", "to": "Sheikh Rashid Bin Saeed Street / Hamdan Street"}, {"line": "5", "toward": "Sowwah Square", "from": "Hamdan St / New York University", "to": "Sowwah Square"}], "tags": ["edge", "chill"], "entry": 0, "spend": 0, "why": "Walk the Al Maryah waterfront promenade at night and look for the Arabian red foxes that residents keep spotting in the shrubs between the towers. You might not see one. That's the quest.", "extra": "Stay on public paths and never chase or feed wildlife. Walk 6 minutes between the two buses.", "hunt": "a fox (photo or it did not happen)", "cover": "Everyone pointing at an empty bush."},
-  {"id": "trainyas", "name": "Ride the F1 Track", "short": "Yas Circuit", "ar": "حلبة مرسى ياس", "lat": 24.4723, "lng": 54.6059, "km": 34.0, "dur": 37, "walk": 200, "legs": [], "taxi": {"min": 37, "km": 34.0, "from": "Abu Dhabi Bus Station"}, "tags": ["edge", "chaos"], "entry": 0, "spend": 0, "days": [1, 3], "arriveBy": 1200, "maxStay": 120, "why": "TrainYAS opens the actual Formula 1 track at Yas Marina Circuit to walkers, runners and cyclists, with free bikes and helmets. Race your friends down the main straight.", "extra": "Mondays and Wednesdays, 6pm to 10pm, unless the track is booked. No direct bus, so this one is a taxi.", "hunt": "the start/finish line and the tunnel", "cover": "Lined up on the grid like the start of a race."},
-  {"id": "yasbay", "name": "Yas Bay Night Walk", "short": "Yas Bay", "ar": "خليج ياس", "lat": 24.4604, "lng": 54.6042, "km": 32.0, "dur": 35, "walk": 300, "legs": [], "taxi": {"min": 35, "km": 32.0, "from": "Abu Dhabi Bus Station"}, "tags": ["chill"], "entry": 0, "spend": 0, "why": "A long waterfront boardwalk on Yas Island beside Etihad Arena, busy at night with music drifting out of the restaurants. Free to walk.", "extra": "No direct bus from the station, so this one is a taxi.", "hunt": "the arena, a yacht and the busiest table", "cover": "On the boardwalk rail with the arena lit up behind you."},
-  {"id": "saadiyat", "name": "Saadiyat Gallery Hop", "short": "Saadiyat", "ar": "السعديات", "lat": 24.5345, "lng": 54.4191, "km": 11.3, "dur": 17, "walk": 500, "legs": [], "taxi": {"min": 17, "km": 11.3, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "edge"], "entry": 0, "spend": 0, "arriveBy": 1140, "maxStay": 60, "why": "Two free art spaces side by side in the Saadiyat Cultural District: Manarat Al Saadiyat's galleries and the Bassam Freiha Art Foundation. Big-museum island, zero-dirham evening.", "extra": "Manarat is open 9am to 8pm. No direct bus, so this one is a taxi.", "hunt": "the piece you would steal (you will not)", "cover": "Each of you copying the pose of a different artwork."},
-  {"id": "mamsha", "name": "Mamsha Sunset Promenade", "short": "Mamsha", "ar": "ممشى السعديات", "lat": 24.5385, "lng": 54.411, "km": 12.4, "dur": 19, "walk": 400, "legs": [], "taxi": {"min": 19, "km": 12.4, "from": "Abu Dhabi Bus Station"}, "tags": ["sunset", "chill"], "entry": 0, "spend": 0, "why": "The beachfront promenade by the Saadiyat museums. Walking it is free (the sand is mostly through beach clubs), and the sunset over the water is the point.", "extra": "No direct bus, so this one is a taxi.", "hunt": "the best sunset gap between the buildings", "cover": "Silhouettes on the promenade wall."},
+  {"id": "trainyas", "name": "Ride the F1 Track", "short": "Yas Circuit", "ar": "حلبة مرسى ياس", "lat": 24.4723, "lng": 54.6059, "km": 34.0, "dur": 75, "walk": 200, "legs": [{"line": "190", "toward": "Yas Island", "from": "Abu Dhabi Bus Station", "to": "Yas Mall, Yas Island"}, {"line": "Yas Express", "toward": "Yas Marina Circuit", "from": "Yas Mall", "to": "Yas Marina Circuit"}], "taxi": {"min": 37, "km": 34.0, "from": "Abu Dhabi Bus Station"}, "tags": ["edge", "chaos"], "entry": 0, "spend": 0, "days": [1, 3], "arriveBy": 1200, "maxStay": 120, "why": "TrainYAS opens the actual Formula 1 track at Yas Marina Circuit to walkers, runners and cyclists, with free bikes and helmets. Race your friends down the main straight.", "extra": "Mondays and Wednesdays, 6pm to 10pm, unless the track is booked. Bus 190 runs from the bus station to Yas Island in about 40 to 60 minutes, then the free Yas Express leisure shuttle stops at the circuit roughly hourly until about 10:35pm. A taxi is the fallback if you miss it.", "hunt": "the start/finish line and the tunnel", "cover": "Lined up on the grid like the start of a race."},
+  {"id": "yasbay", "name": "Yas Bay Night Walk", "short": "Yas Bay", "ar": "خليج ياس", "lat": 24.4604, "lng": 54.6042, "km": 32.0, "dur": 75, "walk": 300, "legs": [{"line": "190", "toward": "Yas Island", "from": "Abu Dhabi Bus Station", "to": "Yas Mall, Yas Island"}, {"line": "Yas Express", "toward": "Yas Bay / Yas Marina", "from": "Yas Mall", "to": "Yas Bay"}], "taxi": {"min": 35, "km": 32.0, "from": "Abu Dhabi Bus Station"}, "tags": ["chill"], "entry": 0, "spend": 0, "why": "A long waterfront boardwalk on Yas Island beside Etihad Arena, busy at night with music drifting out of the restaurants. Free to walk.", "extra": "Bus 190 from the bus station to Yas Island, then the free Yas Express shuttle to the Yas Bay stop; the last one through Yas Bay is around 11pm. A taxi is the fallback.", "hunt": "the arena, a yacht and the busiest table", "cover": "On the boardwalk rail with the arena lit up behind you."},
+  {"id": "saadiyat", "name": "Saadiyat Gallery Hop", "short": "Saadiyat", "ar": "السعديات", "lat": 24.5345, "lng": 54.4191, "km": 11.3, "dur": 35, "walk": 900, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "Mamsha Al Saadiyat"}], "taxi": {"min": 17, "km": 11.3, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "edge"], "entry": 0, "spend": 0, "arriveBy": 1140, "maxStay": 60, "why": "Two free art spaces side by side in the Saadiyat Cultural District: Manarat Al Saadiyat's galleries and the Bassam Freiha Art Foundation. Big-museum island, zero-dirham evening.", "extra": "Manarat is open 9am to 8pm. Bus 94 runs from the bus station toward Mamsha Al Saadiyat and the Louvre; it drops you on Mamsha, about a 10 minute walk from Manarat. A taxi is quicker if you are tight on time.", "hunt": "the piece you would steal (you will not)", "cover": "Each of you copying the pose of a different artwork."},
+  {"id": "mamsha", "name": "Mamsha Sunset Promenade", "short": "Mamsha", "ar": "ممشى السعديات", "lat": 24.5385, "lng": 54.411, "km": 12.4, "dur": 35, "walk": 400, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "Mamsha Al Saadiyat"}], "taxi": {"min": 19, "km": 12.4, "from": "Abu Dhabi Bus Station"}, "tags": ["sunset", "chill"], "entry": 0, "spend": 0, "why": "The beachfront promenade by the Saadiyat museums. Walking it is free (the sand is mostly through beach clubs), and the sunset over the water is the point.", "extra": "Bus 94 from the bus station runs toward Mamsha Al Saadiyat and stops on the promenade itself. Check the Abu Dhabi Mobility app for the last bus back.", "hunt": "the best sunset gap between the buildings", "cover": "Silhouettes on the promenade wall."},
   {"id": "jubail", "name": "Jubail Mangrove Boardwalk", "short": "Jubail", "ar": "جزيرة الجبيل", "lat": 24.54, "lng": 54.487, "km": 18.6, "dur": 20, "walk": 600, "legs": [], "taxi": {"min": 20, "km": 18.6, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "sunset"], "entry": 15, "spend": 0, "arriveBy": 1200, "why": "A raised boardwalk deep into the mangroves on Jubail Island: crabs on the mud, herons in the branches and almost no city noise.", "extra": "AED 15 entry. The boardwalk is open 7am to 9pm. No direct bus, so this one is a taxi.", "hunt": "a crab, a heron and a fish jumping", "cover": "In the middle of the boardwalk with mangroves on both sides.", "maxStay": 60},
   {"id": "qana", "name": "Al Qana Waterfront", "short": "Al Qana", "ar": "القناة", "lat": 24.402, "lng": 54.4959, "km": 18.6, "dur": 22, "walk": 400, "legs": [], "taxi": {"min": 22, "km": 18.6, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "sunset"], "entry": 0, "spend": 0, "why": "A waterfront promenade on Khor Al Maqta with a view of the Grand Mosque across the water. No entry fee to walk it.", "extra": "No direct bus, so this one is a taxi.", "hunt": "the best mosque view across the water", "cover": "Leaning on the rail with the mosque behind you."},
   {"id": "tavern", "name": "Board Game Tavern", "short": "Table Top Tavern", "lat": 24.49, "lng": 54.36, "km": 3.2, "dur": 8, "walk": 200, "legs": [], "taxi": {"min": 8, "km": 3.2, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "chaos"], "entry": 0, "spend": 40, "why": "Table Top Tavern is a board game café near Corniche Plaza Tower in Istiqlal with a huge game library and no time limit once you're in.", "extra": "Around AED 35 to 45 each for unlimited games. Opens 4pm. A short taxi.", "hunt": "the game with the most pieces", "cover": "Everyone flipping the table (not really).", "maxStay": 120},
@@ -437,6 +437,32 @@ const SPOTS = [
     why:"Hamdan Centre opened in December 1982 as one of the city's first proper malls, and it has barely changed since: old shop signs, gold and perfume counters, cheap gifts and a few quiet corridors where half the units are shut. Tourists skip it, regulars still come for the deals, and it feels like walking around downtown Abu Dhabi forty years ago.",
     extra:'Free to walk around; you only spend if you buy something. Google Maps lists it open 8am to 11pm every day, and some older listings say shops close 1:30 to 4pm for lunch, which does not matter in the evening. Electra Street is one block over if you want cheap food after.',
     hunt:'the oldest-looking shop sign, anything on cassette or vinyl, and the cheapest souvenir in the building', cover:'In the middle of a corridor with the old shop signs behind you, posed like a 1980s mall advert.' },
+  // Added 14 Dec 2026. Yas legs: bus 190 from Abu Dhabi Bus Station to Yas Island (etihad.com, formula1.com), then the free Yas Express
+  // shuttle (stops and times from the official Yas Express timetable). Distances from OSRM driving. Gate prices from each park's own site.
+  { id:'ferrari', name:'Ferrari World', short:'Ferrari World', ar:'عالم فيراري', lat:24.4841, lng:54.6099, km:33.0, dur:70, walk:250,
+    legs:[{ line:'190', toward:'Yas Island', from:'Abu Dhabi Bus Station', to:'Yas Mall, Yas Island' },
+          { line:'Yas Express', toward:'Ferrari World / CLYMB / Yas Mall', from:'Yas Mall', to:'Ferrari World Abu Dhabi' }],
+    taxi:{ min:27, km:33.0, from:'Abu Dhabi Bus Station' },
+    tags:['themepark','pricey','chaos','family'], entry:345, spend:0, arriveBy:16*60, maxStay:300,
+    why:"The red roof you see from the bridge. Formula Rossa still does 0 to 240 km/h in under five seconds, which is the fastest rollercoaster on the planet, and the whole park is indoors so the heat is somebody else's problem. Everyone screams on the same ride and nobody can pretend they didn't.",
+    extra:'AED 345 for a single-day ticket on the official site, cheaper if you book online or buy a 2-park pass. Hours move around, roughly 11am or 12pm to 8pm, so check ferrariworldabudhabi.com the morning you go. Bus 190 runs from the bus station to Yas Island in about 40 to 60 minutes, then the free Yas Express shuttle drops you at the gate every 15 minutes; the last shuttle back out of Ferrari World is around 10:20pm.',
+    hunt:'the fastest ride you will all actually get on and the one person who refuses', cover:'All of you right after Formula Rossa, hair destroyed, goggles still on.' },
+  { id:'wbworld', name:'Warner Bros World', short:'WB World', ar:'عالم وارنر براذرز', lat:24.492, lng:54.6004, km:32.2, dur:70, walk:250,
+    legs:[{ line:'190', toward:'Yas Island', from:'Abu Dhabi Bus Station', to:'Yas Mall, Yas Island' },
+          { line:'Yas Express', toward:'Yas Waterworld / Warner Bros World', from:'Yas Mall', to:'Warner Bros World Abu Dhabi' }],
+    taxi:{ min:27, km:32.2, from:'Abu Dhabi Bus Station' },
+    tags:['themepark','pricey','chill','family'], entry:345, spend:0, arriveBy:16*60, maxStay:300,
+    why:"The largest indoor theme park in the world: six lands under one roof, Gotham City and Metropolis built full size, and Bedrock and Cartoon Junction for the part of you that is still eight. Fully air conditioned, so it works in July as well as December.",
+    extra:'AED 345 for a single-day ticket on the official site, less online or bundled with another park. Listings put it at 12pm to 8pm most days; check wbworldabudhabi.com before you go. Bus 190 to Yas Island then the free Yas Express shuttle, which stops at Warner Bros World every 15 minutes until about 10pm.',
+    hunt:'the best-built corner of Gotham and a character nobody in the group recognises', cover:'In front of the Gotham City skyline, everyone doing a different hero pose.' },
+  { id:'waterworld', name:'Yas Waterworld', short:'Waterworld', ar:'ياس ووتروورلد', lat:24.4879, lng:54.5995, km:31.8, dur:70, walk:250,
+    legs:[{ line:'190', toward:'Yas Island', from:'Abu Dhabi Bus Station', to:'Yas Mall, Yas Island' },
+          { line:'Yas Express', toward:'Yas Waterworld / Warner Bros World', from:'Yas Mall', to:'Yas Waterworld Abu Dhabi' }],
+    taxi:{ min:25, km:31.8, from:'Abu Dhabi Bus Station' },
+    tags:['themepark','pricey','chaos','family'], entry:295, spend:0, arriveBy:13*60, maxStay:300,
+    why:"Forty-odd rides built around the story of a girl hunting a lost pearl, including a six-person tornado slide and a water coaster that goes uphill. This is the one you start in the morning, not after sunset, and it is the only quest here where everyone ends up soaked.",
+    extra:'The official site showed 10am to 6pm on the day this was added, so it is a daytime quest; Friday is usually Ladies Day with different hours. About AED 295 a head (third-party listings; the official site pushes monthly passes, so check yaswaterworld.com for the real single-day price). Bus 190 to Yas Island, then the free Yas Express shuttle to the Waterworld stop.',
+    hunt:'the slide nobody wants to go down twice and the shortest queue in the park', cover:'Soaked, on the steps of the biggest slide, before anyone has dried off.' },
 ];
 const BOSSES = [
   { id:'march', name:'The Mina March', a:'mina', b:'tc', link:'walk', linkMin:45, stayA:60,
@@ -491,7 +517,7 @@ const FILLERS = [
     how:'Five things to spot out the window on the way. First to call all five wins. Last one buys the karak.' },
 ];
 const BINGO = ['a cat asleep in a shop doorway','a Patrol with every window tinted','someone carrying a tray of karak','a cricket game on a sand patch','a shop sign with a spelling mistake','a building wrapped in printed mesh','scaffolding made of wood','a minaret lit green','pigeons all taking off at once','someone selling corn from a cart','a cat on a wall watching you','a shop still running a CRT monitor'];
-const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chill'],['edge','Edge'],['food','Food']];
+const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chill'],['edge','Edge'],['food','Food'],['themepark','Theme parks'],['pricey','Big spend']];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const STORE = 'lore-abudhabi.v2';
@@ -929,7 +955,7 @@ function planBoss(b) {
   const cost = kms.reduce((t, k) => t + fare(k), 0) + A.entry + B.entry + A.spend + B.spend;
   const segs = [['bus', A.dur], ['spot', leaveA - arriveA], [b.link === 'walk' ? 'walk' : 'bus', link], ['spot', stayB], ['bus', B.dur]];
   const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, 'Leave Abu Dhabi Bus Station'], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
-    [arriveB, `Stop 2: ${B.short}`], [leaveB, 'Head for the bus home'], [state.curfew, 'Home. Boss cleared.']];
+    [arriveB, `Stop 2: ${B.short}`], [leaveB, 'Head for the bus home'], [state.curfew, 'Home. Combo cleared.']];
   return { arriveA, leaveA, arriveB, stayA: leaveA - arriveA, stayB, cost, segs, sched, trips: `${kms.length} by bus` };
 }
 
@@ -1122,11 +1148,11 @@ function render() {
          <div class="sec"><h4>Stop 2 finisher</h4>${coverHTML(B)}</div>
          ${fillerHTML(q)}`;
     el.innerHTML = `<div class="qhead pop">
-        <div class="eyebrow"><span class="tag kind boss">Boss Fight</span><span class="tag">2 stops</span>${badges}</div>
+        <div class="eyebrow"><span class="tag kind boss">Combo</span><span class="tag">2 stops, one night</span>${badges}</div>
         <h2>${b.name}</h2>${A.ar && B.ar ? `<span class="ar" lang="ar" dir="rtl">${A.ar} ← ${B.ar}</span>` : ''}<p class="why">${b.why}</p></div>
       ${statRow(p.fail ? '' : dur(p.stayA + p.stayB))}
       <div class="qbody">${body}
-        <div class="qactions"><button class="btn ghost" id="reroll">Another boss</button><button class="btn primary" id="done" ${p.fail ? 'disabled' : ''}>Boss cleared</button></div>
+        <div class="qactions"><button class="btn ghost" id="reroll">Another combo</button><button class="btn primary" id="done" ${p.fail ? 'disabled' : ''}>Combo cleared</button></div>
       </div>`;
   }
   document.getElementById('reroll').onclick = () => q.kind === 'boss' ? rollBoss() : rollQuest();
@@ -1146,7 +1172,7 @@ function complete() {
   spots.forEach(s => { book = Campfire.explore(book, s.id); });
   refreshViews();
   save();
-  toast(q.kind === 'boss' ? 'Boss cleared. Two areas uncovered.' : `Added to the Lore Book. ${q.spot.short} uncovered.`);
+  toast(q.kind === 'boss' ? 'Combo cleared. Two areas uncovered.' : `Added to the Lore Book. ${q.spot.short} uncovered.`);
   renderLore();
   q.kind === 'boss' ? rollBoss() : rollQuest();
 }

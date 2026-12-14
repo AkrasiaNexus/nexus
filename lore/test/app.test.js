@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { build, DIST } = require('../tools/build.js');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food', 'family']);
+const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food', 'family', 'themepark', 'pricey']);
 
 let server, base, browser, page;
 
@@ -77,6 +77,22 @@ test('taxi-only spots split the cab, walk-only spots cost nothing to reach', asy
   assert.equal(+r[0].toFixed(2), 5.66, 'one cab shared by four');
   assert.equal(+r[1].toFixed(2), 9.06, 'five people need two cabs');
   assert.deepEqual(r.slice(2), [0, 2.5, 'by taxi', 'on foot', 'by bus']);
+});
+
+test('a theme park day is reachable by bus and still fits the budget slider', async () => {
+  const r = await page.evaluate(() => {
+    const parks = SPOTS.filter(s => s.tags.includes('themepark'));
+    const cap = +document.getElementById('budget').max;
+    state.n = 4;
+    return parks.map(s => ({ id: s.id, lines: s.legs.map(l => l.line), pricey: s.tags.includes('pricey'),
+      each: 2 * tripCost(s) + s.entry + s.spend, cap }));
+  });
+  assert.ok(r.length >= 3, 'the theme parks are in the list');
+  for (const p of r) {
+    assert.ok(p.lines.length >= 2 && p.lines[0] === '190', `${p.id}: a real bus from the station, not a taxi`);
+    assert.ok(p.pricey, `${p.id}: carries the big-spend tag`);
+    assert.ok(p.each > 100 && p.each <= p.cap, `${p.id}: AED ${p.each} each has to fit under the slider's ${p.cap}`);
+  }
 });
 
 test('sunset times match Abu Dhabi within a few minutes', async () => {
