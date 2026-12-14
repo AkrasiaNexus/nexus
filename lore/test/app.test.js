@@ -91,6 +91,30 @@ test('sunset times match Abu Dhabi within a few minutes', async () => {
   assert.ok(near(dec, 17, 36), `Dec ${dec}`);
 });
 
+test('sunrise times match Abu Dhabi within a few minutes', async () => {
+  const [june, nov, dec] = await page.evaluate(() => [
+    sunsetMinutes(new Date(Date.UTC(2026, 5, 21)), 24.45, 54.38, true),
+    sunsetMinutes(new Date(Date.UTC(2026, 10, 10)), 24.45, 54.38, true),
+    sunsetMinutes(new Date(Date.UTC(2026, 11, 21)), 24.45, 54.38, true)
+  ]);
+  const near = (got, h, m) => Math.abs(got - (h * 60 + m)) <= 5;
+  assert.ok(near(june, 5, 31), `June ${june}`);
+  assert.ok(near(nov, 6, 36), `Nov ${nov}`);
+  assert.ok(near(dec, 7, 2), `Dec ${dec}`);
+});
+
+test('a home time before the out time is refused with a clear reason', async () => {
+  const why = await page.evaluate(() => {
+    const keep = [state.start, state.curfew];
+    state.start = 22 * 60; state.curfew = 7 * 60;
+    rollQuest();
+    const q = state.quest;
+    [state.start, state.curfew] = keep; rollQuest();
+    return q.kind === 'none' ? q.why : 'planned anyway';
+  });
+  assert.match(why, /home time is before your out time/);
+});
+
 test('the planner respects closing times and the curfew', async () => {
   const r = await page.evaluate(() => {
     const mina = byId('mina');
