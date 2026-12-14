@@ -366,3 +366,37 @@ test('first visit asks about age and crew, then never asks again', async () => {
   assert.deepEqual(await p.evaluate(() => [state.adults, state.crew]), [false, 'family']);
   await context.close();
 });
+
+test('the demo link opens a lived-in app and never writes to this browser', async () => {
+  // Arrange: a fresh browser, straight to the demo link.
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    localStorage.setItem('lore-abudhabi.you.v1', JSON.stringify({ adults: true, crew: 'friends' }));
+    localStorage.setItem('lore-abudhabi.v2', JSON.stringify({ replica: 'realone', book: { v: 1, clock: 1, explored: ['brutal'],
+      entries: { 'realone-a': { data: { title: 'A real night of mine', meta: 'private', author: 'realone', created: 1 },
+        note: { v: '', t: 1, r: 'realone' }, gone: { v: false, t: 1, r: 'realone' } } } } }));
+  });
+  const p = await context.newPage();
+  await p.goto(base + '#demo');
+  await p.waitForSelector('#quest h2');
+
+  // Assert: the viewer's own saved night is nowhere on the pitch screen.
+  assert.doesNotMatch(await p.textContent('#lore'), /A real night of mine/);
+
+  // Assert: it opens explored, with a Lore Book, and skips the first-visit questions.
+  assert.equal(await p.getAttribute('#intro', 'hidden'), '');
+  assert.ok(await p.evaluate(() => state.explored.length) >= 3, 'demo starts with spots already explored');
+  assert.ok(await p.evaluate(() => document.querySelectorAll('#lore li').length) >= 2, 'demo starts with a Lore Book');
+  assert.match(await p.textContent('#demoNote'), /demo/i);
+  assert.equal(await p.inputValue('#budget'), '60', 'the slider agrees with the budget the demo set');
+
+  // Act: do the things that normally save.
+  const dump = () => Object.keys(localStorage).sort().map(k => k + '=' + localStorage.getItem(k));
+  const before = await p.evaluate(dump);
+  await p.click('#roll');
+  await p.click('#crew button[data-c="family"]');
+
+  // Assert: the demo left this browser's storage exactly as it found it.
+  assert.deepEqual(await p.evaluate(dump), before);
+  await context.close();
+});

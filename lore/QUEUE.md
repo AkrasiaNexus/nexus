@@ -13,8 +13,12 @@ From the last hour of prompts, in order received:
 - [x] UI inspiration: 10 apps + 10 software + 10 websites to pick from
       → https://claude.ai/artifact/C84YsVgx2635mbkkmjnycq
 - [x] Republish the live artifact (v24, in step with the repo)
-- [ ] Duplicate the app: one personal build, one for the business pitch
-      (needs a word from the user on what actually differs between the two)
+- [x] Duplicate the app: built as `#demo` on the same URL instead of a second
+      copy of the file, which would diverge within a week. The demo link opens
+      a night already lived in (5 spots explored, 3 Lore Book entries) and
+      writes nothing to the viewer's browser, so a pitch never touches anyone's
+      own book. ASSUMPTION — say the word if the two builds should differ in
+      more than seeded content.
 - [ ] Visual redesign — only AFTER the user picks the UI
 - [ ] REMIND THE USER: slides + a website still to do
 - [ ] Later, on the user's word: the same treatment for the other emirates
@@ -36,3 +40,5 @@ From the last hour of prompts, in order received:
 2. Photo cap is 3 per Lore Book entry at ~800px JPEG. Enough?
 3. The 11 `family`-tagged spots are a judgment call, not the user's. Mina Zayed
    and the Gold Centre are in that list.
+4. Does the pitch build need to differ from the personal one beyond the seeded
+   demo night? Right now `#demo` is the only difference.

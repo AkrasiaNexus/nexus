@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Lore Abu Dhabi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,6 +178,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="brand">Lore <small>Abu Dhabi · v0</small></div>
     <div class="sunline" id="sunline"></div>
   </header>
+
+  <p class="note" id="demoNote" hidden>Demo night. The map and Lore Book below are made up, and nothing you do here is saved. Drop the <b>#demo</b> off the end of the link for the real thing.</p>
 
   <main class="grid">
     <section class="col">
@@ -674,6 +677,19 @@ const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chi
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const YOU = 'lore-abudhabi.you.v1';
+// #demo opens a finished night for a pitch or a class demo. It writes nothing, so showing Lore never touches your own book.
+const DEMO = location.hash === '#demo';
+const DEMO_SPOTS = ['brutal', 'mina', 'breakwater', 'shabiya', 'aquarium'];
+const DAY_MS = 864e5;
+const DEMO_LORE = [
+  ['The Mina Draft', 'Mina Zayed · 4 of us · AED 12 each'],
+  ['Ledge Night', 'Breakwater · nobody stood up · AED 0'],
+  ['Shabiya Run', 'Mussafah · AED 18 each · best karahi any of us has had'],
+];
+const store = (key, value) => {
+  if (DEMO) return true;
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+};
 const INTRO = [
   { q: 'Is everyone 18 or over?', why: 'It only decides which spots can come up. Nothing leaves this phone.',
     opts: [['yes', 'Yes'], ['no', 'Not everyone']], set: v => { state.adults = v === 'yes'; } },
@@ -995,7 +1011,7 @@ const shareable = b => ({ ...b, entries: Object.fromEntries(Object.entries(b.ent
 // shortcut: albums are per-browser, upgrade to a real backend to share them.
 let album = {};
 function savePrivate() {
-  try { localStorage.setItem(SHOT_STORE + '.private', JSON.stringify([...privateIds])); } catch (e) {}
+  store(SHOT_STORE + '.private', [...privateIds]);
 }
 function loadPrivate() {
   try { for (const id of JSON.parse(localStorage.getItem(SHOT_STORE + '.private') || '[]')) privateIds.add(id); } catch (e) {}
@@ -1004,7 +1020,7 @@ function loadAlbum() {
   try { album = JSON.parse(localStorage.getItem(SHOT_STORE) || '{}') || {}; } catch (e) { album = {}; }
 }
 function saveAlbum() {
-  try { localStorage.setItem(SHOT_STORE, JSON.stringify(album)); return true; } catch (e) { return false; }
+  return store(SHOT_STORE, album);
 }
 const shotsFor = id => album[id] || [];
 
@@ -1075,9 +1091,9 @@ function loadBook() {
 let saveBlocked = false;
 function save() {
   if (saveBlocked) return;
-  try { localStorage.setItem(STORE, JSON.stringify({ replica, book })); } catch (e) {}
+  store(STORE, { replica, book });
 }
-loadBook();
+if (!DEMO) loadBook();
 refreshViews();
 
 // Family mode leans on what spots already declare: nothing 18+, nothing edge or chaos,
@@ -1691,13 +1707,25 @@ function setup() {
   share.addEventListener('toggle', () => { if (share.open) refreshCode(); });
   document.getElementById('copyCode').onclick = copyCode;
   document.getElementById('mergeCode').onclick = mergeCode;
-  loadAlbum();
-  loadPrivate();
+  if (!DEMO) { loadAlbum(); loadPrivate(); }
   renderLore();
   renderMine();
   if (saveBlocked) setSyncStatus('Your saved Lore Book couldn’t be read, so it has been left untouched. Changes on this page won’t be saved.');
-  loadYou() || askIntro();
+  if (DEMO) seedDemo(); else loadYou() || askIntro();
   rollQuest();
+}
+
+function seedDemo() {
+  for (const id of DEMO_SPOTS) book = Campfire.explore(book, id);
+  DEMO_LORE.forEach(([title, meta], i) => {
+    book = Campfire.addEntry(book, replica, 'demo-' + i, { title, meta, created: Date.now() - (i + 1) * DAY_MS });
+  });
+  state.budget = 60;
+  document.getElementById('budget').value = state.budget;
+  document.getElementById('demoNote').hidden = false;
+  refreshViews();
+  renderLore();
+  renderControls();
 }
 
 // Two taps on a first visit beats a form nobody finishes. Answers stay in localStorage, never on a server.
@@ -1744,7 +1772,7 @@ function syncYou() {
 }
 
 function saveYou() {
-  try { localStorage.setItem(YOU, JSON.stringify({ adults: state.adults, crew: state.crew })); } catch (e) {}
+  store(YOU, { adults: state.adults, crew: state.crew });
 }
 const rollCurrent = () => state.quest && state.quest.kind === 'boss' ? rollBoss() : rollQuest();
 setup();
