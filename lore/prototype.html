@@ -190,6 +190,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <span class="lbl">Who you're out with</span>
           <div class="chips" id="crew"></div>
         </div>
+        <div class="ctl">
+          <span class="lbl">Where you are</span>
+          <button class="btn ghost small" id="geo" type="button">Use my location</button>
+          <p class="hint" id="geoOut">Every route starts at the bus station. Share your location and it adds the walk to get there, and sorts spots by how close they actually are to you.</p>
+        </div>
         <label class="check"><input type="checkbox" id="adults"> Everyone's 18+</label>
         <div class="actions">
           <button class="btn primary" id="roll">Roll a quest</button>
@@ -254,6 +259,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <script>
 const GULF = 240;
 const HUB = { lat: 24.4717, lng: 54.3776 };
+const WALK_M_PER_MIN = 80, FAR_FROM_HUB_KM = 2.5;
 const SPOTS = [
   { id:'tc', name:'Old Tourist Club Food Walk', short:'Tourist Club', ar:'الزاهية', lat:24.4885, lng:54.3673, km:2.8, dur:22, walk:1006,
     legs:[{ line:'N2', toward:'Al Zahiyah Bus Stn', from:'Abu Dhabi Bus Station', to:'Gold Center, Sultan Bin Zayed St' }],
@@ -750,6 +756,16 @@ const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Ma
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+// Straight-line distance. Real door-to-door transit routing would need a DARB feed,
+// which is not published, so this ranks by proximity and never pretends to be a route.
+const kmBetween = (a, b) => {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+const walkMin = km => Math.max(1, Math.round(km * 1000 / WALK_M_PER_MIN));
+const hubKm = () => state.here ? kmBetween(state.here, HUB) : 0;
+const hubWalk = () => state.here ? walkMin(hubKm()) : 0;
 const gulfNow = () => new Date(Date.now() + GULF * 60000);
 
 function sunsetMinutes(d, lat = 24.45, lng = 54.38, rise = false) {
@@ -766,7 +782,7 @@ const today = gulfNow();
 const SUNSET = sunsetMinutes(today);
 const SUNRISE = sunsetMinutes(today, 24.45, 54.38, true);
 const WEEKDAY = today.getUTCDay();
-const state = { n: 4, crew: 'friends', vis: 'public', start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
+const state = { n: 4, crew: 'friends', vis: 'public', here: null, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
 
 // The Lore Book and map live in a Campfire CRDT so friends can merge them without a server.
 // state.lore and state.explored are views of it for the rendering code.
@@ -896,7 +912,7 @@ function planQuest(s, main) {
   const go = s.legs.length || s.taxi ? 'bus' : 'walk';
   const home = s.legs.length ? 'Head for the bus home' : s.taxi ? 'Grab a cab back' : 'Walk back';
   const segs = [[go, s.dur], ['spot', stay], [go, s.dur], ['free', latest - leave]];
-  const sched = [[state.start, 'Leave Abu Dhabi Bus Station'], [arrive, `Arrive at ${s.short}`], [leave, home], [leave + s.dur, 'Back at the bus station']];
+  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, 'Leave Abu Dhabi Bus Station'], [arrive, `Arrive at ${s.short}`], [leave, home], [leave + s.dur, 'Back at the bus station']];
   return { arrive, leave, stay, cost, segs, sched, trips: s.legs.length ? '2 by bus' : s.taxi ? '2 by cab' : 'On foot' };
 }
 
@@ -912,7 +928,7 @@ function planBoss(b) {
   const kms = b.link === 'walk' ? [A.km, B.km] : [A.km, A.km, B.km, B.km];
   const cost = kms.reduce((t, k) => t + fare(k), 0) + A.entry + B.entry + A.spend + B.spend;
   const segs = [['bus', A.dur], ['spot', leaveA - arriveA], [b.link === 'walk' ? 'walk' : 'bus', link], ['spot', stayB], ['bus', B.dur]];
-  const sched = [[state.start, 'Leave Abu Dhabi Bus Station'], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
+  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, 'Leave Abu Dhabi Bus Station'], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
     [arriveB, `Stop 2: ${B.short}`], [leaveB, 'Head for the bus home'], [state.curfew, 'Home. Boss cleared.']];
   return { arriveA, leaveA, arriveB, stayA: leaveA - arriveA, stayB, cost, segs, sched, trips: `${kms.length} by bus` };
 }
@@ -946,9 +962,18 @@ function rollBoss() {
   render();
 }
 
+function hereHTML() {
+  if (!state.here) return '';
+  const km = hubKm();
+  const note = km > FAR_FROM_HUB_KM
+    ? `${km.toFixed(1)} km away, too far to walk. Take a bus or a cab to the station first.`
+    : `About ${Math.round(km * 1000)} m, ${hubWalk()} min on foot from where you are.`;
+  return `<li><span class="led walk">YOU</span><p>To Abu Dhabi Bus Station<small>${note}</small></p></li>`;
+}
+
 function legsHTML(s) {
-  if (!s.legs.length && !s.taxi) return `<li><span class="led walk">WALK</span><p>On foot from Abu Dhabi Bus Station<small>About ${Math.max(1, Math.round(s.walk / 80))} min. No bus needed.</small></p></li>`;
-  return s.legs.map(l => `<li><span class="led">${l.line}</span><p>Toward ${l.toward}<small>Board at ${l.from}, get off at ${l.to}</small></p></li>`).join('');
+  if (!s.legs.length && !s.taxi) return hereHTML() + `<li><span class="led walk">WALK</span><p>On foot from Abu Dhabi Bus Station<small>About ${Math.max(1, Math.round(s.walk / 80))} min. No bus needed.</small></p></li>`;
+  return hereHTML() + s.legs.map(l => `<li><span class="led">${l.line}</span><p>Toward ${l.toward}<small>Board at ${l.from}, get off at ${l.to}</small></p></li>`).join('');
 }
 
 function taxiHTML(s) {
@@ -966,8 +991,13 @@ function spotFit(s) {
 }
 
 function renderSpots() {
-  const sorted = [...SPOTS].sort((a, b) => a.dur - b.dur);
-  document.getElementById('spotCount').textContent = `${SPOTS.length} spots, quickest first`;
+  const near = state.here;
+  const sorted = near
+    ? [...SPOTS].sort((a, b) => kmBetween(near, a) - kmBetween(near, b))
+    : [...SPOTS].sort((a, b) => a.dur - b.dur);
+  document.getElementById('spotCount').textContent = near
+    ? `${SPOTS.length} spots, nearest to you first`
+    : `${SPOTS.length} spots, quickest first`;
   const grid = document.getElementById('spotgrid');
   grid.innerHTML = sorted.map(s => {
     const why = spotFit(s);
@@ -976,7 +1006,7 @@ function renderSpots() {
       <div class="row"><span class="${why ? 'nofit' : 'fit'}">${why ? 'Not tonight' : 'Fits tonight'}</span>${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
       <h4>${s.name}</h4>
       <p>${s.why}</p>
-      <div class="row">${s.legs.map(l => `<span class="led">${l.line}</span>`).join('')}${s.taxi ? '<span class="led taxi">TAXI</span>' : ''}<span class="meta">${s.dur} min ${tripMode(s)} · ${aed(each)} each</span></div>
+      <div class="row">${s.legs.map(l => `<span class="led">${l.line}</span>`).join('')}${s.taxi ? '<span class="led taxi">TAXI</span>' : ''}<span class="meta">${near ? kmBetween(near, s).toFixed(1) + ' km away · ' : ''}${s.dur} min ${tripMode(s)} · ${aed(each)} each</span></div>
       ${why ? `<p class="meta nofit">${why}</p>` : ''}
       <button class="btn ghost small" data-plan="${s.id}">Plan this one</button></div>`;
   }).join('');
@@ -1373,6 +1403,31 @@ function setup() {
     vs.append(b);
   }
   document.getElementById('pubChecks').hidden = state.vis !== 'public';
+  const geoBtn = document.getElementById('geo'), geoOut = document.getElementById('geoOut');
+  geoBtn.onclick = () => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      geoOut.textContent = 'This browser will not share a location here. Open the app over https and try again.';
+      return;
+    }
+    geoBtn.disabled = true;
+    geoOut.textContent = 'Asking your browser…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      state.here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      geoBtn.disabled = false;
+      geoBtn.textContent = 'Update my location';
+      const km = hubKm();
+      geoOut.textContent = km > FAR_FROM_HUB_KM
+        ? `You are ${km.toFixed(1)} km from the bus station, too far to walk. Spots are now sorted by how close they are to you.`
+        : `You are about ${Math.round(km * 1000)} m from the bus station, ${hubWalk()} min on foot. Spots are now sorted by how close they are to you.`;
+      rollCurrent();
+      renderSpots();
+    }, err => {
+      geoBtn.disabled = false;
+      geoOut.textContent = err.code === err.PERMISSION_DENIED
+        ? 'No location then. Everything still works from the bus station.'
+        : 'Could not get a location. Everything still works from the bus station.';
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 });
+  };
   document.getElementById('spotAdd').onclick = submitSpot;
   const vb = document.getElementById('vibes');
   for (const [v, label] of VIBES) {
