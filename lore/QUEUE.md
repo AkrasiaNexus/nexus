@@ -39,14 +39,27 @@ From the last hour of prompts, in order received:
 - **Last Exit (Jebel Ali Hills)** — Dubai emirate, 91 km, no bus, off the map.
   Asked the user twice (skip / flag / extend the map); never answered.
 
-## Still unanswered by the user
+## Answered 14 Dec 2026
 
-1. Last Exit — skip, flag as off-map, or extend the map?
-2. Photo cap is 3 per Lore Book entry at ~800px JPEG. Enough?
-3. The 11 `family`-tagged spots are a judgment call, not the user's. Mina Zayed
-   and the Gold Centre are in that list.
-4. Does the pitch build need to differ from the personal one beyond the seeded
-   demo night? Right now `#demo` is the only difference.
-5. Baniyas is 40 km out and bus 402's destination board reads "Al Wathba Souq",
-   which is the one place the no-far rule names. "Whole of Abu Dhabi" overrides
-   it, so it is in; say the word and it comes out.
+1. **Last Exit** — flagged off the map. Too far, and reaching it means going to
+   Dubai. It stays in the not-added list and never becomes a spot.
+2. **Photo cap** — raised from 3 to 20 per entry. Three stay on screen and the
+   rest fold into a drop-down. Twenty ~800px JPEGs is roughly 1.5 MB in
+   localStorage, so a browser with several full entries will hit the quota; the
+   app already refuses the add and says so rather than losing anything.
+3. **`family` tags** — left to judgment. Mina Zayed and the Gold Centre stay
+   tagged family: both are public markets with families in them on any evening.
+4. **Pitch build vs personal build** — they do need to differ. The pitch build
+   is the one that goes out for money and keeps the whole emirate. The personal
+   build is narrower, because the user is not travelling the whole UAE. Not
+   built yet: decide the cut (probably a region whitelist plus a max travel
+   time) once the UI direction is picked.
+5. **Baniyas** — stays in.
+
+## Open
+
+- Visual redesign — only AFTER the user picks a look direction:
+  https://claude.ai/artifact/C84YsVgx2635mbkkmjnycq (8 live, animated directions)
+- The narrower personal build (see 4 above).
+- The deck and the landing page are still PRIVATE: share them from each page's
+  Share menu.
