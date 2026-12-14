@@ -187,13 +187,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="chips" id="vibes"></div>
         </div>
         <div class="ctl">
+          <span class="lbl">Where you're starting</span>
+          <div class="chips" id="regions"></div>
+          <p class="hint" id="regionHint"></p>
+        </div>
+        <div class="ctl">
           <span class="lbl">Who you're out with</span>
           <div class="chips" id="crew"></div>
         </div>
         <div class="ctl">
           <span class="lbl">Where you are</span>
           <button class="btn ghost small" id="geo" type="button">Use my location</button>
-          <p class="hint" id="geoOut">Every route starts at the bus station. Share your location and it adds the walk to get there, and sorts spots by how close they actually are to you.</p>
+          <p class="hint" id="geoOut">Share your location and it adds the walk to get there, and sorts spots by how close they actually are to you.</p>
         </div>
         <label class="check"><input type="checkbox" id="adults"> Everyone's 18+</label>
         <div class="actions">
@@ -258,7 +263,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 <script>
 const GULF = 240;
-const HUB = { lat: 24.4717, lng: 54.3776 };
+const REGIONS = {
+  ad: { label: 'Abu Dhabi City', hub: 'Abu Dhabi Bus Station', lat: 24.4717, lng: 54.3776,
+    map: { w: 54.305, e: 54.625, s: 24.330, n: 24.548 }, reach: '' },
+  alain: { label: 'Al Ain', hub: 'Al Ain Bus Station', lat: 24.2192, lng: 55.7716,
+    map: { w: 55.69, e: 55.86, s: 24.03, n: 24.32 },
+    reach: 'Al Ain is a day trip: the X90 intercity bus from Abu Dhabi Bus Station takes about 2 hours 10 minutes and costs roughly AED 25 to 30 each way, on top of everything below. Start early.' },
+};
+const hub = () => REGIONS[state.region];
+const spotRegion = s => s.region || 'ad';
 const WALK_M_PER_MIN = 80, FAR_FROM_HUB_KM = 2.5;
 const SPOTS = [
   { id:'tc', name:'Old Tourist Club Food Walk', short:'Tourist Club', ar:'الزاهية', lat:24.4885, lng:54.3673, km:2.8, dur:22, walk:1006,
@@ -463,8 +476,63 @@ const SPOTS = [
     why:"Forty-odd rides built around the story of a girl hunting a lost pearl, including a six-person tornado slide and a water coaster that goes uphill. This is the one you start in the morning, not after sunset, and it is the only quest here where everyone ends up soaked.",
     extra:'The official site showed 10am to 6pm on the day this was added, so it is a daytime quest; Friday is usually Ladies Day with different hours. About AED 295 a head (third-party listings; the official site pushes monthly passes, so check yaswaterworld.com for the real single-day price). Bus 190 to Yas Island, then the free Yas Express shuttle to the Waterworld stop.',
     hunt:'the slide nobody wants to go down twice and the shortest queue in the park', cover:'Soaked, on the steps of the biggest slide, before anyone has dried off.' },
+  // Al Ain, added 14 Dec 2026. Distances and drive times from OSRM, measured from Al Ain Bus Station (OpenStreetMap).
+  // The Al Ain Shuttle Bus is free and officially connects the Oasis, Al Jahili Fort, Al Ain Zoo and the Camel Market
+  // (visitabudhabi.ae). Spots it does not reach are honest about needing a cab.
+  { id:'aloasis', name:'Al Ain Oasis', short:'Al Ain Oasis', ar:'واحة العين', region:'alain', lat:24.2173, lng:55.7697, km:0, dur:18, walk:1300, legs:[],
+    tags:['chill','family'], entry:0, spend:0, arriveBy:17*60, maxStay:120,
+    why:"Twelve hundred hectares of date palms in the middle of the city, watered by falaj channels that have run for three thousand years. Walk in off the street and the temperature drops, the noise stops and you are in shaded tunnels of palm with water running under your feet. UNESCO listed, free, and about a fifteen minute walk from the bus station.",
+    extra:'Free. Listings put it at 9am to 5:30pm, some say 7pm, so go in daylight and check at the Eco-Centre gate. There are several entrances; the one on Othman Bin Affan Street is the main one.',
+    hunt:'a running falaj channel, the oldest-looking palm and the quietest dead end in the grove',
+    cover:'Standing in a palm tunnel with the light coming through in stripes.' },
+  { id:'jahili', name:'Al Jahili Fort', short:'Al Jahili', ar:'قلعة الجاهلي', region:'alain', lat:24.2162, lng:55.7521, km:3.5, dur:22, walk:300,
+    legs:[{ line:'Al Ain Shuttle', toward:'Al Ain points of interest', from:'Al Ain Bus Station', to:'Al Jahili Fort' }], taxi:{ min:6, km:3.5, from:'Al Ain Bus Station' },
+    tags:['chill','edge','family'], entry:0, spend:0, arriveBy:17*60, maxStay:90,
+    why:"A mud-brick fort from the 1890s with a round watchtower, restored and turned into a gallery. The permanent exhibition is Wilfred Thesiger's photographs of the Empty Quarter, which are genuinely some of the best desert photographs ever taken. Free, and usually almost empty.",
+    extra:'Free entry. Listings say 9am to 5pm, closed Mondays in some sources, so check before you make the trip. The free Al Ain Shuttle Bus stops here.',
+    hunt:'the best Thesiger photograph in the room and the top of the round tower',
+    cover:'Against the mud-brick wall in late light, when the whole thing goes orange.' },
+  { id:'camels', name:'Al Ain Camel Market', short:'Camel Market', ar:'سوق الجمال', region:'alain', lat:24.1617, lng:55.8147, km:8.9, dur:30, walk:200,
+    legs:[{ line:'Al Ain Shuttle', toward:'Al Ain points of interest', from:'Al Ain Bus Station', to:'Al Ain Camel Market' }], taxi:{ min:12, km:8.9, from:'Al Ain Bus Station' },
+    tags:['chaos','edge'], entry:0, spend:0, arriveBy:16*60, maxStay:75,
+    why:"The last proper camel market in the UAE. Pens of camels, traders shouting prices in several languages, and absolutely nothing staged for anybody. Loud, dusty and real.",
+    extra:'Free to walk around, and best early in the morning or late afternoon. Traders will offer to guide you and then ask for money, so agree on nothing and keep your hands in your pockets. Do not photograph anyone without asking first. The free Al Ain Shuttle Bus comes out here.',
+    hunt:'the biggest camel on the lot and the loudest negotiation you can find',
+    cover:'At the pen rail with a camel looking straight down the lens.' },
+  { id:'alainzoo', name:'Al Ain Zoo', short:'Al Ain Zoo', ar:'حديقة العين للحيوانات', region:'alain', lat:24.1733, lng:55.7356, km:10.0, dur:32, walk:300,
+    legs:[{ line:'Al Ain Shuttle', toward:'Al Ain points of interest', from:'Al Ain Bus Station', to:'Al Ain Zoo' }], taxi:{ min:17, km:10.0, from:'Al Ain Bus Station' },
+    tags:['chill','family'], entry:30, spend:0, arriveBy:15*60, maxStay:180,
+    why:"Four hundred hectares at the foot of Jebel Hafeet, built around Arabian oryx and a big cat collection, with a hop-on shuttle inside the grounds. It is the one Al Ain thing that is worth a whole afternoon rather than an hour.",
+    extra:'Around AED 30 for general admission (check alainzoo.com, prices and hours move with the season). The free Al Ain Shuttle Bus serves the zoo.',
+    hunt:'an oryx standing completely still and whichever animal is most obviously asleep',
+    cover:'All of you pulling the same face as the nearest animal.' },
+  { id:'hafeet', name:'Jebel Hafeet Summit Road', short:'Jebel Hafeet', ar:'جبل حفيت', region:'alain', lat:24.058, lng:55.7809, km:27.8, dur:56, walk:200,
+    legs:[], taxi:{ min:43, km:27.8, from:'Al Ain Bus Station' },
+    tags:['sunset','edge'], entry:0, spend:0, arriveBy:17*60, maxStay:90,
+    why:"Eleven kilometres of switchbacks up a 1,240 metre mountain, widely called one of the best driving roads on earth, ending at a car park where you can see the whole oasis and into Oman. Go for sunset and watch the city lights come on below you.",
+    extra:'Free. There is no bus up the mountain, so this one is a cab and it is not cheap; split it. Come down before it gets properly dark unless your driver is waiting.',
+    hunt:'the best switchback view on the way up and the Oman border from the top',
+    cover:'On the summit wall with the whole oasis lit up behind you.' },
+  { id:'mubazzarah', name:'Green Mubazzarah Hot Springs', short:'Mubazzarah', ar:'مبزرة الخضراء', region:'alain', lat:24.1025, lng:55.7504, km:17.5, dur:40, walk:400,
+    legs:[], taxi:{ min:22, km:17.5, from:'Al Ain Bus Station' },
+    tags:['chill','family'], entry:0, spend:0, maxStay:120,
+    why:"Green lawns and warm mineral streams at the bottom of Jebel Hafeet, fed by hot springs that come out of the mountain at around 40 degrees. Families picnic on the grass until late and the water is genuinely hot enough to sit in.",
+    extra:'Free to walk in; some pools and chalets charge. No bus, so share a cab, and it is on the way up Jebel Hafeet if you want both in one trip.',
+    hunt:'the hottest stream you can keep your hand in and the best patch of grass left',
+    cover:'Feet in the warm stream with the mountain behind you.' },
+  { id:'hili', name:'Hili Archaeological Park', short:'Hili Park', ar:'حديقة آثار هيلي', region:'alain', lat:24.2932, lng:55.7941, km:12.6, dur:35, walk:300,
+    legs:[], taxi:{ min:17, km:12.6, from:'Al Ain Bus Station' },
+    tags:['chill','edge','family'], entry:0, spend:0, arriveBy:17*60, maxStay:75,
+    why:"A Bronze Age settlement from around 2500 BC sitting inside a public park: a restored circular tomb carved with people and animals, surrounded by lawns and families having barbecues. Four thousand years of history with a slide next to it.",
+    extra:'Free or close to it, and listings differ on hours, so check before you go. City bus routes do run toward Hili, but the numbers change; take a cab if you want to be sure.',
+    hunt:'the carved figures on the Grand Tomb and the oldest thing you can put your hand on',
+    cover:'Crouched by the tomb wall pointing at the carvings.' },
 ];
 const BOSSES = [
+  { id:'oasisfort', name:'Oasis and Fort', a:'aloasis', b:'jahili', link:'hub', stayA:75,
+    why:'Walk into the oasis from the bus station, get lost in the palms, then take the free shuttle over to Al Jahili for the Thesiger photographs. Both free, both in Al Ain, half a day gone.' },
+  { id:'mountain', name:'The Mountain Run', a:'mubazzarah', b:'hafeet', link:'hub', stayA:60,
+    why:'Warm springs at the bottom of Jebel Hafeet, then up the switchbacks for sunset at the summit. Same road, one cab, split it.' },
   { id:'march', name:'The Mina March', a:'mina', b:'tc', link:'walk', linkMin:45, stayA:60,
     why:'Hit the markets before they close, then walk the whole way to the old Tourist Club area for dinner, about 3.5 km. No bus in between.' },
   { id:'supper', name:'Sunset to Supper', a:'hud', b:'tc', link:'hub', stayA:'sunset',
@@ -790,7 +858,7 @@ const kmBetween = (a, b) => {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 };
 const walkMin = km => Math.max(1, Math.round(km * 1000 / WALK_M_PER_MIN));
-const hubKm = () => state.here ? kmBetween(state.here, HUB) : 0;
+const hubKm = () => state.here ? kmBetween(state.here, hub()) : 0;
 const hubWalk = () => state.here ? walkMin(hubKm()) : 0;
 const gulfNow = () => new Date(Date.now() + GULF * 60000);
 
@@ -808,7 +876,7 @@ const today = gulfNow();
 const SUNSET = sunsetMinutes(today);
 const SUNRISE = sunsetMinutes(today, 24.45, 54.38, true);
 const WEEKDAY = today.getUTCDay();
-const state = { n: 4, crew: 'friends', vis: 'public', here: null, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
+const state = { n: 4, region: 'ad', crew: 'friends', vis: 'public', here: null, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
 
 // The Lore Book and map live in a Campfire CRDT so friends can merge them without a server.
 // state.lore and state.explored are views of it for the rendering code.
@@ -924,7 +992,7 @@ refreshViews();
 // unless the spot carries the family tag, which marks the ones that are fine despite it.
 const familyOK = s => !s.adult && (s.tags.includes('family') || (!s.tags.includes('edge') && !s.tags.includes('chaos')));
 const windowTooShort = () => state.curfew - state.start < 45;
-const allowedToday = s => (!s.days || s.days.includes(WEEKDAY)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
+const allowedToday = s => spotRegion(s) === state.region && (!s.days || s.days.includes(WEEKDAY)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
 const mainsFor = n => MAIN.filter(g => n >= g.min);
 
 function planQuest(s, main) {
@@ -938,7 +1006,7 @@ function planQuest(s, main) {
   const go = s.legs.length || s.taxi ? 'bus' : 'walk';
   const home = s.legs.length ? 'Head for the bus home' : s.taxi ? 'Grab a cab back' : 'Walk back';
   const segs = [[go, s.dur], ['spot', stay], [go, s.dur], ['free', latest - leave]];
-  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, 'Leave Abu Dhabi Bus Station'], [arrive, `Arrive at ${s.short}`], [leave, home], [leave + s.dur, 'Back at the bus station']];
+  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, `Leave ${hub().hub}`], [arrive, `Arrive at ${s.short}`], [leave, home], [leave + s.dur, 'Back at the bus station']];
   return { arrive, leave, stay, cost, segs, sched, trips: s.legs.length ? '2 by bus' : s.taxi ? '2 by cab' : 'On foot' };
 }
 
@@ -954,7 +1022,7 @@ function planBoss(b) {
   const kms = b.link === 'walk' ? [A.km, B.km] : [A.km, A.km, B.km, B.km];
   const cost = kms.reduce((t, k) => t + fare(k), 0) + A.entry + B.entry + A.spend + B.spend;
   const segs = [['bus', A.dur], ['spot', leaveA - arriveA], [b.link === 'walk' ? 'walk' : 'bus', link], ['spot', stayB], ['bus', B.dur]];
-  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, 'Leave Abu Dhabi Bus Station'], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
+  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, `Leave ${hub().hub}`], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
     [arriveB, `Stop 2: ${B.short}`], [leaveB, 'Head for the bus home'], [state.curfew, 'Home. Combo cleared.']];
   return { arriveA, leaveA, arriveB, stayA: leaveA - arriveA, stayB, cost, segs, sched, trips: `${kms.length} by bus` };
 }
@@ -981,6 +1049,7 @@ function rollBoss() {
   if (windowTooShort()) { state.quest = { kind: 'none', why: 'Your home time is before your out time, or too close to it. Fix the two times at the top.' }; return render(); }
   const eligible = BOSSES.filter(b => allowedToday(byId(b.a)) && allowedToday(byId(b.b)));
   const planned = eligible.map(b => ({ b, plan: planBoss(b) }));
+  if (!planned.length) { state.quest = { kind: 'none', why: `No combos in ${hub().label} fit today. Roll a single quest instead, or switch where you are starting.` }; return render(); }
   const ok = planned.filter(p => !p.plan.fail && p.plan.cost <= state.budget);
   const fresh = ok.filter(p => !state.quest || state.quest.kind !== 'boss' || p.b.id !== state.quest.boss.id);
   const chosen = (fresh.length ? pick(fresh) : ok.length ? pick(ok) : pick(planned));
@@ -1339,14 +1408,16 @@ function renderLore() {
 function renderControls() {
   document.getElementById('people').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === state.n)));
   document.getElementById('vibes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.vibe)));
+  document.getElementById('regions').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === state.region)));
+  document.getElementById('regionHint').textContent = hub().reach || `Every route starts at ${hub().hub}.`;
   document.getElementById('crew').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === state.crew)));
   document.getElementById('peopleHint').textContent = state.n === 1 ? 'Solo run. Dares double up.' : `You + ${state.n - 1}. ${state.n >= 4 ? 'Enough for team games.' : state.n >= 2 ? 'Team games unlock at 4.' : ''}`;
   document.getElementById('budgetOut').textContent = 'AED ' + state.budget;
-  document.getElementById('explored').textContent = `${state.explored.length} of ${SPOTS.length} explored`;
+  document.getElementById('explored').textContent = `${state.explored.filter(id => { const s = byId(id); return s && spotRegion(s) === state.region; }).length} of ${SPOTS.filter(s => spotRegion(s) === state.region).length} explored`;
 }
 
-const B = { w: 54.305, e: 54.625, s: 24.400, n: 24.548 }; // wide enough for Yas and Saadiyat
 function drawMap() {
+  const B = hub().map;
   const cv = document.getElementById('map');
   const W = cv.clientWidth, H = cv.clientHeight;
   if (!W || !H) return;
@@ -1361,8 +1432,8 @@ function drawMap() {
   ctx.fillStyle = c('--map-bg'); ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = c('--map-grid'); ctx.lineWidth = 1;
   ctx.fillStyle = c('--muted'); ctx.font = `10px ${c('--font-mono')}`;
-  for (let lng = 54.32; lng < B.e; lng += 0.04) { const [x] = P(B.n, lng); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.fillText(lng.toFixed(2) + '°E', x + 3, H - 6); }
-  for (let lat = 24.42; lat < B.n; lat += 0.04) { const [, y] = P(lat, B.w); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillText(lat.toFixed(2) + '°N', 4, y - 3); }
+  for (let lng = Math.ceil(B.w / 0.04) * 0.04; lng < B.e; lng += 0.04) { const [x] = P(B.n, lng); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.fillText(lng.toFixed(2) + '°E', x + 3, H - 6); }
+  for (let lat = Math.ceil(B.s / 0.04) * 0.04; lat < B.n; lat += 0.04) { const [, y] = P(lat, B.w); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillText(lat.toFixed(2) + '°N', 4, y - 3); }
 
   const fog = document.createElement('canvas');
   fog.width = cv.width; fog.height = cv.height;
@@ -1371,7 +1442,7 @@ function drawMap() {
   f.globalAlpha = 0.93; f.fillStyle = c('--fog'); f.fillRect(0, 0, W, H); f.globalAlpha = 1;
   f.globalCompositeOperation = 'destination-out';
   const hole = (lat, lng, r) => { const [x, y] = P(lat, lng); const g = f.createRadialGradient(x, y, r * 0.45, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.beginPath(); f.arc(x, y, r, 0, Math.PI * 2); f.fill(); };
-  hole(HUB.lat, HUB.lng, W * 0.07);
+  hole(hub().lat, hub().lng, W * 0.07);
   state.explored.forEach(id => { const s = byId(id); if (s) hole(s.lat, s.lng, W * 0.13); });
   ctx.drawImage(fog, 0, 0, W, H);
 
@@ -1389,7 +1460,7 @@ function drawMap() {
     ctx.fillStyle = seen ? c('--fg') : c('--accent');
     ctx.fillText(label, x + (right ? 9 : -9), y + 4);
   }
-  const [hx, hy] = P(HUB.lat, HUB.lng);
+  const [hx, hy] = P(hub().lat, hub().lng);
   ctx.fillStyle = c('--fg'); ctx.fillRect(hx - 4, hy - 4, 8, 8);
   ctx.textAlign = 'left'; ctx.font = `600 10px ${c('--font-mono')}`; ctx.fillText('BUS STN', hx + 8, hy + 4);
 }
@@ -1407,6 +1478,13 @@ function setup() {
     b.dataset.n = i; b.textContent = i; b.setAttribute('aria-label', i === 1 ? 'Just me' : `${i} people`);
     b.onclick = () => { state.n = i; rollCurrent(); };
     ppl.append(b);
+  }
+  const rg = document.getElementById('regions');
+  for (const [id, r] of Object.entries(REGIONS)) {
+    const b = document.createElement('button');
+    b.dataset.r = id; b.textContent = r.label;
+    b.onclick = () => { state.region = id; state.quest = null; rollCurrent(); drawMap(); };
+    rg.append(b);
   }
   const cw = document.getElementById('crew');
   for (const [c, label] of CREW) {

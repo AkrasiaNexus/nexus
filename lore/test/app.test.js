@@ -34,13 +34,16 @@ test.after(async () => {
 });
 
 test('every spot has complete, sane data', async () => {
-  const { spots, bosses, bounds } = await page.evaluate(() => ({ spots: SPOTS, bosses: BOSSES, bounds: B }));
+  const { spots, bosses, regions } = await page.evaluate(() => ({ spots: SPOTS, bosses: BOSSES, regions: REGIONS }));
   assert.ok(spots.length >= 10);
   assert.equal(new Set(spots.map(s => s.id)).size, spots.length, 'ids are unique');
   for (const s of spots) {
     const where = `spot ${s.id}`;
     for (const key of ['name', 'short', 'why', 'hunt', 'cover']) assert.ok(typeof s[key] === 'string' && s[key].trim(), `${where}: ${key}`);
-    assert.ok(s.lat >= bounds.s && s.lat <= bounds.n && s.lng >= bounds.w && s.lng <= bounds.e, `${where}: inside the map`);
+    const r = regions[s.region || 'ad'];
+    assert.ok(r, `${where}: names a region that exists`);
+    const bounds = r.map;
+    assert.ok(s.lat >= bounds.s && s.lat <= bounds.n && s.lng >= bounds.w && s.lng <= bounds.e, `${where}: inside the ${r.label} map`);
     assert.ok(s.km >= 0 && s.dur > 0 && s.walk >= 0, `${where}: route numbers`);
     assert.ok(s.entry >= 0 && s.spend >= 0, `${where}: costs`);
     // Reachable by bus, by a cab when no bus goes there, or on foot from the station.
@@ -77,6 +80,35 @@ test('taxi-only spots split the cab, walk-only spots cost nothing to reach', asy
   assert.equal(+r[0].toFixed(2), 5.66, 'one cab shared by four');
   assert.equal(+r[1].toFixed(2), 9.06, 'five people need two cabs');
   assert.deepEqual(r.slice(2), [0, 2.5, 'by taxi', 'on foot', 'by bus']);
+});
+
+test('switching region changes the hub and only rolls that region\'s spots', async () => {
+  const r = await page.evaluate(() => {
+    const out = {};
+    for (const id of Object.keys(REGIONS)) {
+      state.region = id;
+      const allowed = SPOTS.filter(allowedToday);
+      out[id] = { hub: hub().hub, spots: allowed.length, strays: allowed.filter(s => (s.region || 'ad') !== id).length };
+    }
+    state.region = 'ad';
+    return out;
+  });
+  assert.ok(r.ad.spots > 20 && r.alain.spots >= 5, `both regions have spots: ${JSON.stringify(r)}`);
+  for (const [id, v] of Object.entries(r)) assert.equal(v.strays, 0, `${id} rolls only its own spots`);
+  assert.notEqual(r.ad.hub, r.alain.hub, 'each region starts at its own bus station');
+});
+
+test('a region with no combo of its own says so instead of crashing', async () => {
+  const r = await page.evaluate(() => {
+    REGIONS.nowhere = { label: 'Nowhere', hub: 'Nowhere Station', lat: 24.4, lng: 54.4, map: { w: 54, e: 55, s: 24, n: 25 }, reach: '' };
+    state.region = 'nowhere';
+    rollBoss();
+    const kind = state.quest.kind, why = state.quest.why;
+    delete REGIONS.nowhere; state.region = 'ad'; rollQuest();
+    return { kind, why };
+  });
+  assert.equal(r.kind, 'none');
+  assert.match(r.why, /combo/i);
 });
 
 test('a theme park day is reachable by bus and still fits the budget slider', async () => {
