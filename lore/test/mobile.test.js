@@ -35,14 +35,14 @@ test.after(async () => { await browser?.close(); await new Promise(r => server.c
 
 const tab = id => page.click(`#tabs button[data-tab="${id}"]`);
 
-test('the phone build opens on the quest, under a bar of four icons', async () => {
+test('the phone build opens on the quest, under a bar of five icons', async () => {
   // Arrange: the bar as the build leaves it.
   const tabs = await page.$$eval('#tabs button', bs => bs.map(b => [b.dataset.tab, b.getAttribute('aria-selected')]));
 
-  // Assert: four ways in, the quest first, and every icon drawn.
-  assert.deepEqual(tabs.map(t => t[0]), ['quest', 'album', 'heat', 'uae']);
+  // Assert: five ways in, the quest first, and every icon drawn.
+  assert.deepEqual(tabs.map(t => t[0]), ['quest', 'album', 'heat', 'uae', 'set']);
   assert.equal(tabs[0][1], 'true');
-  assert.equal(await page.$$eval('#tabs button svg', s => s.length), 4);
+  assert.equal(await page.$$eval('#tabs button svg', s => s.length), 5);
   assert.ok(await page.isVisible('#roll'), 'the quest controls are on the first tab');
   assert.ok(await page.isHidden('#lore'), 'the Lore Book is not on the quest tab');
 });

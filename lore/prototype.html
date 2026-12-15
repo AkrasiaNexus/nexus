@@ -10,7 +10,7 @@
   --bg:#EDF0F5; --surface:#FFFFFF; --surface-2:#E3E8F0; --fg:#0E1729; --muted:#556178; --line:#CBD3DF;
   --accent:#F2A41F; --accent-ink:#1C1404; --accent-text:#8F5507; --sea:#15857B; --danger:#B4232F;
   --fog:#1A2436; --map-bg:#D3E2E4; --map-grid:rgba(14,23,41,.09);
-  --led-bg:#0B111C; --led-fg:#FFB547;
+  --led-bg:#0B111C; --led-fg:#FFB547; --radius:14px;
   --font-display:"Unbounded","Arial Black",system-ui,sans-serif;
   --font-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -24,7 +24,50 @@
   --accent:#FFB547; --accent-ink:#1C1404; --accent-text:#FFC46B; --sea:#2EC4B6; --danger:#FF6B6B;
   --fog:#060B15; --map-bg:#11303A; --map-grid:rgba(230,235,244,.07); color-scheme:dark}
 
-body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5}
+/* Looks. A look repaints the token layer, so it rides over light and dark instead of sitting beside them. */
+:root[data-look="card"]{color-scheme:light;
+  --bg:#E8D9BC; --surface:#FFF6E6; --surface-2:#F3E6CA; --fg:#1B1230; --muted:#59496D; --line:#1B1230;
+  --accent:#E0531F; --accent-ink:#FFF6E6; --accent-text:#AF3A10; --sea:#1B6B5A; --danger:#9E1414;
+  --fog:#241A3A; --map-bg:#F3E6CA; --map-grid:rgba(27,18,48,.16); --radius:12px}
+:root[data-look="map"]{color-scheme:dark;
+  --bg:#07131F; --surface:#11203A; --surface-2:#18294A; --fg:#E7EEF8; --muted:#8FA6C6; --line:#2B4066;
+  --accent:#6FD3C7; --accent-ink:#07131F; --accent-text:#8FE2D7; --sea:#6FD3C7; --danger:#FF7A7A;
+  --fog:#030A12; --map-bg:#0E2436; --map-grid:rgba(231,238,248,.10); --radius:16px}
+:root[data-look="pixel"]{color-scheme:dark;
+  --bg:#10121F; --surface:#1B2036; --surface-2:#242B48; --fg:#C7D0E6; --muted:#7E8AA8; --line:#3A4468;
+  --accent:#E8537A; --accent-ink:#10121F; --accent-text:#FFD23F; --sea:#4BE3B1; --danger:#FF6B6B;
+  --fog:#05060C; --map-bg:#131A2E; --map-grid:rgba(75,227,177,.14); --radius:0px;
+  --font-display:"Press Start 2P",ui-monospace,monospace}
+:root[data-look="scrap"]{color-scheme:light;
+  --bg:#E4DCC6; --surface:#F7F2E2; --surface-2:#F3ECDA; --fg:#23201A; --muted:#6B6355; --line:#C3B897;
+  --accent:#D9452F; --accent-ink:#FFFDF6; --accent-text:#A8301E; --sea:#2F6E5E; --danger:#A8301E;
+  --fog:#2A2419; --map-bg:#EFE7D0; --map-grid:rgba(35,32,26,.14); --radius:3px;
+  --font-display:"Caveat","Segoe Script",cursive}
+:root[data-look="scratch"]{color-scheme:light;
+  --bg:#DDE1EC; --surface:#FFFFFF; --surface-2:#EDEFF4; --fg:#12143A; --muted:#5B6184; --line:#B9BED8;
+  --accent:#C8102E; --accent-ink:#FFFFFF; --accent-text:#A50D25; --sea:#0E7C6B; --danger:#C8102E;
+  --fog:#1A1D45; --map-bg:#E6E9F1; --map-grid:rgba(18,20,58,.12); --radius:10px}
+:root[data-look="vend"]{color-scheme:light;
+  --bg:#0D2318; --surface:#F3F7F2; --surface-2:#E2EDE4; --fg:#10231A; --muted:#4A6354; --line:#1E3A2A;
+  --accent:#FFCF2D; --accent-ink:#10231A; --accent-text:#8A6A00; --sea:#1E7A5A; --danger:#C2341F;
+  --fog:#050B07; --map-bg:#DDEADF; --map-grid:rgba(16,35,26,.14); --radius:5px}
+:root[data-look="comic"]{color-scheme:light;
+  --bg:#FFE86B; --surface:#FFFDF5; --surface-2:#FFF4C4; --fg:#141414; --muted:#4A4A4A; --line:#141414;
+  --accent:#E23A3A; --accent-ink:#FFFDF5; --accent-text:#B51F1F; --sea:#136B5B; --danger:#B51F1F;
+  --fog:#141414; --map-bg:#FFF4C4; --map-grid:rgba(20,20,20,.18); --radius:0px}
+:root[data-look="riso"]{color-scheme:light;
+  --bg:#E7DFCB; --surface:#F4EFE2; --surface-2:#E3E7F5; --fg:#1F3A8A; --muted:#54648F; --line:#1F3A8A;
+  --accent:#E8482F; --accent-ink:#F4EFE2; --accent-text:#C53620; --sea:#1F3A8A; --danger:#C53620;
+  --fog:#16265C; --map-bg:#E3E7F5; --map-grid:rgba(31,58,138,.16); --radius:0px}
+:root[data-look="quest"]{color-scheme:dark;
+  --bg:#1B140D; --surface:#2A1F14; --surface-2:#3A2C18; --fg:#E7D7B4; --muted:#A8956D; --line:#5A4420;
+  --accent:#C9A227; --accent-ink:#241A0B; --accent-text:#DFBC46; --sea:#6FD39B; --danger:#D4643C;
+  --fog:#0C0905; --map-bg:#241B10; --map-grid:rgba(231,215,180,.12); --radius:4px;
+  --font-display:"Instrument Serif",Georgia,serif}
+/* English only hides the Arabic line; both is the default, as the quest card has always shown it. */
+:root[data-lang="en"] .ar{display:none}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;zoom:var(--zoom,1)}
 .wrap{max-width:1140px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -38,14 +81,14 @@ button,select,input{font:inherit;color:inherit}
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start}
 @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 .col{display:grid;gap:20px;min-width:0}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;gap:16px;min-width:0}
 .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;gap:8px}
 .lbl output{font-family:var(--font-mono);color:var(--fg);letter-spacing:0;text-transform:none}
 .hint{font-size:13px;color:var(--muted)}
 .ctl{display:grid;gap:8px}
 
 .people{display:flex;flex-wrap:wrap;gap:6px}
-.people button,.chips button{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;cursor:pointer;transition:background .15s,border-color .15s}
+.people button,.chips button{border:1px solid var(--line);background:var(--surface-2);border-radius:max(0px,calc(var(--radius) - 4px));cursor:pointer;transition:background .15s,border-color .15s}
 .people button{width:42px;height:42px;font-family:var(--font-mono);font-weight:600;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{padding:7px 12px;font-size:14px;font-weight:500}
@@ -64,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
 .actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
-.btn{border-radius:12px;padding:13px 16px;font-family:var(--font-display);font-weight:500;font-size:15px;cursor:pointer;border:1px solid transparent}
+.btn{border-radius:max(0px,calc(var(--radius) - 2px));padding:13px 16px;font-family:var(--font-display);font-weight:500;font-size:15px;cursor:pointer;border:1px solid transparent}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.boss{background:var(--fg);color:var(--bg)}
 .btn.ghost{background:transparent;border-color:var(--line)}
@@ -138,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .share summary{cursor:pointer;font-weight:600;font-size:14px}
 .share textarea{box-sizing:border-box;width:100%;min-width:0;font:12px/1.4 var(--font-mono);background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;overflow-wrap:anywhere}
 .spotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.spotcard{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
+.spotcard{border:1px solid var(--line);border-radius:max(0px,calc(var(--radius) - 2px));padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
 .spotcard h4{font-family:var(--font-display);font-weight:500;font-size:15px;line-height:1.25;text-wrap:balance}
 .spotcard p{font-size:13.5px}
 .spotcard .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -284,6 +327,37 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button class="btn primary" id="spotAdd" type="button">Add this spot</button>
     <p class="fine" id="spotStatus" role="status"></p>
     <ol class="lore" id="mine"></ol>
+  </section>
+
+
+  <section class="panel" id="settings" aria-labelledby="setTitle">
+    <div class="ph"><h3 id="setTitle">Settings</h3><span class="meta" id="setStore"></span></div>
+
+    <div class="ctl"><span class="lbl" id="lookLbl">Look</span>
+      <div class="chips" id="looks" role="group" aria-labelledby="lookLbl"></div>
+      <p class="hint">A look brings its own colours, so it rides over light and dark rather than sitting beside them.</p></div>
+
+    <div class="ctl"><span class="lbl" id="sizeLbl">Text size</span>
+      <div class="chips" id="textsize" role="group" aria-labelledby="sizeLbl"></div></div>
+
+    <div class="ctl"><span class="lbl" id="appLbl">Appearance</span>
+      <div class="chips" id="appearance" role="group" aria-labelledby="appLbl"></div></div>
+
+    <div class="ctl"><span class="lbl" id="langLbl">Language</span>
+      <div class="chips" id="langpick" role="group" aria-labelledby="langLbl"></div>
+      <p class="hint">Spot names only. The rest of the app is English for now, so nothing here pretends otherwise.</p></div>
+
+    <div class="ctl"><label class="lbl" for="yourName">Your name</label>
+      <input type="text" id="yourName" maxlength="24" autocomplete="nickname" placeholder="what your crew calls you">
+      <p class="hint">Signs the quests you add, so a shared Lore Book says who logged the night. It stays on this phone unless you share a code.</p></div>
+
+    <div class="ctl"><span class="lbl" id="setCrewLbl">Out with</span>
+      <div class="chips" id="setCrew" role="group" aria-labelledby="setCrewLbl"></div></div>
+
+    <div class="ctl"><span class="lbl">This phone</span>
+      <div class="chips"><button class="btn ghost small" id="forget" type="button">Forget everything</button>
+        <button class="btn small" id="forgetYes" type="button" hidden>Yes, wipe it</button></div>
+      <p class="fine" id="forgetNote" role="status">Your map, your Lore Book, your photos and these settings all live in this browser. Nothing is on a server to delete.</p></div>
   </section>
 
   <footer class="foot">
@@ -1495,7 +1569,7 @@ function renderSpots() {
     const each = 2 * tripCost(s) + s.entry + s.spend;
     return `<div class="spotcard">
       <div class="row"><span class="${why ? 'nofit' : 'fit'}">${why ? 'Not today' : 'Fits today'}</span>${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-      <h4>${s.name}</h4>
+      <h4>${s.name}</h4>${s.ar ? `<span class="ar" lang="ar" dir="rtl">${s.ar}</span>` : ''}
       <p>${s.why}</p>
       <div class="row">${s.legs.map(l => `<span class="led">${l.line}</span>`).join('')}${s.taxi ? '<span class="led taxi">TAXI</span>' : ''}<span class="meta">${near ? kmBetween(near, s).toFixed(1) + ' km away · ' : ''}${s.dur} min ${tripMode(s)} · ${aed(each)} each</span></div>
       ${why ? `<p class="meta nofit">${why}</p>` : ''}
@@ -1631,7 +1705,7 @@ function complete() {
   const d = gulfNow();
   book = Campfire.addEntry(book, replica, `${replica}-${Date.now().toString(36)}`, {
     title: q.kind === 'boss' ? `${q.boss.name} Cleared` : q.main.title(q.spot),
-    meta: `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} · ${state.n} out · ${spots.map(s => s.short).join(' → ')}`,
+    meta: `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} · ${state.n} out · ${spots.map(s => s.short).join(' → ')}${settings.name ? ' · ' + settings.name : ''}`,
     created: Date.now()
   });
   spots.forEach(s => { book = Campfire.explore(book, s.id); });
@@ -1925,6 +1999,9 @@ function toast(msg) {
 }
 
 function setup() {
+  loadSettings();
+  applySettings();
+  setupSettings();
   const ppl = document.getElementById('people');
   for (let i = 1; i <= 8; i++) {
     const b = document.createElement('button');
@@ -2044,7 +2121,7 @@ function setup() {
 
   new ResizeObserver(drawMap).observe(document.getElementById('map'));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawMap);
-  new MutationObserver(drawMap).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(drawMap).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-look'] });
   const share = document.getElementById('share');
   share.addEventListener('toggle', () => { if (share.open) refreshCode(); });
   document.getElementById('copyCode').onclick = copyCode;
@@ -2116,6 +2193,112 @@ function syncYou() {
 function saveYou() {
   store(YOU, { adults: state.adults, crew: state.crew });
 }
+
+// Settings. Everything here is a token swap or an attribute on <html>, so no screen needs its own copy of the state.
+const SETTINGS = 'lore-abudhabi.settings.v1';
+const LOOKS = [['', 'Lore'], ['card', 'Trading card'], ['map', 'Map sheet'], ['pixel', 'Arcade'], ['scrap', 'Scrapbook'],
+  ['scratch', 'Scratch card'], ['vend', 'Vending machine'], ['comic', 'Comic panel'], ['riso', 'Riso zine'], ['quest', 'Quest log']];
+// Looks that borrow a face the app does not already load. Fetched the first time one is picked, not on every visit.
+const LOOK_FONT = { pixel: 'Press+Start+2P', scrap: 'Caveat:wght@500;700', quest: 'Instrument+Serif:ital@0;1' };
+const SIZES = [['s', 'Small'], ['', 'Normal'], ['l', 'Large'], ['xl', 'Largest']];
+const ZOOM = { s: 0.9, l: 1.15, xl: 1.3 };
+const APPEARANCE = [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
+const LANGS = [['both', 'English + العربية'], ['en', 'English']];
+const settings = { look: '', size: '', theme: '', lang: 'both', name: '' };
+
+const inList = (list, v) => list.some(([k]) => k === v);
+
+function loadSettings() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS) || 'null'); } catch (e) {}
+  if (!saved || typeof saved !== 'object') return;
+  if (inList(LOOKS, saved.look)) settings.look = saved.look;
+  if (inList(SIZES, saved.size)) settings.size = saved.size;
+  if (inList(APPEARANCE, saved.theme)) settings.theme = saved.theme;
+  if (inList(LANGS, saved.lang)) settings.lang = saved.lang;
+  if (typeof saved.name === 'string') settings.name = saved.name.slice(0, 24);
+}
+
+function applySettings() {
+  const root = document.documentElement;
+  root.dataset.look = settings.look;
+  root.dataset.lang = settings.lang;
+  if (settings.theme) root.dataset.theme = settings.theme; else delete root.dataset.theme;
+  root.style.setProperty('--zoom', ZOOM[settings.size] || 1);
+  if (settings.size) root.dataset.size = settings.size; else delete root.dataset.size;
+  loadLookFont(settings.look);
+}
+
+function loadLookFont(look) {
+  const family = LOOK_FONT[look];
+  if (!family || document.getElementById('font-' + look)) return;
+  const link = document.createElement('link');
+  link.id = 'font-' + look;
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${family}&display=swap`;
+  document.head.append(link);
+}
+
+function pickRow(id, list, key, after) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.textContent = '';
+  for (const [v, label] of list) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset[key] = v;
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(settings[SET_OF[key]] === v));
+    b.onclick = () => {
+      settings[SET_OF[key]] = v;
+      store(SETTINGS, settings);
+      applySettings();
+      renderSettings();
+      if (after) after();
+    };
+    box.append(b);
+  }
+}
+const SET_OF = { look: 'look', size: 'size', theme: 'theme', lang: 'lang' };
+
+function renderSettings() {
+  if (!document.getElementById('settings')) return;
+  pickRow('looks', LOOKS, 'look');
+  pickRow('textsize', SIZES, 'size');
+  pickRow('appearance', APPEARANCE, 'theme');
+  pickRow('langpick', LANGS, 'lang');
+  const crew = document.getElementById('setCrew');
+  crew.textContent = '';
+  for (const [v, label] of CREW) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.v = v;
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(state.crew === v));
+    b.onclick = () => { state.crew = v; saveYou(); renderControls(); renderSettings(); };
+    crew.append(b);
+  }
+  const used = Object.keys(localStorage).filter(k => k.startsWith('lore-abudhabi.'))
+    .reduce((n, k) => n + k.length + (localStorage.getItem(k) || '').length, 0);
+  document.getElementById('setStore').textContent = used ? `${(used / 1024).toFixed(0)} KB on this phone` : '';
+}
+
+function setupSettings() {
+  if (!document.getElementById('settings')) return;
+  renderSettings();
+  const name = document.getElementById('yourName');
+  name.value = settings.name;
+  name.onchange = () => { settings.name = name.value.trim().slice(0, 24); store(SETTINGS, settings); };
+  const yes = document.getElementById('forgetYes');
+  document.getElementById('forget').onclick = () => { yes.hidden = !yes.hidden; if (!yes.hidden) yes.focus(); };
+  yes.onclick = () => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('lore-abudhabi.')) localStorage.removeItem(k);
+    yes.hidden = true;
+    document.getElementById('forgetNote').textContent = 'Gone. Reload and it is a first visit again.';
+    renderSettings();
+  };
+}
+
 const rollCurrent = () => state.quest && state.quest.kind === 'boss' ? rollBoss() : rollQuest();
 setup();
 </script>

@@ -2,7 +2,7 @@
 <style>
 .wrap{padding-bottom:84px}
 @media (min-width:720px){.wrap{max-width:460px;margin-inline:auto}}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
   background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{display:grid;gap:4px;justify-items:center;padding:9px 4px 7px;background:none;border:0;cursor:pointer;
   font:inherit;font-size:10px;letter-spacing:.04em;color:var(--muted)}
@@ -37,6 +37,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.4"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.4" fill="currentColor" opacity=".9"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.4" fill="currentColor" opacity=".45"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.4"/></svg>Heat</button>
   <button type="button" role="tab" data-tab="uae" aria-controls="pane-uae" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>Emirates</button>
+  <button type="button" role="tab" data-tab="set" aria-controls="pane-set" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a1.9 1.9 0 1 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 
 <script>
@@ -46,10 +48,11 @@
   const tabs = document.getElementById('tabs');
   const album = document.getElementById('lore').closest('.panel');
   const heat = document.getElementById('map').closest('.panel');
+  const set = document.getElementById('settings');
   const kids = [...wrap.children].filter(el => !el.classList.contains('top'));
 
   const panes = {};
-  for (const id of ['quest', 'album', 'heat', 'uae']) {
+  for (const id of ['quest', 'album', 'heat', 'uae', 'set']) {
     const pane = document.createElement('div');
     pane.className = 'pane';
     pane.id = 'pane-' + id;
@@ -66,7 +69,8 @@
   panes.album.append(album);
   panes.heat.append(heat);
   panes.uae.append(uae);
-  for (const el of kids) if (el !== album && el !== heat) panes.quest.append(el);
+  panes.set.append(set);
+  for (const el of kids) if (el !== album && el !== heat && el !== set) panes.quest.append(el);
   for (const col of document.querySelectorAll('main.grid .col')) if (!col.children.length) col.remove();
 
   const show = id => {
@@ -102,6 +106,15 @@
     { kind: 0, title: 'Lore Book', what: 'Page', keys: 'album book photos notes share sync', run: () => show('album') },
     { kind: 0, title: 'City map', what: 'Page', keys: 'heat map fog explored', run: () => show('heat') },
     { kind: 0, title: 'Other emirates', what: 'Page', keys: 'emirates dubai sharjah ajman fujairah', run: () => show('uae') },
+    { kind: 0, title: 'Settings', what: 'Page', keys: 'settings account name language text size appearance look theme crew storage', run: () => show('set') },
+    ...[['looks', 'Look'], ['textsize', 'Text size'], ['appearance', 'Appearance'], ['langpick', 'Language']].map(([id, label]) => ({
+      kind: 0, title: label, what: 'Settings', keys: 'settings ' + id,
+      run: () => { show('set'); document.getElementById(id)?.scrollIntoView({ block: 'center' }); },
+    })),
+    ...LOOKS.filter(([key]) => key).map(([key, label]) => ({
+      kind: 0, title: label, what: 'Look', keys: 'look theme skin style ' + key,
+      run: () => { document.querySelector(`#looks button[data-look="${CSS.escape(key)}"]`)?.click(); show('set'); },
+    })),
     ...Object.entries(REGIONS).map(([id, r]) => ({
       kind: 1, title: r.label, what: 'Region', keys: id,
       run: () => { document.querySelector(`#regions button[data-r="${CSS.escape(id)}"]`)?.click(); show('quest'); },
