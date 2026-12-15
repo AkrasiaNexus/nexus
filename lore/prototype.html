@@ -213,6 +213,39 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .pop{animation:pop .25s ease-out}
 @keyframes pop{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Motion. Each one is short, plays once, and only where something on the screen has just changed.
+   Everything here is switched off further down for anyone who asks their phone for less of it. */
+@keyframes lore-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes lore-pop{0%{transform:scale(.94)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes lore-found{0%,100%{outline-color:var(--accent);outline-offset:2px}50%{outline-color:var(--accent);outline-offset:7px}}
+@keyframes lore-toast{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+button,.btn,.spotcard,.chips button,.people button{transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s}
+button:active,.btn:active{transform:scale(.97)}
+.people button[aria-pressed="true"],.chips button[aria-pressed="true"]{animation:lore-pop .2s ease-out}
+/* Hover only where there is a pointer: on a touchscreen it sticks after a tap. */
+@media (hover:hover){
+  .btn.primary:hover,.btn.boss:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.14)}
+  .spotcard:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(0,0,0,.10)}
+}
+
+/* The quest card is never replaced, only refilled, so render() restarts this by toggling .in. */
+.quest.in{animation:lore-in .3s ease-out}
+.quest.in>*{animation:lore-in .36s ease-out both}
+.quest.in>*:nth-child(2){animation-delay:.05s}
+.quest.in>*:nth-child(3){animation-delay:.1s}
+.quest.in>*:nth-child(4){animation-delay:.15s}
+.quest.in>*:nth-child(5){animation-delay:.2s}
+.spotgrid .spotcard{animation:lore-in .22s ease-out both}
+.lore li{animation:lore-in .26s ease-out both}
+.toast:not([hidden]){animation:lore-toast .25s ease-out}
+.intro .panel{animation:lore-pop .26s ease-out}
+.tplist:not([hidden]){animation:lore-in .14s ease-out}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  button:active,.btn:active,.btn.primary:hover,.btn.boss:hover,.spotcard:hover{transform:none}
+}
 </style>
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introQ" hidden>
@@ -1713,6 +1746,9 @@ function render() {
   renderSpots();
   const el = document.getElementById('quest');
   const q = state.quest;
+  el.classList.remove('in');
+  void el.offsetWidth;
+  el.classList.add('in');
   el.classList.toggle('isboss', q && q.kind === 'boss');
   if (!q || q.kind === 'none') {
     el.innerHTML = `<div class="qhead"><div class="eyebrow"><span class="tag kind">No quest</span></div>

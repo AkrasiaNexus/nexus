@@ -10,6 +10,15 @@
 .tabs button[aria-selected="true"]{color:var(--accent-text)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .pane{display:grid;gap:16px}
+.pane:not([hidden]){animation:lore-in .24s ease-out}
+.results li{animation:lore-in .16s ease-out both}
+.results li:nth-child(2){animation-delay:.03s}
+.results li:nth-child(3){animation-delay:.06s}
+.results li:nth-child(4){animation-delay:.09s}
+.results li:nth-child(n+5){animation-delay:.12s}
+.tabs button{transition:color .15s,transform .12s ease}
+.tabs button:active{transform:scale(.9)}
+.tabs button[aria-selected="true"] svg{animation:lore-pop .22s ease-out}
 .find{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px;display:grid;gap:8px}
 .find input{width:100%;padding:11px 13px;border-radius:max(0px,calc(var(--radius) * 2.5));border:1px solid var(--line);background:var(--surface);
   color:var(--fg);font:inherit;font-size:15px;-webkit-appearance:none}
@@ -20,7 +29,7 @@
 .results li[aria-selected="true"],.results li:hover{background:var(--surface-2)}
 .results .what{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .results .none{cursor:default;color:var(--muted);font-size:14px}
-.spotcard.found{outline:2px solid var(--accent);outline-offset:2px}
+.spotcard.found{outline:2px solid var(--accent);outline-offset:2px;animation:lore-found 1s ease-in-out 2}
 </style>
 
 <div class="find" id="find">
