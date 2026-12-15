@@ -28,6 +28,7 @@ export async function currentUser() {
 export const MFA_ROLES: Role[] = [];
 // Leaders who can publish challenges from the Challenges tab (each to their own school, class, community or everyone).
 export const CHALLENGE_CREATORS: Role[] = ["SUPER_ADMIN", "SCHOOL_ADMIN", "COMMUNITY_ADMIN", "TEACHER"];
+export const SHEET_IMPORTERS: Role[] = CHALLENGE_CREATORS; // weekly spreadsheet imports (matches log_sheet in SQL)
 
 // True once this session passed the second factor (aal2). Reads the session token locally, no network call.
 export const hasMfaSession = cache(async () => {
