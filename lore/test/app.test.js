@@ -569,7 +569,8 @@ test('the time pickers drop a short scrollable list, not a full-height one', asy
 test('everywhere off the island rolls as its own region, not inside Abu Dhabi City', async () => {
   // Arrange: the districts and what belongs to each, as the picker should offer them.
   const TOWNS = {
-    mussafah: ['shabiya', 'paknemat', 'surour', 'mazyad', 'makani'],
+    mussafah: ['shabiya', 'paknemat', 'surour', 'mazyad', 'makani', 'kanjikada', 'layali', 'royalgujrat',
+      'payyannur', 'panoor', 'hamro', 'teacave', 'crane', 'sugarsalt', 'capitalmall'],
     khalifa: ['khalifasouq', 'kcpark', 'airportpark', 'masdar', 'raha', 'shahama', 'bahiapark'],
     baniyas: ['baniyas', 'bawabat', 'shamkha', 'royalcity', 'shamkhapark'],
     yas: ['ferrari', 'trainyas', 'yasbay', 'wbworld', 'waterworld'],
