@@ -207,7 +207,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 .foot{font-size:12.5px;color:var(--muted);max-width:90ch;display:grid;gap:4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
-.intro{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:24px;z-index:30}
+.intro{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:24px;z-index:60}
 .intro[hidden]{display:none}
 .intro .panel{max-width:34ch;gap:12px}
 .intro h2{font-family:var(--font-display);font-size:21px;font-weight:600}
@@ -465,7 +465,7 @@ const SPOTS = [
     hunt:'the biggest slam and the one trick that lands', cover:'Sat on the lip of the bowl, feet hanging in.' },
   { id:'marsana', region:'hudayriyat', name:'Marsana Boardwalk', short:'Marsana', ar:'مرسانا', lat:24.4148, lng:54.3492, km:10.5, dur:32, walk:120,
     legs:[{ line:'73', toward:'Al Hudayriat / Mar Vista', from:'Abu Dhabi Bus Station', to:'Marsana Beach' }],
-    tags:['chill','sunset'], entry:0, spend:0,
+    tags:['romance','chill','sunset'], entry:0, spend:0,
     why:'The boardwalk the 73 drops you on: beach on one side, a strip of places to eat on the other, and the skyline across the water. Walking it costs nothing.',
     extra:'The bus stop is called Marsana Beach, so you step off into it. Last 73 back goes late, but check the Abu Dhabi Mobility app before you settle in.',
     hunt:'the best skyline gap and someone fishing', cover:'Backs to the water with the city lit up behind you.' },
@@ -476,7 +476,7 @@ const SPOTS = [
     hunt:'a shell, a kite and someone on a bike', cover:'Run at the camera across the sand at golden hour. Keep the best freeze-frame.' },
   { id:'shade', name:'The Shade House', short:'Shade House', ar:'حديقة أم الإمارات', lat:24.4532, lng:54.3809, km:2.9, dur:27, walk:1730,
     legs:[{ line:'54', toward:'Al Rawdah / Zayed Grand Mosque', from:'Abu Dhabi Bus Station', to:'Amin Saeed Al Awadhi Mosque, Sultan Bin Zayed St' }],
-    tags:['chill'], entry:10, spend:0,
+    tags:['romance','chill'], entry:10, spend:0,
     why:'A giant lattice greenhouse inside Umm Al Emarat Park, with two upper decks looking over the city. AED 10 entry, open until midnight.',
     hunt:'the plant with the biggest leaves, then the best view from the top deck', cover:'Top deck, lattice shadows striped across everyone.' },
   { id:'turf', name:'Thursday Race Night', short:'Turf Club', ar:'نادي أبوظبي للفروسية', lat:24.4470, lng:54.3822, km:6.2, dur:49, walk:3008,
@@ -487,45 +487,45 @@ const SPOTS = [
     hunt:'the horse with the most ridiculous name on the race card', cover:'Against the rail with the floodlights behind you.' },
   { id:'mangroves', name:'Eastern Mangroves Promenade', short:'Mangroves', ar:'القرم الشرقي', lat:24.4440, lng:54.4300, km:9.7, dur:45, walk:1930,
     legs:[{ line:'54', toward:'Al Rawdah / Zayed Grand Mosque', from:'Abu Dhabi Bus Station', to:'Al Murjan Tower, Sultan Bin Zayed St' }],
-    tags:['sunset','chill'], entry:0, spend:0,
+    tags:['romance','sunset','chill'], entry:0, spend:0,
     why:'A boardwalk through the mangroves near the Dolphin area, with benches right on the still water. Strangely quiet for somewhere this close to the city. Evenings only; it is brutal at midday.',
     hunt:'a crab, a heron and a kayak', cover:'Low angle from the path, mangroves filling the bottom of the frame.' },
   { id:'breakwater', name:'The Breakwater Ledge', short:'Breakwater', ar:'كاسر الأمواج', lat:24.4775, lng:54.3200, km:10.4, dur:49, walk:730,
     legs:[{ line:'54', toward:'Zayed Port / Fish Market', from:'Abu Dhabi Bus Station', to:'LLH Hospital, Sultan Bin Zayed St' },
           { line:'67', toward:'Al Kasir / Marina Mall', from:'Al Dar Academies, Zayed The First St', to:'Marina Mall' }],
-    tags:['edge','sunset','chill'], entry:0, spend:0,
+    tags:['romance','edge','sunset','chill'], entry:0, spend:0,
     why:'Sit on the rock ledge with your legs over the edge, waves hitting the rocks below and the whole Corniche skyline straight ahead. Free, and quiet on weekdays.',
     extra:'The bus drops you at Marina Mall. Walking through it does not count as going to the mall. The ledge has no fence: sit, never stand on the edge, and move back once it is too dark to see the rocks.',
     hunt:'the tallest tower anyone can name and the biggest wave of the night', cover:'Legs over the ledge, backs to the camera, skyline in front.' },
   { id:'bateen', name:'Al Bateen Beach & Bridge Lookout', short:'Al Bateen', ar:'البطين', lat:24.4262, lng:54.3720, km:7.3, dur:50, walk:2200,
     legs:[{ line:'73', toward:'Al Hudayriat / Mar Vista', from:'Abu Dhabi Bus Station', to:'Al Bateen St, Shakhbout Bin Sultan St' }],
     taxi:{ min:15, km:9.7, from:'Abu Dhabi Bus Station' },
-    tags:['sunset','edge','chill'], entry:0, spend:0,
+    tags:['romance','sunset','edge','chill'], entry:0, spend:0,
     why:'A public beach locals use, then the open car park by Hudayriyat Bridge that photographers go to for skyline sunsets. Watch the bridge light up as it gets dark.',
     extra:'From the bus stop it is about 1 km to Al Bateen Beach, then another 1.2 km along the water to the car park by the bridge. Around 30 minutes on foot.',
     hunt:'a kitesurfer, a fishing line and the first bridge light to switch on', cover:'Silhouettes against the bridge lights, one person mid-jump.' },
   { id:'raha', region:'khalifa', name:'Al Raha Canal Walk', short:'Al Raha', ar:'شاطئ الراحة', lat:24.4382, lng:54.5737, km:27.7, dur:51, walk:636,
     legs:[{ line:'170', toward:'Al Raha Beach / Al Zeina', from:'Abu Dhabi Bus Station', to:'Al Raha Creek, Al Rahah St' },
           { line:'175', toward:'Al Khalidiyah / Children\'s Garden', from:'Al Raha Creek', to:'Al Raha Mall' }],
-    tags:['chill'], entry:0, spend:0,
+    tags:['romance','chill'], entry:0, spend:0,
     why:'A walkway along the canal with jet skis on the water and a proper evening crowd after 6pm. Free to walk, with cafes along the way. The furthest spot on the list, so it is a commitment.',
     hunt:'a jet ski, a cat and the most expensive-looking boat', cover:'On the canal edge with the lights reflecting in the water behind you.' },
   { id:'reem', name:'Reem Central Park', short:'Reem', ar:'جزيرة الريم', lat:24.5037, lng:54.4094, km:9.4, dur:55, walk:1298,
     legs:[{ line:'N2', toward:'Al Zahiyah Bus Stn', from:'Abu Dhabi Bus Station', to:'Gold Center' },
           { line:'67', toward:'Al Reem / Shams Abu Dhabi', from:'Lifeline Hospital, Zayed The First St', to:'Reem Central Park' }],
-    tags:['chill'], entry:0, spend:0,
+    tags:['romance','chill'], entry:0, spend:0,
     why:"The residents' park on Reem Island, with waterfront paths and the towers lit up across the channel at night.",
     hunt:'three different dog breeds', cover:'On the waterfront edge with the towers lit up behind you.' },
   { id:'bateenmarina', name:'Marsa Al Bateen & the Old Dhow Harbour', short:'Bateen Marina', ar:'مرسى البطين', lat:24.4532, lng:54.3384, km:5.7, dur:36, walk:1171,
     legs:[{ line:'71', toward:'Al Kasir / Marina Mall', from:'Abu Dhabi Bus Station, Hazza Bin Zayed St', to:'Central Bank of the UAE, King Abdullah bin Abdulaziz Al Saud St' }],
     taxi:{ min:14, km:6.7, from:'Abu Dhabi Bus Station' },
-    tags:['chill'], entry:0, spend:0,
+    tags:['romance','chill'], entry:0, spend:0,
     why:"A free waterfront promenade in Al Bateen, which used to be the city's fishing harbour and boatbuilding quarter. Walk past the yachts to the jetty where old wooden dhows still tie up, and it gets properly quiet once it's dark.",
     extra:'The promenade is public and free; we found no posted closing time. The cafes along it (tashas and co.) are pricey, so bring your own karak. Sources disagree on whether the old dhow-building yard still works, so treat any boatbuilding you see as a bonus.',
     hunt:'the oldest-looking dhow on the jetty and the most ridiculous yacht name', cover:'Sitting on the jetty edge, dhows behind you and yachts behind them.' },
   { id:'khalidiya', name:'Khalidiya Park After Dark', short:'Khalidiya', ar:'حديقة الخالدية', lat:24.4672, lng:54.3379, km:7.3, dur:38, walk:781,
     legs:[{ line:'33', toward:'Al Khalidiyah / Children\'s Garden', from:'Abu Dhabi Bus Station', to:'Abu Dhabi Energy Center, Zayed The First St' }],
-    tags:['chill'], entry:1, spend:0,
+    tags:['romance','chill'], entry:1, spend:0,
     why:'One of the oldest neighbourhood parks in the city, reopened in March 2026 after a two-year rebuild, now with a skate area, courts, an amphitheatre and a cooled walkway. Evenings it fills up with Khalidiya families and teens, not tourists.',
     extra:'Now officially called Sheikha Fatima Park. Sources disagree on the details: The National (Apr 2026) says daily 8am–11pm and free; Property Finder says it closes at 10pm Sunday–Wednesday and 11pm Thursday–Saturday, with AED 1 entry after 3pm. Bring AED 1 just in case and plan to leave by 22:00 on weeknights.',
     hunt:'a skater landing a trick, a basketball game you could join and the oldest palm in the park', cover:'Sit on the amphitheatre steps, everyone a row apart, park lights behind you.' },
@@ -539,7 +539,7 @@ const SPOTS = [
   { id:'arthouse', name:'Art House Café', short:'Art House', lat:24.4605, lng:54.3487, km:4.7, dur:31, walk:883,
     legs:[{ line:'11', toward:'Al Kasir / Marina Mall', from:'Abu Dhabi Bus Station (Hazza Bin Zayed St side)', to:'Civil Defence, Al Bateen St' }],
     taxi:{ min:12, km:5.9, from:'Abu Dhabi Bus Station' },
-    tags:['chill'], entry:0, spend:20, arriveBy:20*60+30, maxStay:90,
+    tags:['romance','chill'], entry:0, spend:20, arriveBy:20*60+30, maxStay:90,
     why:'A converted villa in the back streets of Al Bateen, full of recycled furniture and murals, where you can paint bricks and plates while you sit. Residents voted it the top hidden gem in a 2026 DCT Abu Dhabi survey.',
     extra:'Coffee is around AED 14–22; full meals cost more. Closing time differs by listing (about 22:00–23:00), so get there by 20:30.',
     hunt:'the oldest suitcase in the room and a painted brick you would actually keep', cover:'Around the table mid-painting, nobody looking at the camera.' },
@@ -551,7 +551,7 @@ const SPOTS = [
     hunt:'the toy train, the oldest-looking boat in the museum and the quietest bench in the park', cover:'Everyone on the train at once, looking way too serious about it.' },
   { id:'alfay', name:'Al Fay Park', short:'Al Fay', lat:24.4916, lng:54.4052, km:5.1, dur:25, walk:822,
     legs:[{ line:'73', toward:'Al Reem / Shams Abu Dhabi', from:'Abu Dhabi Bus Station', to:'Al Reem St / Football Academy' }],
-    tags:['chill'], entry:0, spend:0,
+    tags:['romance','chill'], entry:0, spend:0,
     why:'A wild-looking park on Reem Island planted only with native desert plants and ghaf trees, so it feels more like a patch of scrubland than a lawn. Sloping paths, quiet corners and a skate park, and it is one bus and 25 minutes away.',
     extra:'Free entry. Visit Abu Dhabi lists it open 07:00–22:00 Monday to Friday and until midnight on Saturday and Sunday, so on weekdays leave by 22:00.',
     hunt:'a ghaf tree, a skateboarder and the quietest bench in the park', cover:'Everyone half-hidden in the tall native grass, only heads showing.' },
@@ -564,7 +564,7 @@ const SPOTS = [
   { id:'ghafforest', name:'The Ghaf Forest Park', short:'Ghaf Forest', ar:'حديقة الملك حمد بن عيسى آل خليفة', lat:24.4360, lng:54.4094, km:5.8, dur:29, walk:1071,
     legs:[{ line:'34', toward:'Al Rawdah / Abu Dhabi Courts', from:'Abu Dhabi Bus Station', to:'Abdul Rahman Hassan Al Zaabi Mosque, Sultan Bin Zayed St' }],
     taxi:{ min:10, km:5.8, from:'Abu Dhabi Bus Station' },
-    tags:['chill'], entry:0, spend:0,
+    tags:['romance','chill'], entry:0, spend:0,
     why:'King Hamad Bin Isa Al Khalifa Park in Al Mushrif, opened in December 2025 around more than 1,100 old ghaf trees, so it feels like walking through a forest in the middle of the city. Elevated trails, a pump track, meditation decks and food trucks, and still mostly a residents-only secret.',
     extra:'Free entry. Its Google Maps listing says 8am–10pm Sunday to Thursday and 8am–11pm Friday and Saturday, so on weeknights leave by 22:00. Food-truck and café prices are not listed anywhere we found.',
     hunt:'the thickest ghaf trunk, a bike on the pump track and the quietest meditation deck', cover:'On the elevated trail with the tree canopy all around you, everyone looking up.' },
@@ -598,9 +598,9 @@ const SPOTS = [
   {"id": "trainyas", "region": "yas", "name": "Ride the F1 Track", "short": "Yas Circuit", "ar": "حلبة مرسى ياس", "lat": 24.4723, "lng": 54.6059, "km": 34.0, "dur": 75, "walk": 200, "legs": [{"line": "190", "toward": "Yas Island", "from": "Abu Dhabi Bus Station", "to": "Yas Mall, Yas Island"}, {"line": "Yas Express", "toward": "Yas Marina Circuit", "from": "Yas Mall", "to": "Yas Marina Circuit"}], "taxi": {"min": 37, "km": 34.0, "from": "Abu Dhabi Bus Station"}, "tags": ["edge", "chaos"], "entry": 0, "spend": 0, "days": [1, 3], "arriveBy": 1200, "maxStay": 120, "why": "TrainYAS opens the actual Formula 1 track at Yas Marina Circuit to walkers, runners and cyclists, with free bikes and helmets. Race your friends down the main straight.", "extra": "Mondays and Wednesdays, 6pm to 10pm, unless the track is booked. Bus 190 runs from the bus station to Yas Island in about 40 to 60 minutes, then the free Yas Express leisure shuttle stops at the circuit roughly hourly until about 10:35pm. A taxi is the fallback if you miss it.", "hunt": "the start/finish line and the tunnel", "cover": "Lined up on the grid like the start of a race."},
   {"id": "yasbay", "region": "yas", "name": "Yas Bay Night Walk", "short": "Yas Bay", "ar": "خليج ياس", "lat": 24.4604, "lng": 54.6042, "km": 32.0, "dur": 75, "walk": 300, "legs": [{"line": "190", "toward": "Yas Island", "from": "Abu Dhabi Bus Station", "to": "Yas Mall, Yas Island"}, {"line": "Yas Express", "toward": "Yas Bay / Yas Marina", "from": "Yas Mall", "to": "Yas Bay"}], "taxi": {"min": 35, "km": 32.0, "from": "Abu Dhabi Bus Station"}, "tags": ["chill"], "entry": 0, "spend": 0, "why": "A long waterfront boardwalk on Yas Island beside Etihad Arena, busy at night with music drifting out of the restaurants. Free to walk.", "extra": "Bus 190 from the bus station to Yas Island, then the free Yas Express shuttle to the Yas Bay stop; the last one through Yas Bay is around 11pm. A taxi is the fallback.", "hunt": "the arena, a yacht and the busiest table", "cover": "On the boardwalk rail with the arena lit up behind you."},
   {"id": "saadiyat", "region": "saadiyat", "name": "Saadiyat Gallery Hop", "short": "Saadiyat", "ar": "السعديات", "lat": 24.5345, "lng": 54.4191, "km": 11.3, "dur": 35, "walk": 900, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "Mamsha Al Saadiyat"}], "taxi": {"min": 17, "km": 11.3, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "edge"], "entry": 0, "spend": 0, "arriveBy": 1140, "maxStay": 60, "why": "Two free art spaces side by side in the Saadiyat Cultural District: Manarat Al Saadiyat's galleries and the Bassam Freiha Art Foundation. Big-museum island, zero-dirham evening.", "extra": "Manarat is open 9am to 8pm. Bus 94 runs from the bus station toward Mamsha Al Saadiyat and the Louvre; it drops you on Mamsha, about a 10 minute walk from Manarat. A taxi is quicker if you are tight on time.", "hunt": "the piece you would steal (you will not)", "cover": "Each of you copying the pose of a different artwork."},
-  {"id": "mamsha", "region": "saadiyat", "name": "Mamsha Sunset Promenade", "short": "Mamsha", "ar": "ممشى السعديات", "lat": 24.5385, "lng": 54.411, "km": 12.4, "dur": 35, "walk": 400, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "Mamsha Al Saadiyat"}], "taxi": {"min": 19, "km": 12.4, "from": "Abu Dhabi Bus Station"}, "tags": ["sunset", "chill"], "entry": 0, "spend": 0, "why": "The beachfront promenade by the Saadiyat museums. Walking it is free (the sand is mostly through beach clubs), and the sunset over the water is the point.", "extra": "Bus 94 from the bus station runs toward Mamsha Al Saadiyat and stops on the promenade itself. Check the Abu Dhabi Mobility app for the last bus back.", "hunt": "the best sunset gap between the buildings", "cover": "Silhouettes on the promenade wall."},
+  {"id": "mamsha", "region": "saadiyat", "name": "Mamsha Sunset Promenade", "short": "Mamsha", "ar": "ممشى السعديات", "lat": 24.5385, "lng": 54.411, "km": 12.4, "dur": 35, "walk": 400, "legs": [{"line": "94", "toward": "Mamsha Al Saadiyat / Louvre", "from": "Abu Dhabi Bus Station", "to": "Mamsha Al Saadiyat"}], "taxi": {"min": 19, "km": 12.4, "from": "Abu Dhabi Bus Station"}, "tags": ["romance", "sunset", "chill"], "entry": 0, "spend": 0, "why": "The beachfront promenade by the Saadiyat museums. Walking it is free (the sand is mostly through beach clubs), and the sunset over the water is the point.", "extra": "Bus 94 from the bus station runs toward Mamsha Al Saadiyat and stops on the promenade itself. Check the Abu Dhabi Mobility app for the last bus back.", "hunt": "the best sunset gap between the buildings", "cover": "Silhouettes on the promenade wall."},
   {"id": "jubail", "region": "saadiyat", "name": "Jubail Mangrove Boardwalk", "short": "Jubail", "ar": "جزيرة الجبيل", "lat": 24.54, "lng": 54.487, "km": 18.6, "dur": 20, "walk": 600, "legs": [], "taxi": {"min": 20, "km": 18.6, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "sunset"], "entry": 15, "spend": 0, "arriveBy": 1200, "why": "A raised boardwalk deep into the mangroves on Jubail Island: crabs on the mud, herons in the branches and almost no city noise.", "extra": "AED 15 entry. The boardwalk is open 7am to 9pm. No direct bus, so this one is a taxi.", "hunt": "a crab, a heron and a fish jumping", "cover": "In the middle of the boardwalk with mangroves on both sides.", "maxStay": 60},
-  {"id": "qana", "region": "maqta", "name": "Al Qana Waterfront", "short": "Al Qana", "ar": "القناة", "lat": 24.402, "lng": 54.4959, "km": 18.6, "dur": 22, "walk": 400, "legs": [], "taxi": {"min": 22, "km": 18.6, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "sunset"], "entry": 0, "spend": 0, "why": "A waterfront promenade on Khor Al Maqta with a view of the Grand Mosque across the water. No entry fee to walk it.", "extra": "No direct bus, so this one is a taxi.", "hunt": "the best mosque view across the water", "cover": "Leaning on the rail with the mosque behind you."},
+  {"id": "qana", "region": "maqta", "name": "Al Qana Waterfront", "short": "Al Qana", "ar": "القناة", "lat": 24.402, "lng": 54.4959, "km": 18.6, "dur": 22, "walk": 400, "legs": [], "taxi": {"min": 22, "km": 18.6, "from": "Abu Dhabi Bus Station"}, "tags": ["romance", "chill", "sunset"], "entry": 0, "spend": 0, "why": "A waterfront promenade on Khor Al Maqta with a view of the Grand Mosque across the water. No entry fee to walk it.", "extra": "No direct bus, so this one is a taxi.", "hunt": "the best mosque view across the water", "cover": "Leaning on the rail with the mosque behind you."},
   {"id": "tavern", "name": "Board Game Tavern", "short": "Table Top Tavern", "lat": 24.49, "lng": 54.36, "km": 3.2, "dur": 8, "walk": 200, "legs": [], "taxi": {"min": 8, "km": 3.2, "from": "Abu Dhabi Bus Station"}, "tags": ["chill", "chaos"], "entry": 0, "spend": 40, "why": "Table Top Tavern is a board game café near Corniche Plaza Tower in Istiqlal with a huge game library and no time limit once you're in.", "extra": "Around AED 35 to 45 each for unlimited games. Opens 4pm. A short taxi.", "hunt": "the game with the most pieces", "cover": "Everyone flipping the table (not really).", "maxStay": 120},
   {"id": "zahrat", "name": "Shawarma Since 1986", "short": "Zahrat Lebnan", "ar": "زهرة لبنان", "lat": 24.4895, "lng": 54.3817, "km": 3.1, "dur": 35, "walk": 1900, "legs": [{"line": "N2", "toward": "Al Zahiyah Bus Stn", "from": "Abu Dhabi Bus Station", "to": "Gold Center, Sultan Bin Zayed St"}], "taxi": {"min": 6, "km": 3.1, "from": "Abu Dhabi Bus Station"}, "tags": ["food"], "entry": 0, "spend": 15, "maxStay": 120, "why": "Zahrat Lebnan has been grilling shawarma in Abu Dhabi since 1986, and r/abudhabi still names it when people ask for the real thing. This is the Al Zahiyah branch on Adan Street. Order the classic and judge it like critics.", "extra": "About AED 15 each for a shawarma and a juice (estimate). The bus leaves you a 20-minute walk away; a cab from the station is about 6 minutes.", "hunt": "the oldest photo on the wall", "cover": "Everyone mid-bite, nobody looking at the camera."},
   {"id": "loop34", "name": "The 34 Sunset Ride", "short": "Corniche End", "ar": "الكورنيش", "lat": 24.4615, "lng": 54.3173, "km": 7.2, "dur": 35, "walk": 200, "legs": [{"line": "34", "toward": "Emirates Palace Hotel", "from": "Sultan Bin Zayed St / Abu Dhabi Bus Station", "to": "Corniche Street / Emirates Palace Hotel"}], "tags": ["sunset", "chill"], "entry": 0, "spend": 0, "why": "Bus 34 runs the full length of the Corniche to its last stop at the far west end. Leave about 40 minutes before sunset, grab the right-hand window seats and watch the whole waterfront go gold, then sit at the end of the line until the lights come on.", "extra": "The ride from the station is about 26 stops. Sit on the right going out for the sea side.", "hunt": "the first streetlight to switch on", "cover": "Silhouettes at the bus window with the sun behind."},
@@ -691,14 +691,14 @@ const SPOTS = [
     cover:'All of you pulling the same face as the nearest animal.' },
   { id:'hafeet', name:'Jebel Hafeet Summit Road', short:'Jebel Hafeet', ar:'جبل حفيت', region:'alain', lat:24.058, lng:55.7809, km:27.8, dur:56, walk:200,
     legs:[], taxi:{ min:43, km:27.8, from:'Al Ain Bus Station' },
-    tags:['sunset','edge'], entry:0, spend:0, arriveBy:17*60, maxStay:90,
+    tags:['romance','sunset','edge'], entry:0, spend:0, arriveBy:17*60, maxStay:90,
     why:"Eleven kilometres of switchbacks up a 1,240 metre mountain, widely called one of the best driving roads on earth, ending at a car park where you can see the whole oasis and into Oman. Go for sunset and watch the city lights come on below you.",
     extra:'Free. There is no bus up the mountain, so this one is a cab and it is not cheap; split it. Come down before it gets properly dark unless your driver is waiting.',
     hunt:'the best switchback view on the way up and the Oman border from the top',
     cover:'On the summit wall with the whole oasis lit up behind you.' },
   { id:'mubazzarah', name:'Green Mubazzarah Hot Springs', short:'Mubazzarah', ar:'مبزرة الخضراء', region:'alain', lat:24.1025, lng:55.7504, km:17.5, dur:40, walk:400,
     legs:[], taxi:{ min:22, km:17.5, from:'Al Ain Bus Station' },
-    tags:['chill','family'], entry:0, spend:0, maxStay:120,
+    tags:['romance','chill','family'], entry:0, spend:0, maxStay:120,
     why:"Green lawns and warm mineral streams at the bottom of Jebel Hafeet, fed by hot springs that come out of the mountain at around 40 degrees. Families picnic on the grass until late and the water is genuinely hot enough to sit in.",
     extra:'Free to walk in; some pools and chalets charge. No bus, so share a cab, and it is on the way up Jebel Hafeet if you want both in one trip.',
     hunt:'the hottest stream you can keep your hand in and the best patch of grass left',
@@ -761,7 +761,7 @@ const SPOTS = [
   { id:'arabia', name:'Cafe Arabia', short:'Cafe Arabia', ar:'كافيه أرابيا', lat:24.4559, lng:54.3793, km:2.8, dur:20, walk:150,
     legs:[{ line:'110', toward:'ICAD Residential City', from:'Abu Dhabi Bus Station', to:'Sheikh Rashid Bin Saeed Street / Mohamed Bin Khalifa Street' }],
     taxi:{ min:12, km:2.8, from:'Abu Dhabi Bus Station' },
-    tags:['chill','food'], entry:0, spend:40, maxStay:120,
+    tags:['romance','chill','food'], entry:0, spend:40, maxStay:120,
     why:"A whole villa turned into a cafe on 15th Street: three floors of lanterns, battered sofas, wall paintings and bookcases, plus an open-air lounge upstairs. It is where people go to sit for three hours and nobody comes to move you on. Arabic mezze and proper coffee.",
     extra:'About AED 30 to 50 a head for coffee and something to eat; the brunch has gone for around AED 65. OpenStreetMap lists 8am to 10:30pm most days and 10pm Thursday and Friday. Smoking is outside only. Bus 110 stops on the corner, but it runs roughly every two hours, so at 2.8km a shared cab is usually faster.',
     hunt:'the best seat in the building and the strangest thing on a bookshelf',
@@ -769,7 +769,7 @@ const SPOTS = [
   { id:'thirdplace', name:'The Third Place Cafe', short:'Third Place', ar:'المكان الثالث', lat:24.4692, lng:54.3369, km:5.9, dur:30, walk:500,
     legs:[{ line:'34', toward:'Emirates Palace Hotel', from:'Sultan Bin Zayed St / Abu Dhabi Bus Station', to:'Corniche Street / Public Beach Main Entrance' }],
     taxi:{ min:15, km:5.9, from:'Abu Dhabi Bus Station' },
-    tags:['chill','sunset'], entry:0, spend:35, maxStay:120,
+    tags:['romance','chill','sunset'], entry:0, spend:35, maxStay:120,
     why:"A villa cafe at the quiet end of Corniche Road West, built deliberately as a third place: not home, not work, somewhere to sit. Outdoor seating, free wifi, open until 11pm, and a five minute walk from the Corniche itself, so you can watch the sunset and then come in off the heat.",
     extra:'Roughly AED 25 to 45 a head. OpenStreetMap has it open 8am to 11pm daily with outdoor seating and free wifi. Take bus 34 to the public beach entrance and walk west along the Corniche.',
     hunt:'the best outdoor table and the last of the light off the water',
@@ -796,7 +796,7 @@ const SPOTS = [
     cover:'All of you behind the biggest pile of produce in the market.' },
   { id:'mirfashore', name:'Mirfa Shore Walk', short:'Mirfa Shore', ar:'المرفأ', region:'dhafra', lat:24.0976, lng:53.4878, km:99.3, dur:95, walk:1500,
     legs:[{ line:'X71', toward:'Marfa Bus Station', from:'Madinat Zayed Bus Station', to:'Marfa Bus Station' }],
-    tags:['sunset','chill'], entry:0, spend:0, arriveBy:18*60, maxStay:120, lastBus:20*60+30,
+    tags:['romance','sunset','chill'], entry:0, spend:0, arriveBy:18*60, maxStay:120, lastBus:20*60+30,
     why:'Mirfa is a small coastal town on the Gulf with a public walkway and an open beach, and the wind that makes it a kitesurfing spot in winter. Flat water, almost nobody there on a weekday, and the sun going down over the sea instead of over a skyline.',
     extra:'The X71 runs about every two hours and the last bus back from Marfa leaves at 20:30, so work backwards from that. Marfa Bus Station is in the town and the shore is roughly a 20 minute walk from it.',
     hunt:'a kite on the water and the furthest thing you can see out to sea',
@@ -968,6 +968,29 @@ const SPOTS = [
     extra:'The buses that pass near it leave three or four kilometres of walking, so take a cab, about 16 minutes from the bus station, split between you. Opening hours are not published anywhere reliable, so ring ahead or treat the trip as a gamble.',
     hunt:'the tool none of you can name and the smallest doorway you can fit through',
     cover:'In a mud-brick doorway, one behind the other, all looking out.' },
+  { id:'watan', name:'Qasr Al Watan Light Show', short:'Qasr Al Watan', ar:'قصر الوطن', lat:24.4594, lng:54.3076, km:9.2, dur:48, walk:757,
+    legs:[{ line:'34', toward:'Al Ras Al Akhdar / Qasr Al Watan', from:'Abu Dhabi Bus Station', to:'Al Ras Al Akhdar, Qasr Al Watan' }],
+    taxi:{ min:14, km:9.2, from:'Abu Dhabi Bus Station' },
+    tags:['romance','pricey','chill'], entry:65, spend:0,
+    why:'The working presidential palace, open to anyone who buys a ticket, with a projection show thrown across the whole west face after dark. The palace gardens at night are the quietest place on the island.',
+    extra:'Adult entry was AED 65 when checked on 15 Dec 2026; the light show runs after sunset and is included. Route 34 runs out to Al Ras Al Akhdar for Qasr Al Watan, about 750 m from the stop — check it in Darb, and check the last one back, because nothing else passes out there. A cab is about 14 minutes if you miss it.',
+    hunt:'the room with the most gold in it and the best spot on the lawn for the show',
+    cover:'Both of you small against the palace with the projection running.' },
+  { id:'maryah', name:'The Maryah Promenade', short:'Maryah', ar:'جزيرة المارية', lat:24.4982, lng:54.3864, km:5.1, dur:34, walk:487,
+    legs:[{ line:'40', toward:'Al Maryah Island', from:'Abu Dhabi Bus Station', to:'Al Maryah St / The Galleria Al Maryah Island' }],
+    tags:['romance','chill','sunset'], entry:0, spend:0,
+    why:'A waterfront walk along the back of the financial district, water on one side and towers on the other, almost empty after the offices shut. Free, lit all night, and five kilometres from the bus station.',
+    extra:'Route 40 runs between Al Maryah Island and Al Muntazah South from 05:00 to midnight on the published ITC list (checked 15 Dec 2026), and the stop is named for the Galleria, about 500 m from the water. Costs nothing unless you go inside.',
+    hunt:'the best bench on the whole promenade and the tower that looks tallest from the water',
+    cover:'On the rail with the water and the towers behind you.' },
+  { id:'qaryat', region:'maqta', name:'Souk Qaryat Al Beri', short:'Qaryat Al Beri', ar:'سوق قرية البري', lat:24.4089, lng:54.4911, km:16.1, dur:52, walk:1100,
+    legs:[{ line:'110', toward:'ICAD Residential City', from:'Abu Dhabi Bus Station', to:'Rabdan, Khaleej Al Arabi Street Bus Interchange' }],
+    taxi:{ min:20, km:16.1, from:'Abu Dhabi Bus Station' },
+    tags:['romance','chill'], entry:0, spend:20,
+    why:'A souk built around indoor canals, with small wooden abras that run between the shops and a terrace facing the Grand Mosque across the water. Walking it costs nothing and the view of the mosque at night is the best in the city.',
+    extra:'Google Maps has it at 4.3 from 2,546 reviews (checked 15 Dec 2026). The abra ride is a few dirhams and takes a few minutes. The 110 to the Rabdan interchange, then about 1.1 km on foot past Al Qana.',
+    hunt:'the best view of the mosque from the water side and the smallest shop in the souk',
+    cover:'On the abra with the mosque lit up behind you.' },
   { id:'kanjikada', region:'mussafah', name:'Fresh Palace Kanjikada, Shabiya', short:'Kanjikada', ar:'كانجيكادا', lat:24.3348, lng:54.5319, km:26.4, dur:62, walk:953,
     legs:[{ line:'102', toward:'Mussafah Bus Station', from:'Abu Dhabi Bus Station', to:'Al Manhal St / Al Surour Park' }],
     tags:['food','chill'], entry:0, spend:12,
@@ -1019,14 +1042,14 @@ const SPOTS = [
     cover:'Round one table with every glass in frame.' },
   { id:'crane', region:'mussafah', name:'Crane Cafe, Al Manarah St', short:'Crane', ar:'كرين كافيه', lat:24.3707, lng:54.5352, km:23.6, dur:44, walk:218,
     legs:[{ line:'102', toward:'MBZ City Bus Station', from:'Abu Dhabi Bus Station', to:'Al Manhal St / Mazyad Mall' }],
-    tags:['chill','food'], entry:0, spend:22,
+    tags:['romance','chill','food'], entry:0, spend:22,
     why:'A specialty coffee room built inside a petrol station forecourt opposite Mazyad Mall. The idea should not work and it is the nicest room in MBZ.',
     extra:'Google Maps has it at 4.5 from 362 reviews (checked 15 Dec 2026). Barely 200 m from the 102 stop at Mazyad Mall, which makes it the easiest stop in this region to get to.',
     hunt:'the drink nobody has heard of and the best angle on the forecourt',
     cover:'Outside, with the petrol station lit up behind you.' },
   { id:'sugarsalt', region:'mussafah', name:'Sugar And Salt, MBZ', short:'Sugar And Salt', ar:'شوقر آند سولت', lat:24.3677, lng:54.5401, km:25.1, dur:50, walk:717,
     legs:[{ line:'102', toward:'MBZ City Bus Station', from:'Abu Dhabi Bus Station', to:'Al Manhal St / Mazyad Mall' }],
-    tags:['chill','food'], entry:0, spend:25,
+    tags:['romance','chill','food'], entry:0, spend:25,
     why:'Bakery, cake counter and florist in one room in MBZ Zone 1, which means half the people in there are buying flowers and the other half are eating cake at a table.',
     extra:'Google Maps has it at 4.5 from 1,169 reviews (checked 15 Dec 2026). About 700 m from the 102 stop at Mazyad Mall. It is the one spot in Mussafah that is better in the afternoon than at night.',
     hunt:'the strangest cake in the counter and the cheapest single flower',
@@ -1104,6 +1127,21 @@ const BOSSES = [
   { id:'eighties', name:'1982 Night', a:'hamdan', b:'electra', link:'walk', linkMin:3, stayA:45, linkText:'Hamdan Centre to Electra Street, one block',
     why:'Wander the 1982 mall first while the shops are open, then walk one block over to Electra Street and crawl the cheap cafeterias for dinner. No bus in between.' },
 ];
+// The Romance deck: the same idea as the dares, pointed at two people rather than a group.
+const DATE_DARES = [
+  'Order something neither of you has eaten before and split it, whatever it turns out to be.',
+  'Ask the person serving you what they would order if they were paying. Order that.',
+  'Tell them one thing you were wrong about this year.',
+  'Pick a song each for the walk to the next place. No skipping, no explaining.',
+  'Find the oldest thing you can both see and work out how long it has been there.',
+  'Swap phones and each take one photo the other is not allowed to delete.',
+  'Say what you thought the first time you saw them. The real version.',
+  'Choose a stranger\u2019s outfit you would both actually wear. You each have to defend it.',
+  'Walk the next two turns without deciding where you are going. Alternate who picks.',
+  'Name a place in this city you have never been and promise a date for it before you go home.',
+  'Tell them the thing you were going to leave out of the story.',
+  'Buy them the cheapest thing in the shop that made you think of them.',
+];
 const DARES = [
   'Tell a shopkeeper you smell like cheese and ask them to confirm.',
   'Ask someone for directions to the exact spot you are standing on.',
@@ -1118,10 +1156,44 @@ const DARES = [
   'Ask a stall owner what the strangest thing they have ever sold is.',
   'Ask a stranger to rate your group’s fits out of 10. No arguing with the score.',
 ];
+// The main game a quest is built around. Anything marked date: is offered instead of the rest
+// when the vibe is Romance, so a night out with one person is not handed a four-player team war.
 const MAIN = [
   { id:'npc', name:'NPC Dialogue', min:1, cost:0, title:s=>`The ${s.short} NPC Incident` },
-  { id:'draft', name:'The AED 5 Draft', min:2, cost:5, title:s=>`The ${s.short} Draft` },
-  { id:'hunt', name:'Split Hunt', min:4, cost:0, title:s=>`Team War at ${s.short}` },
+  { id:'draft', name:'The AED 5 Draft', min:2, cost:5, title:s=>`The ${s.short} Draft`,
+    how:(s,n)=>`Everyone gets AED 5 and 15 minutes around ${s.short}. Buy the best thing you can. ${n} things go on the table, one vote each, and you can't vote for your own. The winner picks the next quest.` },
+  { id:'hunt', name:'Split Hunt', min:4, cost:0, title:s=>`Team War at ${s.short}`,
+    how:(s,n)=>`Split into teams of ${Math.ceil(n/2)} and ${Math.floor(n/2)}. First team to get a photo of ${s.hunt} wins. The losing team walks to the bus stop at the back.` },
+  { id:'oracle', name:'Ask the Oracle', min:2, cost:0, title:s=>`The ${s.short} Oracle`,
+    how:(s)=>`The first stranger you ask gets to decide your next move at ${s.short}: left or right, this place or the one next door. Whatever they say, you do, three times. Only one of you may ask each time.` },
+  { id:'tenner', name:'The AED 10 Challenge', min:2, cost:10, title:s=>`Ten Dirhams at ${s.short}`,
+    how:(s,n)=>`AED 10 each, twenty minutes, and it has to be spent at ${s.short}. The rule is that it must be something none of the others would have bought. ${n} things on the table at the end and one vote each.` },
+  { id:'guide', name:'Tour Guide Lies', min:2, cost:0, title:s=>`The ${s.short} Guided Tour`,
+    how:(s)=>`One of you is the guide and invents the history of everything you pass at ${s.short}, confidently and entirely wrongly. Swap guide every ten minutes. Nobody is allowed to look anything up until you are on the bus home.` },
+  { id:'swap', name:'Order Swap', min:2, cost:0, title:s=>`The ${s.short} Swap`,
+    how:()=>`Nobody orders for themselves. You order for the person on your left, they order for the person on theirs. No allergies ignored, no vetoes otherwise, and everyone eats what lands in front of them.` },
+  { id:'oneshot', name:'One Photo Only', min:1, cost:0, title:s=>`One Photo of ${s.short}`,
+    how:(s)=>`One photo each for the whole of ${s.short}. Phones away the rest of the time. At the end you compare, and whoever waited longest usually wins.` },
+  { id:'silent', name:'Silent Ten', min:2, cost:0, title:s=>`Ten Quiet Minutes at ${s.short}`,
+    how:(s)=>`Ten minutes at ${s.short} with nobody speaking. Pointing, gestures and faces only. First one to talk buys the drinks, and it is always the person who said it would be easy.` },
+  { id:'relay', name:'The Karak Relay', min:3, cost:5, title:s=>`The ${s.short} Relay`,
+    how:(s,n)=>`Nobody buys their own. You buy for the next person round the circle, AED 5 cap, and they have to drink whatever arrives. ${n} rounds means everyone gets got once.` },
+  { id:'local', name:'Find the Local', min:2, cost:0, title:s=>`Local Knowledge at ${s.short}`,
+    how:(s)=>`Find someone who has been coming to ${s.short} longer than any of you have been alive, and get one real recommendation out of them. Then go and do it, even if it ruins the plan.` },
+  { id:'thirtysix', name:'The 36 Questions', min:2, cost:0, date:true, title:s=>`36 Questions at ${s.short}`,
+    how:()=>`The psychologist's set that is supposed to make two strangers close: start at "Given the choice of anyone in the world, whom would you want as a dinner guest?" and work up. Do one round of twelve tonight, not all thirty-six. Four minutes of saying nothing at the end, looking at each other, is the part everyone skips and the part that works.` },
+  { id:'youorder', name:'You Order For Me', min:2, cost:0, date:true, title:s=>`The ${s.short} Order`,
+    how:(s)=>`Neither of you sees the menu for yourselves. You order for them, they order for you, at ${s.short} or wherever you end up. One veto each for the whole night, so spend it well.` },
+  { id:'turns', name:'Pick The Next Turn', min:2, cost:0, date:true, title:s=>`The Long Way Through ${s.short}`,
+    how:(s)=>`Leave ${s.short} with no route. You pick the first turn, they pick the second, and you keep alternating for twenty minutes. Whatever you find at the end is where you stay.` },
+  { id:'letter', name:'Letter For Later', min:2, cost:0, date:true, title:s=>`A Letter From ${s.short}`,
+    how:(s)=>`Write each other a note at ${s.short} while you are sitting there. Swap them, pocket them, and neither of you reads it until you are home. Paper if you can find any, phone notes if you cannot.` },
+  { id:'soundtrack', name:'Soundtrack', min:2, cost:0, date:true, title:s=>`The ${s.short} Soundtrack`,
+    how:()=>`One song each for the walk, one earphone each, no skipping and no explaining it first. Then you both have to say what you think the other was trying to say.` },
+  { id:'firsts', name:'First Impressions', min:2, cost:0, date:true, title:s=>`First Impressions at ${s.short}`,
+    how:()=>`Take it in turns: what did you actually think the first time you met, and what do you think now. The real version, not the polite one. Ask three times each and stop there.` },
+  { id:'oneword', name:'One Word Back', min:2, cost:0, date:true, title:s=>`One Word at ${s.short}`,
+    how:()=>`Ten minutes where every answer is exactly one word. Questions can be as long as you like. It gets funny, and then about halfway through it stops being funny and gets honest.` },
 ];
 const CREW = [['friends','Friends'],['family','Family']];
 const VIS = [['public','Public'],['private','Private']];
@@ -1139,9 +1211,29 @@ const FILLERS = [
     how:'Someone starts a story with "Fortunately...". The next person answers with "Unfortunately...". Keep alternating. First one to stall loses.' },
   { id:'bingo', name:'Window Bingo', min:1, when:'on the bus',
     how:'Five things to spot out the window on the way. First to call all five wins. Last one buys the karak.' },
+  { id:'plates', name:'Plate Maths', min:2, when:'on the bus',
+    how:'First to find a number plate whose digits add up to today\u2019s date wins. Nobody may use the same car twice.' },
+  { id:'category', name:'Category Collapse', min:3, when:'while you wait',
+    how:'Pick a category. Go round naming things in it, one each, no repeats, no pauses longer than three seconds. Whoever breaks it is out.' },
+  { id:'rank', name:'Rank The Row', min:2, when:'for awkward silence',
+    how:'Everyone secretly ranks the next five shops you pass, best to worst. Compare at the end. The biggest disagreement wins the argument.' },
+  { id:'story', name:'Whose Stop', min:2, when:'on the bus',
+    how:'Pick someone getting off at the next stop. Each of you invents where they are going. Nobody ever finds out who was right.' },
+  { id:'count', name:'The Honest Count', min:2, when:'while you wait',
+    how:'Guess how many people get off the next bus before it arrives. Closest wins. Arguing about half-counts is part of it.' },
+  { id:'accent', name:'Accent Roulette', min:3, when:'for awkward silence',
+    how:'Everyone speaks in the accent of the last place they travelled to. Stay in it until the bus comes. First to break buys.' },
+  { id:'three', name:'Three Things', min:2, when:'while you wait', date:true,
+    how:'Three things you noticed about them today that you would not have noticed a month ago. No returning the compliment immediately.' },
+  { id:'rather', name:'Would You Rather, Hard Mode', min:2, when:'on the bus', date:true,
+    how:'Both options have to be ones you would actually consider. No joke answers, and you have to explain the choice.' },
+  { id:'kindly', name:'The Long Way Round', min:2, when:'for awkward silence', date:true,
+    how:'Pick a stranger across the street and invent their day, kindly. Take it in turns to add one detail. Nothing cruel, that is the whole rule.' },
+  { id:'firstthing', name:'First Thing You Thought', min:2, when:'while you wait', date:true,
+    how:'One of you names something in sight. The other says the very first thing it made them think of, unedited. Then swap.' },
 ];
 const BINGO = ['a cat asleep in a shop doorway','a Patrol with every window tinted','someone carrying a tray of karak','a cricket game on a sand patch','a shop sign with a spelling mistake','a building wrapped in printed mesh','scaffolding made of wood','a minaret lit green','pigeons all taking off at once','someone selling corn from a cart','a cat on a wall watching you','a shop still running a CRT monitor'];
-const VIBES = [['any','Any'],['sunset','Sunset'],['chaos','Chaos'],['chill','Chill'],['edge','Edge'],['food','Food'],['themepark','Theme parks'],['pricey','Big spend']];
+const VIBES = [['any','Any'],['sunset','Sunset'],['romance','Romance'],['chaos','Chaos'],['chill','Chill'],['edge','Edge'],['food','Food'],['themepark','Theme parks'],['pricey','Big spend']];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const YOU = 'lore-abudhabi.you.v1';
@@ -1570,7 +1662,11 @@ refreshViews();
 const familyOK = s => !s.adult && (s.tags.includes('family') || (!s.tags.includes('edge') && !s.tags.includes('chaos')));
 const windowTooShort = () => state.curfew - state.start < 45;
 const allowedToday = s => spotRegion(s) === state.region && (!s.days || s.days.includes(day.weekday)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
-const mainsFor = n => MAIN.filter(g => n >= g.min);
+// Romance swaps the deck rather than adding to it: a date gets date games, everyone else gets the rest.
+const dateMode = () => state.vibe === 'romance' && state.n >= 2;
+const mainsFor = n => MAIN.filter(g => n >= g.min && !!g.date === dateMode());
+const fillersFor = n => FILLERS.filter(f => n >= f.min && !!f.date === dateMode());
+const dareDeck = () => dateMode() ? DATE_DARES : DARES;
 
 function planQuest(s, main) {
   const arrive = state.start + s.dur;
@@ -1620,7 +1716,7 @@ function rollQuest() {
   const pool = fresh.length ? fresh : options;
   if (!pool.length) { state.quest = { kind: 'none' }; return render(); }
   const o = pick(pool);
-  state.quest = { kind: 'quest', spot: o.s, main: o.g, plan: o.plan, dares: shuffle(DARES).slice(0, Math.max(2, state.n)), filler: pick(FILLERS.filter(f => state.n >= f.min)), bingo: shuffle(BINGO).slice(0, 5) };
+  state.quest = { kind: 'quest', spot: o.s, main: o.g, plan: o.plan, dares: shuffle(dareDeck()).slice(0, Math.max(2, state.n)), filler: pick(fillersFor(state.n)), bingo: shuffle(BINGO).slice(0, 5) };
   render();
 }
 
@@ -1632,7 +1728,7 @@ function rollBoss() {
   const ok = planned.filter(p => !p.plan.fail && p.plan.cost <= state.budget);
   const fresh = ok.filter(p => !state.quest || state.quest.kind !== 'boss' || p.b.id !== state.quest.boss.id);
   const chosen = (fresh.length ? pick(fresh) : ok.length ? pick(ok) : pick(planned));
-  state.quest = { kind: 'boss', boss: chosen.b, plan: chosen.plan, dares: shuffle(DARES).slice(0, Math.max(2, state.n)), filler: pick(FILLERS.filter(f => state.n >= f.min)), bingo: shuffle(BINGO).slice(0, 5) };
+  state.quest = { kind: 'boss', boss: chosen.b, plan: chosen.plan, dares: shuffle(dareDeck()).slice(0, Math.max(2, state.n)), filler: pick(fillersFor(state.n)), bingo: shuffle(BINGO).slice(0, 5) };
   render();
 }
 
@@ -1712,12 +1808,11 @@ function npcHTML(dares) {
     <p class="fine">Don't film or post strangers, because UAE privacy law is strict. If someone's busy or not into it, move on.</p></div>`;
 }
 
+// Every game carries its own rules, so adding one to MAIN is all it takes to put it in play.
 function mainHTML(g, s, q) {
   if (g.id === 'npc') return npcHTML(q.dares);
-  if (g.id === 'draft') return `<div class="game"><h5>The AED 5 Draft <em>AED 5 each</em></h5>
-    <p>Everyone gets AED 5 and 15 minutes around ${s.short}. Buy the best thing you can. ${state.n} things go on the table, one vote each, and you can't vote for your own. The winner picks the next quest.</p></div>`;
-  return `<div class="game"><h5>Split Hunt <em>free</em></h5>
-    <p>Split into teams of ${Math.ceil(state.n / 2)} and ${Math.floor(state.n / 2)}. First team to get a photo of ${s.hunt} wins. The losing team walks to the bus stop at the back.</p></div>`;
+  return `<div class="game"><h5>${g.name} <em>${g.cost ? `AED ${g.cost} each` : 'free'}</em></h5>
+    <p>${g.how(s, state.n)}</p></div>`;
 }
 
 function fillerHTML(q) {
@@ -1737,7 +1832,7 @@ function fillerHTML(q) {
 function coverHTML(s) {
   return `<div class="game"><h5>Cover Art <em>finisher</em></h5>
     <p>Make one photo look like an album cover. Name the album before you take it. ${s.cover}</p>
-    <p class="fine">${state.n === 1 ? 'Self-timer it.' : 'Everyone shoots one, and the group picks the cover.'} It goes in the Lore Book.</p></div>`;
+    <p class="fine">${state.n === 1 ? 'Self-timer it.' : dateMode() ? 'One each, and you pick between the two.' : 'Everyone shoots one, and the group picks the cover.'} It goes in the Lore Book.</p></div>`;
 }
 
 function sunNote(s, arrive) {
@@ -2226,7 +2321,7 @@ function setup() {
   }, { passive: true });
   document.addEventListener('click', e => {
     if (!e.target.closest || !e.target.closest('#padPick')) return;
-    padSay(`${state.n === 1 ? 'You' : 'Player ' + (1 + Math.floor(Math.random() * state.n))} takes it: ${pick(DARES)}`);
+    padSay(`${state.n === 1 ? 'You' : 'Player ' + (1 + Math.floor(Math.random() * state.n))} takes it: ${pick(dareDeck())}`);
   });
   const dayIn = document.getElementById('day');
   dayIn.min = TODAY;

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { build, DIST } = require('../tools/build.js');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food', 'family', 'themepark', 'pricey']);
+const TAGS = new Set(['sunset', 'chaos', 'chill', 'edge', 'food', 'family', 'themepark', 'pricey', 'romance']);
 
 let server, base, browser, page;
 

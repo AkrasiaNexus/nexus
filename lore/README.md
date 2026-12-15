@@ -21,10 +21,11 @@ Most hangouts end up in a mall because nobody knows where else to go, and growin
 - **Group size (1–8)** changes the fare totals, how many dares get dealt, and which games unlock. Team games need 4 or more.
 - **Time window** ("out from" / "home by"). Every quest gets a timeline: bus there, time at the spot, bus home, with today's sunset marked. Spots that don't fit get filtered out.
 - **Budget cap per person**, covering bus fare both ways, entry, food and game money.
-- **119 spots** across the whole emirate in ten regions: 51 on Abu Dhabi island, 3 on Hudayriyat, 5 on Yas, 4 on Saadiyat & Jubail, 5 in Al Maqta & Al Qana, 15 in Mussafah & MBZ, 7 in Khalifa City & the North, 5 in Baniyas & Al Shamkha, 16 around Al Ain, 8 in Al Dhafra. Most are reached by a named DARB/ITC line with the walking distance from the stop; a few are a short walk from the station, and the rest, where no bus goes, are priced as a cab split per person.
+- **122 spots** across the whole emirate in ten regions: 53 on Abu Dhabi island, 3 on Hudayriyat, 5 on Yas, 4 on Saadiyat & Jubail, 6 in Al Maqta & Al Qana, 15 in Mussafah & MBZ, 7 in Khalifa City & the North, 5 in Baniyas & Al Shamkha, 16 around Al Ain, 8 in Al Dhafra. Most are reached by a named DARB/ITC line with the walking distance from the stop; a few are a short walk from the station, and the rest, where no bus goes, are priced as a cab split per person.
 - **Vibe filter**: sunset, chaos, chill, edge, food, theme parks, big spend.
 - **Region picker**: Abu Dhabi City, Al Ain or Al Dhafra, each with its own hub station, map and warning about how to get there. Al Dhafra rides line X71 between Madinat Zayed, Mirfa and Liwa, and its hub station closes at 22:00.
-- **Games:** NPC Dialogue (a deck of harmless stranger dares, one per person), the AED 5 Draft, Split Hunt (4+ people), and Cover Art (an album-cover group photo that becomes the Lore Book entry).
+- **Games:** eighteen mains and fourteen fillers. NPC Dialogue (a deck of harmless stranger dares, one per person), the AED 5 Draft, Split Hunt (4+ people), Ask the Oracle, Tour Guide Lies and the rest, plus Cover Art (an album-cover group photo that becomes the Lore Book entry).
+- **Romance** is its own deck, not an extra option: pick it with two or more people out and the group games and dares are replaced by date ones (the 36 Questions, You Order For Me, Letter For Later), and the spot list narrows to the quiet ones.
 - **Combos:** two-stop runs, for example markets before dusk followed by a 3.5 km walk to dinner.
 - **All spots** browser, so you can pick a spot directly instead of rolling.
 - **Fog-of-war map** and **Lore Book**, saved in the browser.

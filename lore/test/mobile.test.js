@@ -154,3 +154,24 @@ test('the quest icon brings the whole night back', async () => {
   assert.ok(await page.isVisible('#spotgrid'));
   assert.ok(await page.isVisible('.foot'));
 });
+
+test('the search bar covers the width it sticks over, and never the first-run questions', async () => {
+  // Arrange: a first visit, so the intro is the only thing you should be able to touch.
+  const fresh = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const first = await fresh.newPage();
+  await first.goto(base + 'mobile.html');
+  await first.waitForSelector('#intro:not([hidden])');
+
+  // Assert: whatever is drawn where the search bar sits belongs to the intro, not the bar.
+  const over = await first.evaluate(() => {
+    const box = document.getElementById('find').getBoundingClientRect();
+    const el = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return !!el.closest('#intro');
+  });
+  assert.ok(over, 'the first-run dialog is in front of the search bar');
+  await fresh.close();
+
+  // Assert: once you are in, the bar's background reaches both edges of the screen.
+  const width = await page.$eval('#find', el => el.getBoundingClientRect().width);
+  assert.equal(width, 390, 'the bar spans the full width, so nothing shows past it');
+});

@@ -19,7 +19,11 @@
 .tabs button{transition:color .15s,transform .12s ease}
 .tabs button:active{transform:scale(.9)}
 .tabs button[aria-selected="true"] svg{animation:lore-pop .22s ease-out}
-.find{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px;display:grid;gap:8px}
+.find{position:sticky;top:0;z-index:30;background:var(--bg);display:grid;gap:8px;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
+  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  border-bottom:1px solid var(--line)}
 .find input{width:100%;padding:11px 13px;border-radius:max(0px,calc(var(--radius) * 2.5));border:1px solid var(--line);background:var(--surface);
   color:var(--fg);font:inherit;font-size:15px;-webkit-appearance:none}
 .find input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
