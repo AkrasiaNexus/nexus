@@ -164,7 +164,7 @@ test('the search bar covers the width it sticks over, and never the first-run qu
 
   // Assert: whatever is drawn where the search bar sits belongs to the intro, not the bar.
   const over = await first.evaluate(() => {
-    const box = document.getElementById('find').getBoundingClientRect();
+    const box = document.getElementById('nav').getBoundingClientRect();
     const el = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     return !!el.closest('#intro');
   });
@@ -172,6 +172,6 @@ test('the search bar covers the width it sticks over, and never the first-run qu
   await fresh.close();
 
   // Assert: once you are in, the bar's background reaches both edges of the screen.
-  const width = await page.$eval('#find', el => el.getBoundingClientRect().width);
+  const width = await page.$eval('#nav', el => el.getBoundingClientRect().width);
   assert.equal(width, 390, 'the bar spans the full width, so nothing shows past it');
 });
