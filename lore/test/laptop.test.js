@@ -45,9 +45,11 @@ test.after(async () => {
   await new Promise(r => server.close(r));
 });
 
-test('the laptop keeps the quest and the map side by side', async () => {
+test('the laptop opens on the quest and nothing else', async () => {
+  const open = await page.$$eval('.pane:not([hidden])', els => els.map(e => e.id));
+  assert.deepEqual(open, ['pane-quest'], 'one screen is up, and it is the quest');
   const tracks = await page.evaluate(() => getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length);
-  assert.equal(tracks, 2, 'two columns, not the phone single file');
+  assert.equal(tracks, 2, 'laid out in two columns, not the phone single file');
 });
 
 test('the bar stays at the top of the window however far you scroll', async () => {
@@ -62,7 +64,7 @@ test('settings is one click away instead of twenty thousand pixels down', async 
   await page.click('#jump button[data-go="set"]');
   await page.waitForTimeout(400);
   assert.ok(await onScreen('#settings'), 'the settings panel is on screen');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click('#jump button[data-go="quest"]');
 });
 
 test('search on the laptop finds a spot and takes you to it', async () => {
@@ -78,6 +80,7 @@ test('search on the laptop changes the look', async () => {
   assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'comic', 'the look is on');
   await page.click('#looks button[data-look=""]');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.look || ''), '', 'and back off again');
+  await page.click('#jump button[data-go="quest"]');
 });
 
 test('every page in the jump bar is a place the laptop can actually go', async () => {
@@ -85,4 +88,55 @@ test('every page in the jump bar is a place the laptop can actually go', async (
     .map(b => [b.dataset.go, !!document.getElementById(SECTIONS[b.dataset.go]?.slice(1))]));
   for (const [id, found] of gone) assert.ok(found, `${id} has a section to jump to`);
   assert.ok(gone.length >= 5, `and the bar lists them all, got ${gone.length}`);
+});
+
+test('each page is a screen of its own, with one on screen at a time', async () => {
+  const open = () => page.$$eval('.pane:not([hidden])', els => els.map(e => e.id));
+  assert.deepEqual(await open(), ['pane-quest'], 'one screen is up, and it is the one you asked for');
+  await page.click('#jump button[data-go="heat"]');
+  assert.deepEqual(await open(), ['pane-heat'], 'and the map takes over the screen');
+  await page.click('#jump button[data-go="quest"]');
+});
+
+test('the button for the screen you are on is the one marked', async () => {
+  await page.click('#jump button[data-go="album"]');
+  const on = await page.$$eval('#jump button[aria-current="page"]', els => els.map(e => e.dataset.go));
+  assert.deepEqual(on, ['album'], 'exactly one button says you are here');
+  await page.click('#jump button[data-go="quest"]');
+});
+
+test('the quest screen puts the builder and the card beside each other', async () => {
+  const side = await page.evaluate(() => {
+    const cols = [...document.querySelectorAll('#pane-quest .col')].filter(c => c.children.length);
+    return { cols: cols.length, quest: !!document.querySelector('#pane-quest #quest'), tops: cols.map(c => Math.round(c.getBoundingClientRect().top)) };
+  });
+  assert.equal(side.cols, 2, 'two columns of content');
+  assert.ok(side.quest, 'the quest card is one of them');
+  assert.equal(new Set(side.tops).size, 1, 'and they start on the same line rather than stacked');
+});
+
+test('the map screen gets the whole width instead of a third of it', async () => {
+  const narrow = await page.$eval('#map', el => el.getBoundingClientRect().width);
+  await page.click('#jump button[data-go="heat"]');
+  await page.waitForTimeout(250);
+  const wide = await page.$eval('#map', el => el.getBoundingClientRect().width);
+  assert.ok(wide > narrow * 1.5, `the map grows on its own screen, ${Math.round(narrow)}px to ${Math.round(wide)}px`);
+  await page.click('#jump button[data-go="quest"]');
+});
+
+test('the laptop navigation is a rail down the side, not a bar you scroll past', async () => {
+  const rail = await page.evaluate(() => {
+    const n = document.getElementById('nav').getBoundingClientRect();
+    return { left: Math.round(n.left), tall: n.height > innerHeight * 0.8, narrow: n.width < 300 };
+  });
+  assert.deepEqual(rail, { left: 0, tall: true, narrow: true }, 'it runs the full height down the left');
+});
+
+test('a screen opens at its top, not where the last one was scrolled to', async () => {
+  await page.click('#jump button[data-go="spots"]');
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  await page.click('#jump button[data-go="set"]');
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => Math.round(window.scrollY)), 0, 'the new screen starts at the top');
+  await page.click('#jump button[data-go="quest"]');
 });

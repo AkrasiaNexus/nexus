@@ -93,11 +93,26 @@ button,select,input{font:inherit;color:inherit}
 .results li[aria-selected="true"],.results li:hover{background:var(--surface-2)}
 .results .what{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .results .none{cursor:default;color:var(--muted);font-size:14px}
+.pane{display:grid;gap:20px}
+.pane:not([hidden]){animation:lore-in .24s ease-out}
 .jump{display:flex;flex-wrap:wrap;gap:6px}
 .jump button{padding:6px 12px;border-radius:max(0px,calc(var(--radius) - 5px));border:1px solid var(--line);background:var(--surface);
   color:var(--muted);font:inherit;font-size:13px;cursor:pointer;transition:color .15s,background .15s,transform .12s ease}
 .jump button:active{transform:scale(.96)}
 .jump button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.jump button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nav .brand{display:none}
+/* On anything wider than a tablet the bar becomes a rail down the side and each page gets the screen to itself. */
+@media (min-width:900px){
+  body{padding-left:216px}
+  .nav{position:fixed;left:0;top:0;bottom:0;width:216px;margin:0;padding:18px 14px;overflow:visible;
+    align-content:start;border-bottom:0;border-right:1px solid var(--line)}
+  .nav .brand{display:block;font:700 20px/1 var(--font-display);color:var(--fg)}
+  .top .brand{display:none}
+  .jump{flex-direction:column;flex-wrap:nowrap;gap:3px}
+  .jump button{width:100%;text-align:left;padding:9px 12px;font-size:14px;border-color:transparent;background:none}
+  .results{position:absolute;left:14px;top:84px;width:330px;z-index:50;box-shadow:0 18px 40px rgba(14,23,41,.18)}
+}
 .spotcard.found{outline:2px solid var(--accent);outline-offset:2px;animation:lore-found 1s ease-in-out 2}
 .brand{font-family:var(--font-display);font-weight:700;font-size:28px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
 .brand small{font-family:var(--font-mono);font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -290,12 +305,13 @@ button:active,.btn:active{transform:scale(.97)}
     <div class="sunline" id="sunline"></div>
   </header>
 
-  <nav class="nav" id="nav" aria-label="Search and jump">
+  <nav class="nav" id="nav" aria-label="Lore">
+    <div class="brand" aria-hidden="true">Lore</div>
     <div class="find" id="find">
-      <input type="search" id="q" placeholder="Search spots, regions, pages" aria-label="Search Lore" autocomplete="off" enterkeyhint="go">
+      <input type="search" id="q" placeholder="Search spots, pages" aria-label="Search Lore" autocomplete="off" enterkeyhint="go">
       <ul class="results" id="results" role="listbox" aria-label="Search results" hidden></ul>
     </div>
-    <div class="jump" id="jump"></div>
+    <div class="jump" id="jump" role="tablist" aria-label="Pages"></div>
   </nav>
 
   <p class="note" id="demoNote" hidden>Demo day. The map and Lore Book below are made up, and nothing you do here is saved. Drop the <b>#demo</b> off the end of the link for the real thing.</p>
@@ -1710,6 +1726,8 @@ const mainsFor = n => MAIN.filter(g => n >= g.min && !!g.date === dateMode());
 const fillersFor = n => FILLERS.filter(f => n >= f.min && !!f.date === dateMode());
 const dareDeck = () => dateMode() ? DATE_DARES : DARES;
 
+const FREE_GAME = { cost: 0 };
+
 function planQuest(s, main) {
   const arrive = state.start + s.dur;
   if (s.arriveBy && arrive > s.arriveBy) return { fail: `Get there by ${hhmm(s.arriveBy)}. Start earlier.` };
@@ -1747,11 +1765,15 @@ function planBoss(b) {
 function rollQuest() {
   if (windowTooShort()) { state.quest = { kind: 'none', why: 'Your home time is before your out time, or too close to it. Fix the two times at the top.' }; return render(); }
   const options = [];
+  const mains = mainsFor(state.n);
   for (const s of SPOTS) {
     if (!allowedToday(s) || (state.vibe !== 'any' && !s.tags.includes(state.vibe))) continue;
-    for (const g of mainsFor(state.n)) {
-      const plan = planQuest(s, g);
-      if (!plan.fail && plan.cost <= state.budget) options.push({ s, g, plan });
+    // The plan is the same whatever you play there, so the spot is costed once and the game's money added after.
+    const base = planQuest(s, FREE_GAME);
+    if (base.fail) continue;
+    for (const g of mains) {
+      const cost = base.cost + g.cost;
+      if (cost <= state.budget) options.push({ s, g, plan: g.cost ? { ...base, cost } : base });
     }
   }
   const fresh = options.filter(o => !state.quest || state.quest.kind !== 'quest' || o.s.id !== state.quest.spot.id);
@@ -1802,7 +1824,11 @@ function spotFit(s) {
   return '';
 }
 
+let spotsDrawn = '';
 function renderSpots() {
+  const key = JSON.stringify([state.regions, state.start, state.curfew, state.budget, state.crew, state.adults, state.here, isoDay(day.date)]);
+  if (key === spotsDrawn) return;
+  spotsDrawn = key;
   const near = state.here;
   const sorted = near
     ? [...SPOTS].sort((a, b) => kmBetween(near, a) - kmBetween(near, b))
@@ -1811,6 +1837,7 @@ function renderSpots() {
     ? `${SPOTS.length} spots, nearest to you first`
     : `${SPOTS.length} spots, quickest first`;
   const grid = document.getElementById('spotgrid');
+  grid.onclick = e => { const b = e.target.closest('[data-plan]'); if (b) planSpot(b.dataset.plan); };
   grid.innerHTML = sorted.map(s => {
     const why = spotFit(s);
     const each = 2 * tripCost(s) + s.entry + s.spend;
@@ -1822,7 +1849,6 @@ function renderSpots() {
       ${why ? `<p class="meta nofit">${why}</p>` : ''}
       <button class="btn ghost small" data-plan="${s.id}">Plan this one</button></div>`;
   }).join('');
-  grid.querySelectorAll('[data-plan]').forEach(b => { b.onclick = () => planSpot(b.dataset.plan); });
 }
 
 function planSpot(id) {
@@ -2228,24 +2254,61 @@ function drawMap() {
   ctx.drawImage(fog, 0, 0, W, H);
 
   const current = state.quest && state.quest.kind === 'quest' ? [state.quest.spot.id] : state.quest && state.quest.kind === 'boss' ? [state.quest.boss.a, state.quest.boss.b] : [];
-  ctx.font = `600 11px ${c('--font-body')}`;
-  for (const s of SPOTS) {
+  const onMap = SPOTS.filter(s => s.lat >= B.s && s.lat <= B.n && s.lng >= B.w && s.lng <= B.e);
+  const seenIds = new Set(state.explored);
+
+  // Every dot is drawn first and claims its own square, so a name can never be written over a place.
+  // The gridline figures down the left and along the bottom claim theirs too.
+  const taken = [{ x: 0, y: H - 17, w: W, h: 17 }, { x: 0, y: 0, w: 48, h: H }];
+  const clear = b => !taken.some(t => b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h);
+  // A name tries four places around its dot and is left off if none of them is free. Tonight's quest is
+  // the one exception: it is the thing you came to the map for, so it is drawn wherever it lands.
+  const place = (text, x, y, must = false) => {
+    const w = ctx.measureText(text).width;
+    const spots = [[x + 9, y - 7], [x - 9 - w, y - 7], [x - w / 2, y + 8], [x - w / 2, y - 22]];
+    for (const [bx, by] of spots) {
+      const b = { x: bx, y: by, w, h: 13 };
+      if (b.x < 2 || b.x + b.w > W - 2 || b.y < 0 || b.y + b.h > H || !clear(b)) continue;
+      taken.push(b);
+      ctx.fillText(text, b.x, b.y + 11);
+      return true;
+    }
+    if (!must) return false;
+    const bx = Math.min(Math.max(2, x + 9), W - 2 - w);
+    taken.push({ x: bx, y: y - 7, w, h: 13 });
+    ctx.fillText(text, bx, y + 4);
+    return true;
+  };
+
+  for (const s of onMap) {
     const [x, y] = P(s.lat, s.lng);
-    const seen = state.explored.includes(s.id);
+    const seen = seenIds.has(s.id);
     if (current.includes(s.id)) { ctx.strokeStyle = c('--accent'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.stroke(); }
     ctx.fillStyle = seen ? c('--sea') : c('--accent');
     ctx.beginPath(); ctx.arc(x, y, seen ? 5 : 4, 0, Math.PI * 2); ctx.fill();
-    const label = seen || current.includes(s.id) ? s.short : '?';
-    const right = x < W - 80;
-    ctx.textAlign = right ? 'left' : 'right';
-    ctx.fillStyle = seen ? c('--fg') : c('--accent');
-    ctx.fillText(label, x + (right ? 9 : -9), y + 4);
+    taken.push({ x: x - 7, y: y - 7, w: 14, h: 14 });
   }
-  ctx.textAlign = 'left'; ctx.font = `600 10px ${c('--font-mono')}`;
+  ctx.textAlign = 'left';
   for (const r of state.regions) {
     const [hx, hy] = P(REGIONS[r].lat, REGIONS[r].lng);
     ctx.fillStyle = c('--fg'); ctx.fillRect(hx - 4, hy - 4, 8, 8);
-    ctx.fillText('BUS STN', hx + 8, hy + 4);
+    taken.push({ x: hx - 5, y: hy - 5, w: 10, h: 10 });
+  }
+
+  // Names go on in the order that matters: tonight's quest, then the places you have been, then the rest.
+  ctx.font = `600 10px ${c('--font-mono')}`;
+  ctx.fillStyle = c('--fg');
+  for (const r of state.regions) {
+    const [hx, hy] = P(REGIONS[r].lat, REGIONS[r].lng);
+    place('BUS STN', hx, hy);
+  }
+  ctx.font = `600 11px ${c('--font-body')}`;
+  const rank = s => current.includes(s.id) ? 0 : seenIds.has(s.id) ? 1 : 2;
+  for (const s of [...onMap].sort((a, b) => rank(a) - rank(b))) {
+    const [x, y] = P(s.lat, s.lng);
+    const seen = seenIds.has(s.id);
+    ctx.fillStyle = seen ? c('--fg') : c('--accent');
+    place(seen || current.includes(s.id) ? s.short : '?', x, y, current.includes(s.id));
   }
 }
 
@@ -2595,18 +2658,61 @@ const PAGES = [
   ['set', 'Settings', '#settings', 'settings account name language text size appearance look theme crew storage'],
 ];
 const SECTIONS = Object.fromEntries(PAGES.map(([id, , sel]) => [id, sel]));
-let goTo = id => document.querySelector(SECTIONS[id] || '#quest')?.scrollIntoView({ block: 'start' });
+let goTo = id => document.querySelector(SECTIONS[id] || '#quest')?.scrollIntoView({ block: 'start' }); // setupNav swaps this for the one that switches screens
 
 function setupNav() {
+  const wrap = document.querySelector('.wrap');
+  const nav = document.getElementById('nav');
+  const foot = document.querySelector('.foot');
   const jump = document.getElementById('jump');
+
+  const panes = {};
+  for (const [id] of PAGES) {
+    const pane = document.createElement('div');
+    pane.className = 'pane';
+    pane.id = 'pane-' + id;
+    pane.role = 'tabpanel';
+    wrap.insertBefore(pane, foot);
+    panes[id] = pane;
+  }
+  // Each page takes its own section; the map and the Lore Book come out of the quest's second column to do it.
+  for (const [id, , sel] of PAGES) {
+    const el = document.querySelector(sel);
+    if (el && id !== 'quest') panes[id].append(el);
+  }
+  const addSpot = document.getElementById('addTitle').closest('.panel');
+  for (const el of [...wrap.children]) {
+    if (el === nav || el === foot || el.classList.contains('top') || el.classList.contains('pane')) continue;
+    panes.quest.append(el);
+  }
+  panes.spots.append(addSpot);
+  // The quest card takes the column the map has left, so the builder and what it rolled sit side by side.
+  const cols = [...panes.quest.querySelectorAll('main.grid .col')];
+  if (cols[1]) cols[1].append(document.getElementById('quest'));
+  for (const col of cols) if (!col.children.length) col.remove();
+
+  const show = id => {
+    for (const [key, pane] of Object.entries(panes)) pane.hidden = key !== id;
+    for (const b of jump.querySelectorAll('button')) {
+      if (b.dataset.go === id) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    }
+    window.scrollTo(0, 0);
+    // The canvas has no size while its screen is hidden, so it is drawn when the screen opens.
+    if (id === 'heat') drawMap();
+  };
+  goTo = show;
+
   for (const [id, label] of PAGES) {
     const b = document.createElement('button');
     b.type = 'button';
+    b.role = 'tab';
     b.dataset.go = id;
     b.textContent = label;
     b.onclick = () => goTo(id);
     jump.append(b);
   }
+  show('quest');
 
   const q = document.getElementById('q');
   const results = document.getElementById('results');

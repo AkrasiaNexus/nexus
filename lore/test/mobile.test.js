@@ -35,14 +35,14 @@ test.after(async () => { await browser?.close(); await new Promise(r => server.c
 
 const tab = id => page.click(`#tabs button[data-tab="${id}"]`);
 
-test('the phone build opens on the quest, under a bar of five icons', async () => {
+test('the phone build opens on the quest, under a bar of six icons', async () => {
   // Arrange: the bar as the build leaves it.
   const tabs = await page.$$eval('#tabs button', bs => bs.map(b => [b.dataset.tab, b.getAttribute('aria-selected')]));
 
-  // Assert: five ways in, the quest first, and every icon drawn.
-  assert.deepEqual(tabs.map(t => t[0]), ['quest', 'album', 'heat', 'uae', 'set']);
+  // Assert: six ways in, the quest first, and every icon drawn.
+  assert.deepEqual(tabs.map(t => t[0]), ['quest', 'spots', 'album', 'heat', 'uae', 'set']);
   assert.equal(tabs[0][1], 'true');
-  assert.equal(await page.$$eval('#tabs button svg', s => s.length), 5);
+  assert.equal(await page.$$eval('#tabs button svg', s => s.length), 6);
   assert.ok(await page.isVisible('#roll'), 'the quest controls are on the first tab');
   assert.ok(await page.isHidden('#lore'), 'the Lore Book is not on the quest tab');
 });
@@ -103,9 +103,9 @@ test('searching a spot lands you on that spot', async () => {
   const hits = await search('circuit');
   await page.click('#results [role="option"]');
 
-  // Assert: the quest tab is back, the card is on screen, and the field is clear again.
+  // Assert: the spot list is up, the card is on screen, and the field is clear again.
   assert.ok(hits[0].includes('Circuit X'), `first hit was ${hits[0]}`);
-  assert.ok(await page.isVisible('#pane-quest'));
+  assert.ok(await page.isVisible('#pane-spots'));
   const card = await page.$('#spotgrid [data-plan="circuitx"]');
   assert.ok(await card.isVisible());
   assert.ok(await page.evaluate(() => !!document.querySelector('.spotcard.found')), 'the card it found is marked');
@@ -149,10 +149,11 @@ test('the quest icon brings the whole night back', async () => {
   await tab('uae');
   await tab('quest');
 
-  // Assert: the controls, the spot list and the footer are all still on it.
+  // Assert: the controls, the quest it rolled and the footer are all still on it.
   assert.ok(await page.isVisible('#roll'));
-  assert.ok(await page.isVisible('#spotgrid'));
+  assert.ok(await page.isVisible('#quest'));
   assert.ok(await page.isVisible('.foot'));
+  assert.ok(await page.isHidden('#spotgrid'), 'and the spot list has a screen of its own now');
 });
 
 test('the search bar covers the width it sticks over, and never the first-run questions', async () => {

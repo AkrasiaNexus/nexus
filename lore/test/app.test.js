@@ -13,6 +13,8 @@ let server, base, browser, page;
 
 // Every page except the first-visit test starts as a returning visitor, so the intro stays out of the way.
 const RETURNING = { adults: false, crew: 'friends' };
+// Each page is its own screen now, so a test that works the Lore Book has to open it first.
+const screen = (pg, id) => pg.evaluate(i => goTo(i), id);
 const asReturning = c => c.addInitScript(you => localStorage.setItem('lore-abudhabi.you.v1', JSON.stringify(you)), RETURNING);
 
 test.before(async () => {
@@ -296,6 +298,7 @@ test('two phones share a Lore Book by swapping a code', async () => {
   await a.goto(base);
   await a.waitForSelector('#done');
   await a.click('#done');
+  await screen(a, 'album');
   await a.click('#share summary');
   await a.waitForFunction(() => document.getElementById('myCode').value.startsWith('CF1.'));
   const code = await a.inputValue('#myCode');
@@ -305,6 +308,7 @@ test('two phones share a Lore Book by swapping a code', async () => {
   const b = await phoneB.newPage();
   await b.goto(base);
   await b.waitForSelector('#quest h2');
+  await screen(b, 'album');
   await b.click('#share summary');
   await b.fill('#theirCode', code);
   await b.click('#mergeCode');
@@ -335,12 +339,15 @@ test('a code that would overflow the Lore Book is refused and changes nothing', 
     return Campfire.encode(junk);
   });
   const before = await p.evaluate(() => localStorage.getItem('lore-abudhabi.v2'));
+  await screen(p, 'album');
   await p.click('#share summary');
   await p.fill('#theirCode', hostile);
   await p.click('#mergeCode');
   await p.waitForFunction(() => /too many entries/.test(document.getElementById('syncStatus').textContent));
   assert.equal(await p.textContent('#loreCount'), '1 entry');
   await p.reload();
+  await p.waitForSelector('#quest h2');
+  await screen(p, 'album');
   await p.waitForSelector('#lore .lt');
   assert.equal(await p.evaluate(() => localStorage.getItem('lore-abudhabi.v2')), before, 'saved book untouched');
   await context.close();
@@ -370,6 +377,8 @@ test('an old v1 Lore Book is migrated, notes and map included', async () => {
   });
   const p = await context.newPage();
   await p.goto(base);
+  await p.waitForSelector('#quest h2');
+  await screen(p, 'album');
   await p.waitForSelector('#lore .lt');
   assert.equal(await p.textContent('#lore .lt'), 'The Mina Draft');
   assert.equal(await p.inputValue('#lore input'), 'Omar bought a cactus');
@@ -495,6 +504,7 @@ test('an entry keeps twenty photos, shows three, and hides the rest behind a dro
   const p = await context.newPage();
   await p.goto(base + '#demo');
   await p.waitForSelector('#quest h2');
+  await screen(p, 'album');
   const fill = n => p.evaluate(count => {
     const dot = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
     const id = state.lore[0].id;

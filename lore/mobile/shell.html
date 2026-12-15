@@ -1,82 +1,46 @@
-<!-- Phone build: the same app, split across a bottom bar. tools/build.js appends this to prototype.html as dist/mobile.html. -->
+<!-- Phone build: the same app with a bottom bar in place of the side rail. tools/build.js appends this to prototype.html as dist/mobile.html. -->
 <style>
 .wrap{padding-bottom:84px}
 @media (min-width:720px){.wrap{max-width:460px;margin-inline:auto}}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+.jump{display:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);
   background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs button{display:grid;gap:4px;justify-items:center;padding:9px 4px 7px;background:none;border:0;cursor:pointer;
-  font:inherit;font-size:10px;letter-spacing:.04em;color:var(--muted)}
+.tabs button{display:grid;gap:4px;justify-items:center;padding:9px 2px 7px;background:none;border:0;cursor:pointer;
+  font:inherit;font-size:9px;letter-spacing:.03em;color:var(--muted);transition:color .15s,transform .12s ease}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-selected="true"]{color:var(--accent-text)}
-.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.pane{display:grid;gap:16px}
-.pane:not([hidden]){animation:lore-in .24s ease-out}
-.tabs button{transition:color .15s,transform .12s ease}
-.tabs button:active{transform:scale(.9)}
 .tabs button[aria-selected="true"] svg{animation:lore-pop .22s ease-out}
-.jump{display:none}
+.tabs button:active{transform:scale(.9)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </style>
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="Lore">
-  <button type="button" role="tab" data-tab="quest" aria-controls="pane-quest" aria-selected="true">
+  <button type="button" role="tab" data-tab="quest" aria-selected="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-2.2 4.8L8 16l2.2-4.8z"/></svg>Quest</button>
-  <button type="button" role="tab" data-tab="album" aria-controls="pane-album" aria-selected="false">
+  <button type="button" role="tab" data-tab="spots" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Spots</button>
+  <button type="button" role="tab" data-tab="album" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Album</button>
-  <button type="button" role="tab" data-tab="heat" aria-controls="pane-heat" aria-selected="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.4"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.4" fill="currentColor" opacity=".9"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.4" fill="currentColor" opacity=".45"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.4"/></svg>Heat</button>
-  <button type="button" role="tab" data-tab="uae" aria-controls="pane-uae" aria-selected="false">
+  <button type="button" role="tab" data-tab="heat" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.4"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.4" fill="currentColor" opacity=".9"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.4" fill="currentColor" opacity=".45"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.4"/></svg>Map</button>
+  <button type="button" role="tab" data-tab="uae" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>Emirates</button>
-  <button type="button" role="tab" data-tab="set" aria-controls="pane-set" aria-selected="false">
+  <button type="button" role="tab" data-tab="set" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a1.9 1.9 0 1 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 
 <script>
-// The desktop page is one long column; on a phone it becomes four tabs over the same DOM, so nothing is duplicated.
+// The phone drives the same screens as the laptop; only the bar is different.
 (() => {
-  const wrap = document.querySelector('.wrap');
   const tabs = document.getElementById('tabs');
-  const album = document.getElementById('lore').closest('.panel');
-  const heat = document.getElementById('map').closest('.panel');
-  const set = document.getElementById('settings');
-  const uae = document.getElementById('uae');
-  const kids = [...wrap.children].filter(el => !el.classList.contains('top') && el.id !== 'nav');
-
-  const panes = {};
-  for (const id of ['quest', 'album', 'heat', 'uae', 'set']) {
-    const pane = document.createElement('div');
-    pane.className = 'pane';
-    pane.id = 'pane-' + id;
-    pane.role = 'tabpanel';
-    wrap.append(pane);
-    panes[id] = pane;
-  }
-
-  panes.album.append(album);
-  panes.heat.append(heat);
-  panes.uae.append(uae);
-  panes.set.append(set);
-  const moved = new Set([album, heat, set, uae]);
-  for (const el of kids) if (!moved.has(el)) panes.quest.append(el);
-  for (const col of document.querySelectorAll('main.grid .col')) if (!col.children.length) col.remove();
-
-  const show = id => {
-    for (const [key, pane] of Object.entries(panes)) pane.hidden = key !== id;
+  const laptop = goTo;
+  goTo = id => {
+    laptop(id);
     for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.tab === id));
-    window.scrollTo(0, 0);
   };
-
   tabs.addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]');
-    if (b) show(b.dataset.tab);
+    if (b) goTo(b.dataset.tab);
   });
-  show('quest');
-
-  // A phone has no long page to scroll, so going somewhere means switching tab; pages without one open the quest tab first.
-  goTo = id => {
-    show(panes[id] ? id : 'quest');
-    if (!panes[id]) document.querySelector(SECTIONS[id])?.scrollIntoView({ block: 'start' });
-  };
-  wrap.insertBefore(document.getElementById('nav'), wrap.children[1]);
-
 })();
 </script>

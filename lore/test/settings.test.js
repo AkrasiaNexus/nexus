@@ -88,9 +88,9 @@ test('appearance can be pinned against what the phone wants', async () => {
 });
 
 test('spot names can carry their Arabic', async () => {
-  // The cards are on the Quest tab, so each change is checked back over there.
-  const quest = () => page.click('.tabs button[data-tab="quest"]');
-  const showing = async () => { await quest(); return page.$$eval('#spotgrid .ar', els => els.filter(e => e.offsetParent !== null).length); };
+  // The cards are on the Spots screen, so each change is checked back over there.
+  const spots = () => page.click('.tabs button[data-tab="spots"]');
+  const showing = async () => { await spots(); return page.$$eval('#spotgrid .ar', els => els.filter(e => e.offsetParent !== null).length); };
   assert.ok(await showing() > 20, 'both is the default, so the Arabic is already there');
   await openSettings();
   await page.click('#langpick button[data-lang="en"]');
@@ -121,7 +121,7 @@ test('forgetting everything takes two taps and then clears the phone', async () 
 test('settings is a tab of its own and the search bar finds the looks', async () => {
   await page.goto(base + 'mobile.html');
   const tabs = await page.$$eval('.tabs button', bs => bs.map(b => b.dataset.tab));
-  assert.deepEqual(tabs, ['quest', 'album', 'heat', 'uae', 'set']);
+  assert.deepEqual(tabs, ['quest', 'spots', 'album', 'heat', 'uae', 'set']);
   await page.fill('#q', 'comic');
   const hit = await page.$$eval('#results li', ls => ls.map(l => l.textContent));
   assert.ok(hit.some(t => /Comic/i.test(t)), `search finds the look, got ${JSON.stringify(hit)}`);
