@@ -10,7 +10,23 @@
 .tabs button[aria-selected="true"]{color:var(--accent-text)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .pane{display:grid;gap:16px}
+.find{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px;display:grid;gap:8px}
+.find input{width:100%;padding:11px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  color:var(--fg);font:inherit;font-size:15px;-webkit-appearance:none}
+.find input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.results{list-style:none;margin:0;padding:6px;display:grid;gap:2px;max-height:52vh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.results li{padding:9px 11px;border-radius:8px;cursor:pointer;display:grid;gap:2px}
+.results li[aria-selected="true"],.results li:hover{background:var(--surface-2)}
+.results .what{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.results .none{cursor:default;color:var(--muted);font-size:14px}
+.spotcard.found{outline:2px solid var(--accent);outline-offset:2px}
 </style>
+
+<div class="find" id="find">
+  <input type="search" id="q" placeholder="Search spots, regions, pages" aria-label="Search Lore" autocomplete="off" enterkeyhint="go">
+  <ul class="results" id="results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="Lore">
   <button type="button" role="tab" data-tab="quest" aria-controls="pane-quest" aria-selected="true">
@@ -64,5 +80,97 @@
     if (b) show(b.dataset.tab);
   });
   show('quest');
+
+  // One search over everything the app holds: the pages, the regions and every spot.
+  const find = document.getElementById('find');
+  const q = document.getElementById('q');
+  const results = document.getElementById('results');
+  wrap.insertBefore(find, wrap.children[1]);
+
+  const goToSpot = id => {
+    show('quest');
+    const card = document.querySelector(`#spotgrid [data-plan="${CSS.escape(id)}"]`)?.closest('.spotcard');
+    if (!card) return;
+    for (const old of document.querySelectorAll('.spotcard.found')) old.classList.remove('found');
+    card.classList.add('found');
+    card.scrollIntoView({ block: 'center' });
+  };
+
+  // kind doubles as the tie-break: a page beats a region, a region beats a spot that only mentions it.
+  const index = () => [
+    { kind: 0, title: 'Quest', what: 'Page', keys: 'quest roll plan tonight spots', run: () => show('quest') },
+    { kind: 0, title: 'Lore Book', what: 'Page', keys: 'album book photos notes share sync', run: () => show('album') },
+    { kind: 0, title: 'City map', what: 'Page', keys: 'heat map fog explored', run: () => show('heat') },
+    { kind: 0, title: 'Other emirates', what: 'Page', keys: 'emirates dubai sharjah ajman fujairah', run: () => show('uae') },
+    ...Object.entries(REGIONS).map(([id, r]) => ({
+      kind: 1, title: r.label, what: 'Region', keys: id,
+      run: () => { document.querySelector(`#regions button[data-r="${CSS.escape(id)}"]`)?.click(); show('quest'); },
+    })),
+    ...SPOTS.map(s => ({
+      kind: 2, title: s.name, what: (REGIONS[s.region || 'ad'] || {}).label || 'Spot',
+      keys: [s.short, s.ar, s.tags.join(' '), s.why].join(' '),
+      run: () => goToSpot(s.id),
+    })),
+  ];
+
+  let hits = [], at = -1;
+  const row = (hit, i) => {
+    const li = document.createElement('li');
+    li.role = 'option';
+    li.id = 'hit-' + i;
+    li.setAttribute('aria-selected', String(i === at));
+    const name = document.createElement('span');
+    name.textContent = hit.title;
+    const what = document.createElement('span');
+    what.className = 'what';
+    what.textContent = hit.what;
+    li.append(name, what);
+    li.onclick = () => choose(hit);
+    return li;
+  };
+
+  const choose = hit => {
+    q.value = '';
+    results.hidden = true;
+    results.textContent = '';
+    hits = []; at = -1;
+    hit.run();
+  };
+
+  const draw = () => {
+    const term = q.value.trim().toLowerCase();
+    results.textContent = '';
+    if (!term) { results.hidden = true; hits = []; at = -1; return; }
+    // A name you typed beats a word buried in a description, and the short name beats the long one.
+    const where = e => { const i = e.title.toLowerCase().indexOf(term); return i === 0 ? 0 : i > 0 ? 1 : 2; };
+    const all = index().filter(e => (e.title + ' ' + e.keys).toLowerCase().includes(term));
+    all.sort((a, b) => where(a) - where(b) || a.kind - b.kind || a.title.length - b.title.length);
+    hits = all.slice(0, 8);
+    at = -1;
+    results.hidden = false;
+    if (!hits.length) {
+      const li = document.createElement('li');
+      li.className = 'none';
+      li.textContent = 'Nothing here by that name.';
+      results.append(li);
+      return;
+    }
+    hits.forEach((hit, i) => results.append(row(hit, i)));
+  };
+
+  const move = step => {
+    if (!hits.length) return;
+    at = (at + step + hits.length) % hits.length;
+    [...results.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === at)));
+    results.children[at].scrollIntoView({ block: 'nearest' });
+    q.setAttribute('aria-activedescendant', 'hit-' + at);
+  };
+
+  q.addEventListener('input', draw);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.key === 'Enter' && hits.length) { e.preventDefault(); choose(hits[at === -1 ? 0 : at]); }
+    else if (e.key === 'Escape') { q.value = ''; draw(); }
+  });
 })();
 </script>

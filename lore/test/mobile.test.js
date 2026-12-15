@@ -78,6 +78,72 @@ test('the emirates icon opens an empty tab, on purpose', async () => {
   assert.equal(await page.$$eval('#pane-uae .card, #pane-uae .quest', els => els.length), 0);
 });
 
+const search = async term => {
+  await page.fill('#q', term);
+  await page.waitForTimeout(60);
+  return page.$$eval('#results [role="option"]', rs => rs.map(r => r.innerText));
+};
+
+test('the search bar sits above every tab', async () => {
+  // Arrange + act: walk the whole bar.
+  const seen = [];
+  for (const id of ['quest', 'album', 'heat', 'uae']) {
+    await tab(id);
+    seen.push(await page.isVisible('#q'));
+  }
+
+  // Assert: one search field, on all four.
+  assert.deepEqual(seen, [true, true, true, true]);
+  assert.equal(await page.$$eval('#q', qs => qs.length), 1);
+});
+
+test('searching a spot lands you on that spot', async () => {
+  // Act: look for the skate park from another tab.
+  await tab('uae');
+  const hits = await search('circuit');
+  await page.click('#results [role="option"]');
+
+  // Assert: the quest tab is back, the card is on screen, and the field is clear again.
+  assert.ok(hits[0].includes('Circuit X'), `first hit was ${hits[0]}`);
+  assert.ok(await page.isVisible('#pane-quest'));
+  const card = await page.$('#spotgrid [data-plan="circuitx"]');
+  assert.ok(await card.isVisible());
+  assert.ok(await page.evaluate(() => !!document.querySelector('.spotcard.found')), 'the card it found is marked');
+  assert.equal(await page.inputValue('#q'), '');
+});
+
+test('searching a region switches the map to it', async () => {
+  // Act: ask for Al Ain by name.
+  await search('al ain');
+  await page.click('#results [role="option"]');
+
+  // Assert: the app's own region chip did the work.
+  assert.equal(await page.evaluate(() => state.region), 'alain');
+  assert.equal(await page.getAttribute('#regions button[data-r="alain"]', 'aria-pressed'), 'true');
+  await page.click('#regions button[data-r="ad"]');
+});
+
+test('searching a page name opens that tab', async () => {
+  // Act: type the name of a tab rather than a place.
+  const hits = await search('emirates');
+  await page.click('#results [role="option"]');
+
+  // Assert: you are on it.
+  assert.ok(hits.some(h => /emirates/i.test(h)));
+  assert.ok(await page.isVisible('#pane-uae'));
+  await tab('quest');
+});
+
+test('a search that matches nothing says so instead of guessing', async () => {
+  // Act: type something that is nowhere in the app.
+  const hits = await search('qwertyuiop');
+
+  // Assert: no options to tap, and a line saying why.
+  assert.equal(hits.length, 0);
+  assert.match(await page.innerText('#results'), /nothing/i);
+  await page.fill('#q', '');
+});
+
 test('the quest icon brings the whole night back', async () => {
   // Act: go away and come back.
   await tab('uae');
