@@ -565,12 +565,15 @@ test('the time pickers drop a short scrollable list, not a full-height one', asy
   await page.evaluate(m => { state.start = m; renderControls(); }, before);
 });
 
-test('the mainland towns roll as their own regions, not inside Abu Dhabi City', async () => {
-  // Arrange: the towns and what belongs to each, as the picker should offer them.
+test('everywhere off the island rolls as its own region, not inside Abu Dhabi City', async () => {
+  // Arrange: the districts and what belongs to each, as the picker should offer them.
   const TOWNS = {
     mussafah: ['shabiya', 'paknemat', 'surour', 'mazyad', 'makani'],
     khalifa: ['khalifasouq', 'kcpark', 'airportpark', 'masdar', 'raha', 'shahama', 'bahiapark'],
     baniyas: ['baniyas', 'bawabat', 'shamkha', 'royalcity', 'shamkhapark'],
+    yas: ['ferrari', 'trainyas', 'yasbay', 'wbworld', 'waterworld'],
+    saadiyat: ['saadiyat', 'mamsha', 'nyuad', 'jubail'],
+    maqta: ['mosque', 'maqta', 'qana', 'aquarium', 'adrenark'],
   };
   const { regions, where, cityEast } = await page.evaluate(() => ({
     regions: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => [r, v.label])),
@@ -584,8 +587,8 @@ test('the mainland towns roll as their own regions, not inside Abu Dhabi City', 
     for (const id of ids) assert.equal(where[id], region, `${id} rolls in ${region}`);
   }
 
-  // Assert: nothing out on the mainland is left in the city list.
-  assert.ok(cityEast <= 54.62, `Abu Dhabi City still reaches east to ${cityEast}`);
+  // Assert: the city region stops at the island and the bridges off it.
+  assert.ok(cityEast <= 54.48, `Abu Dhabi City still reaches east to ${cityEast}`);
 
   // Act: pick one of them.
   const rolled = await page.evaluate(async () => {
