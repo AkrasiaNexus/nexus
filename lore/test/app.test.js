@@ -435,7 +435,8 @@ test('the landing page quotes numbers the app can back up', async () => {
       regions: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => [v.label, count(r)])),
       lines: new Set(SPOTS.flatMap(s => s.legs.map(l => l.line))).size, combos: BOSSES.length, fillers: FILLERS.length };
   });
-  real.tests = (fs.readFileSync(__filename, 'utf8').match(/^test\(/gm) || []).length;
+  real.tests = fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js'))
+    .reduce((n, f) => n + (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/^test\(/gm) || []).length, 0);
 
   // Assert: every figure on the page is the live one, so the pitch cannot drift from the build.
   const claims = [

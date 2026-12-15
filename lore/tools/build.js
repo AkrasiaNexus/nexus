@@ -25,7 +25,7 @@ function build() {
 </head>
 <body>
 ${source}
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
 `;
@@ -49,6 +49,8 @@ ${fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8')}
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST, 'icons'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'index.html'), page);
+  // The phone build is the same app with a bottom bar appended, so there is still one source of truth.
+  fs.writeFileSync(path.join(DIST, 'mobile.html'), page.replace('</body>', fs.readFileSync(path.join(ROOT, 'mobile', 'shell.html'), 'utf8') + '</body>'));
   fs.copyFileSync(path.join(ROOT, 'pwa', 'manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   fs.writeFileSync(path.join(DIST, 'sw.js'), fs.readFileSync(path.join(ROOT, 'pwa', 'sw.js'), 'utf8').replace('__BUILD__', hash));
   for (const icon of fs.readdirSync(path.join(ROOT, 'pwa', 'icons'))) {
