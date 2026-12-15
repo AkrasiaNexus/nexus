@@ -50,7 +50,9 @@ ${fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8')}
   fs.mkdirSync(path.join(DIST, 'icons'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'index.html'), page);
   // The phone build is the same app with a bottom bar appended, so there is still one source of truth.
-  fs.writeFileSync(path.join(DIST, 'mobile.html'), page.replace('</body>', fs.readFileSync(path.join(ROOT, 'mobile', 'shell.html'), 'utf8') + '</body>'));
+  fs.writeFileSync(path.join(DIST, 'mobile.html'), page
+    .replace('<title>Lore Abu Dhabi</title>', '<title>Lore phone</title>')
+    .replace('</body>', fs.readFileSync(path.join(ROOT, 'mobile', 'shell.html'), 'utf8') + '</body>'));
   fs.copyFileSync(path.join(ROOT, 'pwa', 'manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   fs.writeFileSync(path.join(DIST, 'sw.js'), fs.readFileSync(path.join(ROOT, 'pwa', 'sw.js'), 'utf8').replace('__BUILD__', hash));
   for (const icon of fs.readdirSync(path.join(ROOT, 'pwa', 'icons'))) {
