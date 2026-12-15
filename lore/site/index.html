@@ -83,6 +83,9 @@ figcaption{font-size:14px;color:var(--muted)}
 .facts dd{margin:0;color:var(--muted);font-size:15px;max-width:46ch}
 footer .in{padding-block:36px;display:grid;gap:8px;border-top:1px solid var(--line)}
 footer p{font-size:14px;color:var(--muted)}
+.tour{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:0 20px 50px rgba(11,17,28,.1)}
+.tour video{display:block;width:100%;height:auto;background:var(--surface-2)}
+.tour figcaption{padding:12px 16px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
 @media (prefers-reduced-motion: no-preference){.btn{transition:filter .15s}}
 </style>
 
@@ -94,6 +97,7 @@ footer p{font-size:14px;color:var(--muted)}
     <div class="cta">
       <a class="btn go" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH#demo">See a day already lived in</a>
       <a class="btn ghost" href="https://claude.ai/artifact/LwNwhfV2J2aWaz7CTd35DH">Open Lore</a>
+      <a class="btn ghost" href="#tour">Watch the walkthrough</a>
     </div>
     <ul class="counts">
       <li><b>122</b> spots</li>
@@ -104,6 +108,19 @@ footer p{font-size:14px;color:var(--muted)}
     </ul>
   </div>
 </header>
+
+<section class="in stack" id="tour">
+  <p class="eyebrow">A minute of it</p>
+  <h2>What using it actually looks like.</h2>
+  <figure class="tour">
+    <video controls playsinline preload="none" poster="img/tour.jpg" width="1152" height="720"
+      aria-label="A silent walkthrough of Lore: setting the group, the budget and the vibe, rolling a quest, and logging it in the Lore Book.">
+      <source src="img/tour.mp4" type="video/mp4">
+      Your browser will not play this video. It shows the app being set up, a quest rolled, and the night logged.
+    </video>
+    <figcaption>No sound needed. Recorded from the real app, not a mock-up, so it is never out of date by more than a build.</figcaption>
+  </figure>
+</section>
 
 <section class="in stack">
   <p class="eyebrow">The free-day problem</p>
@@ -275,7 +292,7 @@ footer p{font-size:14px;color:var(--muted)}
       <div><dt>Sunset to the minute</dt><dd>Sunrise and sunset are computed for Abu Dhabi's latitude, because half the spots are only worth it at golden hour.</dd></div>
       <div><dt>Closing times and last buses</dt><dd>A quest is refused outright if the window cannot hold it, and never plans a departure later than the last bus home.</dd></div>
       <div><dt>No server</dt><dd>Everything lives in your browser. Sharing is a code you hand over, merged by a CRDT, so two phones can edit the same book offline and still agree.</dd></div>
-      <div><dt>83 automated tests</dt><dd>Covering the fares, the planner, the regions one at a time and several at once, the looks and settings, the date picker, the game decks, the search, the map labels, both layouts, the sync codes, the offline install and the first-run questions.</dd></div>
+      <div><dt>86 automated tests</dt><dd>Covering the fares, the planner, the regions one at a time and several at once, the looks and settings, the date picker, the game decks, the search, the map labels, both layouts, the sync codes, the offline install and the first-run questions.</dd></div>
     </dl>
   </div>
 </section>

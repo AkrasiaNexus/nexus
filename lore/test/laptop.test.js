@@ -140,3 +140,14 @@ test('a screen opens at its top, not where the last one was scrolled to', async 
   assert.equal(await page.evaluate(() => Math.round(window.scrollY)), 0, 'the new screen starts at the top');
   await page.click('#jump button[data-go="quest"]');
 });
+
+test('nothing on the page hides behind the rail', async () => {
+  const fit = await page.evaluate(() => {
+    const nav = document.getElementById('nav').getBoundingClientRect();
+    const wrap = document.querySelector('.wrap').getBoundingClientRect();
+    const sun = document.getElementById('sunline').getBoundingClientRect();
+    return { navRight: Math.round(nav.right), wrapLeft: Math.round(wrap.left), sunLeft: Math.round(sun.left) };
+  });
+  assert.ok(fit.wrapLeft >= fit.navRight, `the page starts after the rail ends, got ${fit.wrapLeft} against ${fit.navRight}`);
+  assert.ok(fit.sunLeft >= fit.navRight, `and so does the line under the masthead, got ${fit.sunLeft}`);
+});

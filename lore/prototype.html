@@ -105,7 +105,7 @@ button,select,input{font:inherit;color:inherit}
 /* On anything wider than a tablet the bar becomes a rail down the side and each page gets the screen to itself. */
 @media (min-width:900px){
   body{padding-left:216px}
-  .nav{position:fixed;left:0;top:0;bottom:0;width:216px;margin:0;padding:18px 14px;overflow:visible;
+  .nav{position:fixed;left:0;top:0;bottom:0;width:216px;box-sizing:border-box;margin:0;padding:18px 14px;overflow:visible;
     align-content:start;border-bottom:0;border-right:1px solid var(--line)}
   .nav .brand{display:block;font:700 20px/1 var(--font-display);color:var(--fg)}
   .top .brand{display:none}
@@ -148,7 +148,9 @@ select,.tpbtn{background:var(--surface-2);border:1px solid var(--line);border-ra
 input[type=range]{width:100%;accent-color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
-.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;align-items:start}
+.actions>div{display:grid;gap:6px}
+.actions .what{font-size:12px;line-height:1.35;color:var(--muted);text-align:center}
 .btn{border-radius:max(0px,calc(var(--radius) - 2px));padding:13px 16px;font-family:var(--font-display);font-weight:500;font-size:15px;cursor:pointer;border:1px solid transparent}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.boss{background:var(--fg);color:var(--bg)}
@@ -320,7 +322,7 @@ button:active,.btn:active{transform:scale(.97)}
     <section class="col">
       <div class="panel">
         <div class="ctl">
-          <span class="lbl">Who's out right now</span>
+          <span class="lbl">How many people are going</span>
           <div class="people" id="people"></div>
           <p class="hint" id="peopleHint"></p>
         </div>
@@ -365,8 +367,14 @@ button:active,.btn:active{transform:scale(.97)}
         </div>
         <label class="check"><input type="checkbox" id="adults"> Everyone's 18+</label>
         <div class="actions">
-          <button class="btn primary" id="roll">Roll a quest</button>
-          <button class="btn boss" id="boss">Run a Combo</button>
+          <div>
+            <button class="btn primary" id="roll">Roll a quest</button>
+            <span class="what">One place, the bus there and back, and a game to play when you get there.</span>
+          </div>
+          <div>
+            <button class="btn boss" id="boss">Run a Combo</button>
+            <span class="what">Two places in one night, timed so you still make it home.</span>
+          </div>
         </div>
       </div>
       <article class="quest" id="quest" aria-live="polite"></article>

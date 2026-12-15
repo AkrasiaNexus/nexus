@@ -1,0 +1,147 @@
+// Records the walkthrough on site/img/tour.mp4 by driving the real app, so the video can never
+// show a version of Lore that no longer exists. Run it again after a change: node tools/tour.js
+// Needs ffmpeg on the path; Playwright records webm and the page wants h264.
+const { execFileSync } = require('node:child_process');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { build, DIST } = require('./build.js');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'site', 'img');
+const SIZE = { width: 1280, height: 800 };
+const POSTER_W = 1152;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+
+// A caption bar and a cursor that only exist in the recording: the app itself never sees them.
+const CHROME = `
+  const bar = document.createElement('div');
+  bar.id = 'tourBar';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:22px 40px 26px;'
+    + 'background:linear-gradient(to top,rgba(10,18,32,.96),rgba(10,18,32,.86) 60%,rgba(10,18,32,0));'
+    + 'color:#fff;font:600 27px/1.3 "Instrument Sans",system-ui,sans-serif;text-align:center;'
+    + 'opacity:0;transition:opacity .4s ease;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)';
+  const dot = document.createElement('div');
+  dot.id = 'tourDot';
+  dot.style.cssText = 'position:fixed;z-index:9001;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;'
+    + 'border:2px solid #F2A41F;background:rgba(242,164,31,.3);pointer-events:none;opacity:0;'
+    + 'transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s,transform .2s';
+  document.body.append(bar, dot);
+`;
+
+const run = async () => {
+  build();
+  const server = http.createServer((req, res) => {
+    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html');
+    const file = path.join(DIST, path.normalize(rel));
+    if (!file.startsWith(DIST) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    res.end(fs.readFileSync(file));
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+
+  const browser = await chromium.launch();
+  const context = await browser.newContext({
+    viewport: SIZE,
+    deviceScaleFactor: 1,
+    recordVideo: { dir: OUT, size: SIZE },
+  });
+  // Past the first-run questions, so the walkthrough starts where a returning night starts.
+  await context.addInitScript(you => localStorage.setItem('lore-abudhabi.you.v1', JSON.stringify(you)), { adults: true, crew: 'friends' });
+  const page = await context.newPage();
+  await page.goto(base + 'index.html');
+  await page.waitForSelector('#quest h2');
+  await page.evaluate(CHROME);
+
+  const wait = ms => page.waitForTimeout(ms);
+  const say = async (text, hold = 2600) => {
+    await page.evaluate(t => {
+      const bar = document.getElementById('tourBar');
+      bar.style.opacity = '0';
+      setTimeout(() => { bar.textContent = t; bar.style.opacity = '1'; }, 250);
+    }, text);
+    await wait(hold);
+  };
+  const point = async sel => {
+    const box = await page.locator(sel).first().boundingBox();
+    if (!box) return null;
+    await page.evaluate(([x, y]) => {
+      const d = document.getElementById('tourDot');
+      d.style.opacity = '1'; d.style.left = x + 'px'; d.style.top = y + 'px';
+    }, [box.x + box.width / 2, box.y + box.height / 2]);
+    await wait(650);
+    return box;
+  };
+  const tap = async sel => {
+    await point(sel);
+    await page.evaluate(() => { const d = document.getElementById('tourDot'); d.style.transform = 'scale(.6)'; });
+    await wait(130);
+    await page.locator(sel).first().click({ force: true });
+    await page.evaluate(() => { const d = document.getElementById('tourDot'); d.style.transform = 'scale(1)'; });
+    await wait(500);
+  };
+
+  await say('Lore turns a free evening into a sidequest.', 3000);
+  await say('Tell it who is out.', 1600);
+  await tap('#people button[data-n="3"]');
+  await say('When you have to be home.', 1800);
+  await tap('#jump button[data-go="quest"]');
+  await say('And what you can spend.', 1700);
+  await page.evaluate(() => { state.budget = 35; renderControls(); rollCurrent(); });
+  await point('#budgetOut');
+  await wait(900);
+
+  await say('Pick a vibe, and the parts of town you are up for.', 3000);
+  await tap('#vibes button[data-v="food"]');
+  await tap('#regions button[data-r="mussafah"]');
+
+  await say('Then roll.', 1500);
+  await tap('#roll');
+  await wait(900);
+  await say('One real place, and the bus that actually gets you there.', 3400);
+  await page.evaluate(() => document.querySelector('#quest .legs, #quest')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+  await wait(2200);
+  await say('What it costs each, and the time you get back.', 3000);
+
+  await say('A game to play when you arrive.', 2600);
+  await page.evaluate(() => {
+    const g = [...document.querySelectorAll('#quest h5, #quest h4')].find(h => /game/i.test(h.textContent)) || document.querySelector('#quest .game');
+    (g || document.querySelector('#quest')).scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  await wait(2600);
+
+  await say('Mark it done and the night goes in your Lore Book.', 3000);
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  await wait(400);
+  await tap('#done');
+  await wait(600);
+  await tap('#jump button[data-go="album"]');
+  await wait(1800);
+
+  await say('And it clears the fog on your own map of the city.', 3200);
+  await tap('#jump button[data-go="heat"]');
+  await wait(2400);
+
+  await say('Everywhere you have not been yet is still a question mark.', 3200);
+  await say('Go outside.', 2400);
+  await page.evaluate(() => { document.getElementById('tourBar').style.opacity = '0'; document.getElementById('tourDot').style.opacity = '0'; });
+  await wait(900);
+
+  const video = page.video();
+  await context.close();
+  const raw = await video.path();
+  await browser.close();
+  server.close();
+
+  const mp4 = path.join(OUT, 'tour.mp4');
+  const poster = path.join(OUT, 'tour.jpg');
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', `scale=${POSTER_W}:-2,fps=24`,
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2', '-i', raw, '-vf', `scale=${POSTER_W}:-2`, '-frames:v', '1', '-q:v', '4', poster]);
+  fs.rmSync(raw, { force: true });
+  return mp4;
+};
+
+run().then(dest => console.log(`${dest} (${(fs.statSync(dest).size / 1024 / 1024).toFixed(2)} MB)`), err => { console.error(err); process.exit(1); });

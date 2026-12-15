@@ -614,3 +614,42 @@ test('everywhere off the island rolls as its own region, not inside Abu Dhabi Ci
   assert.equal(rolled.hub, regions.mussafah);
   await page.evaluate(() => pickRegion('ad', true));
 });
+
+test('the two buttons say what they actually do', async () => {
+  // Arrange: "Roll a quest" and "Run a Combo" mean nothing to someone who just opened the app.
+  const said = await page.evaluate(() => [...document.querySelectorAll('.actions .btn')].map(b => ({
+    button: b.textContent.trim(),
+    under: b.parentElement.querySelector('.what')?.textContent.trim() || '',
+  })));
+
+  // Assert: each one carries its own plain line underneath.
+  assert.equal(said.length, 2);
+  for (const { button, under } of said) {
+    assert.ok(under.length > 25, `"${button}" has a line explaining it, got "${under}"`);
+    assert.ok(/^[A-Z]/.test(under) && under.endsWith('.'), `"${under}" reads as a sentence`);
+  }
+  assert.notEqual(said[0].under, said[1].under, 'and they do not say the same thing');
+});
+
+test('the landing page carries a walkthrough that will actually play', async () => {
+  // Arrange: the page as it ships, in a browser.
+  const site = await browser.newContext();
+  const p = await site.newPage();
+  await p.goto(base + 'site/index.html');
+
+  // Assert: a real video element, a poster so it is not a black box, and both files served.
+  const v = await p.evaluate(() => {
+    const el = document.querySelector('.tour video');
+    return el && { src: el.querySelector('source')?.getAttribute('src'), poster: el.getAttribute('poster'),
+      controls: el.hasAttribute('controls'), autoplay: el.hasAttribute('autoplay'), label: el.getAttribute('aria-label') || '' };
+  });
+  assert.ok(v, 'the walkthrough is on the page');
+  assert.ok(v.controls && !v.autoplay, 'it waits to be played rather than starting on its own');
+  assert.ok(v.label.length > 40, 'and it says what is in it, for anyone who cannot watch it');
+  for (const file of [v.src, v.poster]) {
+    const res = await p.request.get(new URL(file, base + 'site/').href);
+    assert.equal(res.status(), 200, `${file} is served`);
+    assert.ok((await res.body()).length > 10000, `${file} is a real file, not an empty placeholder`);
+  }
+  await site.close();
+});
