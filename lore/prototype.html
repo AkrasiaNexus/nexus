@@ -98,6 +98,7 @@ button,select,input{font:inherit;color:inherit}
 select,.tpbtn{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 .tp{position:relative;display:grid;gap:6px}
 .tpbtn{width:100%;text-align:left;cursor:pointer}
+#day{width:100%;box-sizing:border-box;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:var(--font-mono);cursor:pointer}
 .tpbtn[aria-expanded="true"]{border-color:var(--accent)}
 .tplist{position:absolute;z-index:30;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;max-height:196px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .tplist li{padding:7px 9px;border-radius:7px;cursor:pointer;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
@@ -272,6 +273,10 @@ button:active,.btn:active{transform:scale(.97)}
           <span class="lbl">Who's out right now</span>
           <div class="people" id="people"></div>
           <p class="hint" id="peopleHint"></p>
+        </div>
+        <div class="ctl">
+          <label class="lbl" for="day">Which day</label>
+          <input type="date" id="day">
         </div>
         <div class="times">
           <div class="tp">
@@ -1443,10 +1448,11 @@ function sunsetMinutes(d, lat = 24.45, lng = 54.38, rise = false) {
   return Math.round(720 - 4 * lng + (rise ? -4 : 4) * ha - eqt + GULF);
 }
 
-const today = gulfNow();
-const SUNSET = sunsetMinutes(today);
-const SUNRISE = sunsetMinutes(today, 24.45, 54.38, true);
-const WEEKDAY = today.getUTCDay();
+// The day being planned for. Sunset, which spots are open and the line above the app all hang off it.
+const dayOf = d => ({ date: d, weekday: d.getUTCDay(), sunrise: sunsetMinutes(d, 24.45, 54.38, true), sunset: sunsetMinutes(d) });
+const isoDay = d => d.toISOString().slice(0, 10);
+const TODAY = isoDay(gulfNow());
+let day = dayOf(gulfNow());
 const state = { n: 4, region: 'ad', crew: 'friends', vis: 'public', here: null, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
 
 // The Lore Book and map live in a Campfire CRDT so friends can merge them without a server.
@@ -1563,7 +1569,7 @@ refreshViews();
 // unless the spot carries the family tag, which marks the ones that are fine despite it.
 const familyOK = s => !s.adult && (s.tags.includes('family') || (!s.tags.includes('edge') && !s.tags.includes('chaos')));
 const windowTooShort = () => state.curfew - state.start < 45;
-const allowedToday = s => spotRegion(s) === state.region && (!s.days || s.days.includes(WEEKDAY)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
+const allowedToday = s => spotRegion(s) === state.region && (!s.days || s.days.includes(day.weekday)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
 const mainsFor = n => MAIN.filter(g => n >= g.min);
 
 function planQuest(s, main) {
@@ -1587,8 +1593,8 @@ function planBoss(b) {
   const A = byId(b.a), B = byId(b.b);
   const arriveA = state.start + A.dur;
   if (A.arriveBy && arriveA > A.arriveBy) return { fail: `${A.short} needs you there by ${hhmm(A.arriveBy)}. Start earlier.` };
-  if (b.stayA === 'sunset' && arriveA > SUNSET - 10) return { fail: `You'd miss sunset (${hhmm(SUNSET)}). Start earlier.` };
-  const leaveA = b.stayA === 'sunset' ? SUNSET + 20 : arriveA + b.stayA;
+  if (b.stayA === 'sunset' && arriveA > day.sunset - 10) return { fail: `You'd miss sunset (${hhmm(day.sunset)}). Start earlier.` };
+  const leaveA = b.stayA === 'sunset' ? day.sunset + 20 : arriveA + b.stayA;
   const link = b.link === 'walk' ? b.linkMin : A.dur + B.dur;
   const arriveB = leaveA + link, leaveB = state.curfew - B.dur, stayB = leaveB - arriveB;
   if (stayB < 40) return { fail: `Not enough time for both stops before ${hhmm(state.curfew)}. Start earlier or come home later.` };
@@ -1651,7 +1657,7 @@ function taxiHTML(s) {
 }
 
 function spotFit(s) {
-  if (!allowedToday(s)) return s.days && !s.days.includes(WEEKDAY) ? (s.days.length > 4 ? daysLabel(s) : `${daysLabel(s)} only`) : 'Tick 18+ to unlock';
+  if (!allowedToday(s)) return s.days && !s.days.includes(day.weekday) ? (s.days.length > 4 ? daysLabel(s) : `${daysLabel(s)} only`) : 'Tick 18+ to unlock';
   const p = planQuest(s, MAIN[0]);
   if (p.fail) return p.fail;
   if (p.cost > state.budget) return `Over budget at ${aed(p.cost)} each`;
@@ -1692,7 +1698,7 @@ function timelineHTML(plan) {
   const span = state.curfew - state.start;
   const bars = plan.segs.filter(([, m]) => m > 0).map(([k, m]) => `<i class="${k}" style="width:${(m / span * 100).toFixed(2)}%" title="${k} ${dur(m)}"></i>`).join('');
   const mark = (m, label) => m > state.start && m < state.curfew ? `<span class="sunmark" style="left:${((m - state.start) / span * 100).toFixed(2)}%" title="${label} ${hhmm(m)}"></span>` : '';
-  const sun = mark(SUNRISE, 'Sunrise') + mark(SUNSET, 'Sunset');
+  const sun = mark(day.sunrise, 'Sunrise') + mark(day.sunset, 'Sunset');
   const rows = plan.sched.map(([t, txt]) => `<li><time>${hhmm(t)}</time><span>${txt}</span></li>`).join('');
   return `<div class="tlwrap"><div class="tl">${bars}</div>${sun}</div><ol class="sched">${rows}</ol>
     <p class="fine">Striped = getting there and back, amber = at the spot${plan.segs.some(s => s[0] === 'walk') ? ', teal = walking' : ''}. The dark ticks are sunrise and sunset.</p>`;
@@ -1736,9 +1742,9 @@ function coverHTML(s) {
 
 function sunNote(s, arrive) {
   if (!s.tags.includes('sunset')) return '';
-  return arrive <= SUNSET - 10
-    ? `<p class="note">Sunset is ${hhmm(SUNSET)}. You'll have ${SUNSET - arrive} minutes to find a spot.</p>`
-    : `<p class="note">You'd arrive after sunset (${hhmm(SUNSET)}). Leave by ${hhmm(SUNSET - s.dur - 15)} to catch it, or save this one for after dark.</p>`;
+  return arrive <= day.sunset - 10
+    ? `<p class="note">Sunset is ${hhmm(day.sunset)}. You'll have ${day.sunset - arrive} minutes to find a spot.</p>`
+    : `<p class="note">You'd arrive after sunset (${hhmm(day.sunset)}). Leave by ${hhmm(day.sunset - s.dur - 15)} to catch it, or save this one for after dark.</p>`;
 }
 
 function render() {
@@ -2222,9 +2228,15 @@ function setup() {
     if (!e.target.closest || !e.target.closest('#padPick')) return;
     padSay(`${state.n === 1 ? 'You' : 'Player ' + (1 + Math.floor(Math.random() * state.n))} takes it: ${pick(DARES)}`);
   });
+  const dayIn = document.getElementById('day');
+  dayIn.min = TODAY;
+  dayIn.value = settings.day && settings.day >= TODAY ? settings.day : TODAY;
+  // Set here rather than through setDay, which would roll a quest before the rest of setup has run.
+  if (dayIn.value !== TODAY) day = dayOf(new Date(dayIn.value + 'T12:00:00Z'));
+  dayIn.onchange = () => { if (!setDay(dayIn.value)) dayIn.value = isoDay(day.date); };
   document.getElementById('roll').onclick = rollQuest;
   document.getElementById('boss').onclick = rollBoss;
-  document.getElementById('sunline').innerHTML = `${DAYS[WEEKDAY]} · Sunrise <b>${hhmm(SUNRISE)}</b> · Sunset <b>${hhmm(SUNSET)}</b>`;
+  renderSunline();
 
   new ResizeObserver(drawMap).observe(document.getElementById('map'));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawMap);
@@ -2311,7 +2323,7 @@ const SIZES = [['s', 'Small'], ['', 'Normal'], ['l', 'Large'], ['xl', 'Largest']
 const ZOOM = { s: 0.9, l: 1.15, xl: 1.3 };
 const APPEARANCE = [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
 const LANGS = [['both', 'English + العربية'], ['en', 'English']];
-const settings = { look: '', size: '', theme: '', lang: 'both', name: '' };
+const settings = { look: '', size: '', theme: '', lang: 'both', name: '', day: '' };
 
 const inList = (list, v) => list.some(([k]) => k === v);
 
@@ -2324,6 +2336,7 @@ function loadSettings() {
   if (inList(APPEARANCE, saved.theme)) settings.theme = saved.theme;
   if (inList(LANGS, saved.lang)) settings.lang = saved.lang;
   if (typeof saved.name === 'string') settings.name = saved.name.slice(0, 24);
+  if (typeof saved.day === 'string') settings.day = saved.day;
 }
 
 function applySettings() {
@@ -2404,6 +2417,27 @@ function setupSettings() {
     document.getElementById('forgetNote').textContent = 'Gone. Reload and it is a first visit again.';
     renderSettings();
   };
+}
+
+function renderSunline() {
+  const d = day.date;
+  const when = isoDay(d) === TODAY ? DAYS[day.weekday] : `${DAYS[day.weekday]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  document.getElementById('sunline').innerHTML = `${when} · Sunrise <b>${hhmm(day.sunrise)}</b> · Sunset <b>${hhmm(day.sunset)}</b>`;
+}
+
+// A date from the picker, from storage or from a previous visit: check it before the app plans a night around it.
+function setDay(iso, save = true) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return false;
+  const d = new Date(iso + 'T12:00:00Z');
+  if (isNaN(d.getTime()) || isoDay(d) < TODAY) return false;
+  day = dayOf(d);
+  document.getElementById('day').value = iso;
+  if (save) { settings.day = iso; store(SETTINGS, settings); }
+  renderSunline();
+  // Keep the spot they are looking at and replan it around the new day, rather than rolling it away.
+  if (state.quest && state.quest.kind === 'quest' && state.quest.spot) planSpot(state.quest.spot.id);
+  else rollCurrent();
+  return true;
 }
 
 const rollCurrent = () => state.quest && state.quest.kind === 'boss' ? rollBoss() : rollQuest();

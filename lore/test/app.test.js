@@ -87,7 +87,7 @@ test('bus and taxi fares follow the published Abu Dhabi rules', async () => {
 });
 
 test('day-limited spots name their own days', async () => {
-  const r = await page.evaluate(() => [spotFit({ ...SPOTS[0], days: [(WEEKDAY + 1) % 7] }), spotFit({ ...SPOTS[0], days: [(WEEKDAY + 1) % 7, (WEEKDAY + 3) % 7] })]);
+  const r = await page.evaluate(() => [spotFit({ ...SPOTS[0], days: [(day.weekday + 1) % 7] }), spotFit({ ...SPOTS[0], days: [(day.weekday + 1) % 7, (day.weekday + 3) % 7] })]);
   assert.match(r[0], /^[A-Z][a-z]+days only$/);
   assert.match(r[1], /^[A-Z][a-z]+days and [A-Z][a-z]+days only$/);
 });
