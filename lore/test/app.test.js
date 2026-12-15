@@ -431,7 +431,8 @@ test('the landing page quotes numbers the app can back up', async () => {
   const site = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
   const real = await page.evaluate(() => {
     const count = r => SPOTS.filter(s => (s.region || 'ad') === r).length;
-    return { spots: SPOTS.length, ad: count('ad'), alain: count('alain'), dhafra: count('dhafra'),
+    return { spots: SPOTS.length,
+      regions: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => [v.label, count(r)])),
       lines: new Set(SPOTS.flatMap(s => s.legs.map(l => l.line))).size, combos: BOSSES.length, fillers: FILLERS.length };
   });
   real.tests = (fs.readFileSync(__filename, 'utf8').match(/^test\(/gm) || []).length;
@@ -439,8 +440,10 @@ test('the landing page quotes numbers the app can back up', async () => {
   // Assert: every figure on the page is the live one, so the pitch cannot drift from the build.
   const claims = [
     [/<b>(\d+)<\/b> spots/, real.spots], [/<b>(\d+)<\/b> bus lines/, real.lines],
-    [/<h2>(\d+) places/, real.spots], [/Abu Dhabi city · (\d+)/, real.ad],
-    [/Al Ain · (\d+)/, real.alain], [/Al Dhafra · (\d+)/, real.dhafra],
+    [/<h2>(\d+) places/, real.spots],
+    // Every region the app offers has to be on the page, with its own count.
+    ...Object.entries(real.regions).map(([label, n]) =>
+      [new RegExp(label.replace(/&/g, '&amp;').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' · (\\d+)'), n]),
     [/<h3>(\d+) combos<\/h3>/, real.combos], [/<h3>(\d+) fillers<\/h3>/, real.fillers],
     [/<dd>(\d+) bus lines/, real.lines], [/<dt>(\d+) automated tests<\/dt>/, real.tests],
   ];
@@ -560,4 +563,38 @@ test('the time pickers drop a short scrollable list, not a full-height one', asy
   assert.ok(await page.locator('#startList').isHidden(), 'Escape shuts it');
   assert.equal(await page.evaluate(() => state.start), 18 * 60);
   await page.evaluate(m => { state.start = m; renderControls(); }, before);
+});
+
+test('the mainland towns roll as their own regions, not inside Abu Dhabi City', async () => {
+  // Arrange: the towns and what belongs to each, as the picker should offer them.
+  const TOWNS = {
+    mussafah: ['shabiya', 'paknemat', 'surour', 'mazyad', 'makani'],
+    khalifa: ['khalifasouq', 'kcpark', 'airportpark', 'masdar', 'raha', 'shahama', 'bahiapark'],
+    baniyas: ['baniyas', 'bawabat', 'shamkha', 'royalcity', 'shamkhapark'],
+  };
+  const { regions, where, cityEast } = await page.evaluate(() => ({
+    regions: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => [r, v.label])),
+    where: Object.fromEntries(SPOTS.map(s => [s.id, s.region || 'ad'])),
+    cityEast: Math.max(...SPOTS.filter(s => (s.region || 'ad') === 'ad').map(s => s.lng)),
+  }));
+
+  // Assert: each town is a region of its own, holding its own spots.
+  for (const [region, ids] of Object.entries(TOWNS)) {
+    assert.ok(regions[region], `${region} is a region you can pick`);
+    for (const id of ids) assert.equal(where[id], region, `${id} rolls in ${region}`);
+  }
+
+  // Assert: nothing out on the mainland is left in the city list.
+  assert.ok(cityEast <= 54.62, `Abu Dhabi City still reaches east to ${cityEast}`);
+
+  // Act: pick one of them.
+  const rolled = await page.evaluate(async () => {
+    document.querySelector('#regions button[data-r="mussafah"]').click();
+    return { hub: hub().label, ids: SPOTS.filter(s => (s.region || 'ad') === state.region).map(s => s.id) };
+  });
+
+  // Assert: rolling there only offers that town.
+  assert.deepEqual(rolled.ids.sort(), TOWNS.mussafah.slice().sort());
+  assert.equal(rolled.hub, regions.mussafah);
+  await page.evaluate(() => { document.querySelector('#regions button[data-r="ad"]').click(); });
 });
