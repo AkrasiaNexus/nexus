@@ -1711,6 +1711,7 @@ function complete() {
   spots.forEach(s => { book = Campfire.explore(book, s.id); });
   refreshViews();
   save();
+  renderSettings();
   toast(q.kind === 'boss' ? 'Combo cleared. Two areas uncovered.' : `Added to the Lore Book. ${q.spot.short} uncovered.`);
   renderLore();
   q.kind === 'boss' ? rollBoss() : rollQuest();
@@ -2280,7 +2281,7 @@ function renderSettings() {
   }
   const used = Object.keys(localStorage).filter(k => k.startsWith('lore-abudhabi.'))
     .reduce((n, k) => n + k.length + (localStorage.getItem(k) || '').length, 0);
-  document.getElementById('setStore').textContent = used ? `${(used / 1024).toFixed(0)} KB on this phone` : '';
+  document.getElementById('setStore').textContent = used ? `${Math.max(1, Math.round(used / 1024))} KB on this phone` : '';
 }
 
 function setupSettings() {
