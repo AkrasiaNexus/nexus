@@ -118,9 +118,9 @@ test('searching a region switches the map to it', async () => {
   await page.click('#results [role="option"]');
 
   // Assert: the app's own region chip did the work.
-  assert.equal(await page.evaluate(() => state.region), 'alain');
+  assert.deepEqual(await page.evaluate(() => state.regions), ['alain'], 'searching an area picks it on its own');
   assert.equal(await page.getAttribute('#regions button[data-r="alain"]', 'aria-pressed'), 'true');
-  await page.click('#regions button[data-r="ad"]');
+  await page.evaluate(() => pickRegion('ad', true));
 });
 
 test('searching a page name opens that tab', async () => {

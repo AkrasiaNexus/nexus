@@ -21,6 +21,7 @@ Most hangouts end up in a mall because nobody knows where else to go, and growin
 - **Group size (1–8)** changes the fare totals, how many dares get dealt, and which games unlock. Team games need 4 or more.
 - **Time window** ("out from" / "home by"). Every quest gets a timeline: bus there, time at the spot, bus home, with today's sunset marked. Spots that don't fit get filtered out.
 - **Budget cap per person**, covering bus fare both ways, entry, food and game money.
+- **Areas** are a multi-select: pick one and every route starts from its station, or pick several and the pool spans them all, with each quest naming the station it starts from. The map and the explored counter cover whatever you picked.
 - **122 spots** across the whole emirate in ten regions: 53 on Abu Dhabi island, 3 on Hudayriyat, 5 on Yas, 4 on Saadiyat & Jubail, 6 in Al Maqta & Al Qana, 15 in Mussafah & MBZ, 7 in Khalifa City & the North, 5 in Baniyas & Al Shamkha, 16 around Al Ain, 8 in Al Dhafra. Most are reached by a named DARB/ITC line with the walking distance from the stop; a few are a short walk from the station, and the rest, where no bus goes, are priced as a cab split per person.
 - **Vibe filter**: sunset, chaos, chill, edge, food, theme parks, big spend.
 - **Region picker**: Abu Dhabi City, Al Ain or Al Dhafra, each with its own hub station, map and warning about how to get there. Al Dhafra rides line X71 between Madinat Zayed, Mirfa and Liwa, and its hub station closes at 22:00.

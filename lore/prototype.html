@@ -334,7 +334,7 @@ button:active,.btn:active{transform:scale(.97)}
           <div class="chips" id="vibes"></div>
         </div>
         <div class="ctl">
-          <span class="lbl">Where you're starting</span>
+          <span class="lbl">Areas you're up for</span>
           <div class="chips" id="regions"></div>
           <p class="hint" id="regionHint"></p>
         </div>
@@ -477,7 +477,10 @@ const REGIONS = {
     map: { w: 52.60, e: 53.82, s: 22.95, n: 24.13 },
     reach: 'Al Dhafra is the western half of the emirate and it runs on its own. Capital Express CX60 from Abu Dhabi Bus Station reaches Madinat Zayed in about 2 hours 30 minutes, so pick this region only if you are already out west. Madinat Zayed Bus Station closes at 22:00, so set your home time before that.' },
 };
-const hub = () => REGIONS[state.region];
+// The areas you are up for: hub() is the one the map and your own distance follow, hubOf() is the station a given spot starts from.
+const hub = () => REGIONS[state.regions[0]];
+const hubOf = s => REGIONS[spotRegion(s)];
+const regionLabel = () => state.regions.length === 1 ? hub().label : `${state.regions.length} areas`;
 const spotRegion = s => s.region || 'ad';
 const WALK_M_PER_MIN = 80, FAR_FROM_HUB_KM = 2.5;
 const GRID_STEPS = [0.02, 0.04, 0.1, 0.2, 0.5], GRID_LINES = 8;
@@ -1584,7 +1587,7 @@ const dayOf = d => ({ date: d, weekday: d.getUTCDay(), sunrise: sunsetMinutes(d,
 const isoDay = d => d.toISOString().slice(0, 10);
 const TODAY = isoDay(gulfNow());
 let day = dayOf(gulfNow());
-const state = { n: 4, region: 'ad', crew: 'friends', vis: 'public', here: null, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
+const state = { n: 4, regions: ['ad'], crew: 'friends', vis: 'public', here: null, start: 17 * 60, curfew: 22 * 60 + 30, budget: 15, vibe: 'any', adults: false, quest: null, explored: [], lore: [], mine: [] };
 
 // The Lore Book and map live in a Campfire CRDT so friends can merge them without a server.
 // state.lore and state.explored are views of it for the rendering code.
@@ -1700,7 +1703,7 @@ refreshViews();
 // unless the spot carries the family tag, which marks the ones that are fine despite it.
 const familyOK = s => !s.adult && (s.tags.includes('family') || (!s.tags.includes('edge') && !s.tags.includes('chaos')));
 const windowTooShort = () => state.curfew - state.start < 45;
-const allowedToday = s => spotRegion(s) === state.region && (!s.days || s.days.includes(day.weekday)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
+const allowedToday = s => state.regions.includes(spotRegion(s)) && (!s.days || s.days.includes(day.weekday)) && (!s.adult || state.adults) && (state.crew !== 'family' || familyOK(s));
 // Romance swaps the deck rather than adding to it: a date gets date games, everyone else gets the rest.
 const dateMode = () => state.vibe === 'romance' && state.n >= 2;
 const mainsFor = n => MAIN.filter(g => n >= g.min && !!g.date === dateMode());
@@ -1720,7 +1723,7 @@ function planQuest(s, main) {
   const go = s.legs.length || s.taxi ? 'bus' : 'walk';
   const home = s.legs.length ? 'Head for the bus home' : s.taxi ? 'Grab a cab back' : 'Walk back';
   const segs = [[go, s.dur], ['spot', stay], [go, s.dur], ['free', latest - leave]];
-  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, `Leave ${hub().hub}`], [arrive, `Arrive at ${s.short}`], [leave, home], [leave + s.dur, 'Back at the bus station']];
+  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, `Leave ${hubOf(s).hub}`], [arrive, `Arrive at ${s.short}`], [leave, home], [leave + s.dur, 'Back at the bus station']];
   return { arrive, leave, stay, cost, segs, sched, trips: s.legs.length ? '2 by bus' : s.taxi ? '2 by cab' : 'On foot' };
 }
 
@@ -1736,7 +1739,7 @@ function planBoss(b) {
   const kms = b.link === 'walk' ? [A.km, B.km] : [A.km, A.km, B.km, B.km];
   const cost = kms.reduce((t, k) => t + fare(k), 0) + A.entry + B.entry + A.spend + B.spend;
   const segs = [['bus', A.dur], ['spot', leaveA - arriveA], [b.link === 'walk' ? 'walk' : 'bus', link], ['spot', stayB], ['bus', B.dur]];
-  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, `Leave ${hub().hub}`], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
+  const sched = [...(state.here ? [[state.start - hubWalk(), 'Leave where you are']] : []), [state.start, `Leave ${hubOf(A).hub}`], [arriveA, `Stop 1: ${A.short}`], [leaveA, b.link === 'walk' ? `Walk to ${B.short} (no bus)` : `Bus back via the station to ${B.short}`],
     [arriveB, `Stop 2: ${B.short}`], [leaveB, 'Head for the bus home'], [state.curfew, 'Home. Combo cleared.']];
   return { arriveA, leaveA, arriveB, stayA: leaveA - arriveA, stayB, cost, segs, sched, trips: `${kms.length} by bus` };
 }
@@ -1761,9 +1764,9 @@ function rollQuest() {
 
 function rollBoss() {
   if (windowTooShort()) { state.quest = { kind: 'none', why: 'Your home time is before your out time, or too close to it. Fix the two times at the top.' }; return render(); }
-  const eligible = BOSSES.filter(b => allowedToday(byId(b.a)) && allowedToday(byId(b.b)));
+  const eligible = BOSSES.filter(b => allowedToday(byId(b.a)) && allowedToday(byId(b.b)) && spotRegion(byId(b.a)) === spotRegion(byId(b.b)));
   const planned = eligible.map(b => ({ b, plan: planBoss(b) }));
-  if (!planned.length) { state.quest = { kind: 'none', why: `No combos in ${hub().label} fit today. Roll a single quest instead, or switch where you are starting.` }; return render(); }
+  if (!planned.length) { state.quest = { kind: 'none', why: `No combos in ${regionLabel()} fit today. Roll a single quest instead, or pick another area.` }; return render(); }
   const ok = planned.filter(p => !p.plan.fail && p.plan.cost <= state.budget);
   const fresh = ok.filter(p => !state.quest || state.quest.kind !== 'boss' || p.b.id !== state.quest.boss.id);
   const chosen = (fresh.length ? pick(fresh) : ok.length ? pick(ok) : pick(planned));
@@ -2179,18 +2182,22 @@ function timePicker(id, from, to, set) {
 function renderControls() {
   document.getElementById('people').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === state.n)));
   document.getElementById('vibes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.vibe)));
-  document.getElementById('regions').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === state.region)));
-  document.getElementById('regionHint').textContent = hub().reach || `Every route starts at ${hub().hub}.`;
+  document.getElementById('regions').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.regions.includes(b.dataset.r))));
+  document.getElementById('regionHint').textContent = state.regions.length === 1
+    ? hub().reach || `Every route starts at ${hub().hub}.`
+    : `${state.regions.length} areas in the pool. Each quest names the station it starts from, so check that before you leave.`;
   document.getElementById('crew').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === state.crew)));
   document.getElementById('peopleHint').textContent = state.n === 1 ? 'Solo run. Dares double up.' : `You + ${state.n - 1}. ${state.n >= 4 ? 'Enough for team games.' : state.n >= 2 ? 'Team games unlock at 4.' : ''}`;
   document.getElementById('budgetOut').textContent = 'AED ' + state.budget;
   syncTime('start', state.start); syncTime('curfew', state.curfew);
-  document.getElementById('mapTitle').textContent = `Your ${hub().label}`;
-  document.getElementById('explored').textContent = `${state.explored.filter(id => { const s = byId(id); return s && spotRegion(s) === state.region; }).length} of ${SPOTS.filter(s => spotRegion(s) === state.region).length} explored`;
+  document.getElementById('mapTitle').textContent = `Your ${regionLabel()}`;
+  const mine = s => state.regions.includes(spotRegion(s));
+  document.getElementById('explored').textContent = `${state.explored.filter(id => { const s = byId(id); return s && mine(s); }).length} of ${SPOTS.filter(mine).length} explored`;
 }
 
 function drawMap() {
-  const B = hub().map;
+  const boxes = state.regions.map(r => REGIONS[r].map);
+  const B = boxes.reduce((a, m) => ({ w: Math.min(a.w, m.w), e: Math.max(a.e, m.e), s: Math.min(a.s, m.s), n: Math.max(a.n, m.n) }));
   const cv = document.getElementById('map');
   const W = cv.clientWidth, H = cv.clientHeight;
   if (!W || !H) return;
@@ -2216,7 +2223,7 @@ function drawMap() {
   f.globalAlpha = 0.93; f.fillStyle = c('--fog'); f.fillRect(0, 0, W, H); f.globalAlpha = 1;
   f.globalCompositeOperation = 'destination-out';
   const hole = (lat, lng, r) => { const [x, y] = P(lat, lng); const g = f.createRadialGradient(x, y, r * 0.45, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.beginPath(); f.arc(x, y, r, 0, Math.PI * 2); f.fill(); };
-  hole(hub().lat, hub().lng, W * 0.07);
+  for (const r of state.regions) hole(REGIONS[r].lat, REGIONS[r].lng, W * 0.07);
   state.explored.forEach(id => { const s = byId(id); if (s) hole(s.lat, s.lng, W * 0.13); });
   ctx.drawImage(fog, 0, 0, W, H);
 
@@ -2234,9 +2241,12 @@ function drawMap() {
     ctx.fillStyle = seen ? c('--fg') : c('--accent');
     ctx.fillText(label, x + (right ? 9 : -9), y + 4);
   }
-  const [hx, hy] = P(hub().lat, hub().lng);
-  ctx.fillStyle = c('--fg'); ctx.fillRect(hx - 4, hy - 4, 8, 8);
-  ctx.textAlign = 'left'; ctx.font = `600 10px ${c('--font-mono')}`; ctx.fillText('BUS STN', hx + 8, hy + 4);
+  ctx.textAlign = 'left'; ctx.font = `600 10px ${c('--font-mono')}`;
+  for (const r of state.regions) {
+    const [hx, hy] = P(REGIONS[r].lat, REGIONS[r].lng);
+    ctx.fillStyle = c('--fg'); ctx.fillRect(hx - 4, hy - 4, 8, 8);
+    ctx.fillText('BUS STN', hx + 8, hy + 4);
+  }
 }
 
 function toast(msg) {
@@ -2261,7 +2271,7 @@ function setup() {
   for (const [id, r] of Object.entries(REGIONS)) {
     const b = document.createElement('button');
     b.dataset.r = id; b.textContent = r.label;
-    b.onclick = () => { state.region = id; state.quest = null; rollCurrent(); drawMap(); };
+    b.onclick = () => pickRegion(id);
     rg.append(b);
   }
   const cw = document.getElementById('crew');
@@ -2623,7 +2633,7 @@ function setupNav() {
     })),
     ...Object.entries(REGIONS).map(([id, r]) => ({
       kind: 1, title: r.label, what: 'Region', keys: id,
-      run: () => { document.querySelector(`#regions button[data-r="${CSS.escape(id)}"]`)?.click(); goTo('quest'); },
+      run: () => { pickRegion(id, true); goTo('quest'); },
     })),
     ...SPOTS.map(s => ({
       kind: 2, title: s.name, what: (REGIONS[s.region || 'ad'] || {}).label || 'Spot',
@@ -2691,6 +2701,15 @@ function setupNav() {
     else if (e.key === 'Enter' && hits.length) { e.preventDefault(); choose(hits[at === -1 ? 0 : at]); }
     else if (e.key === 'Escape') { q.value = ''; draw(); }
   });
+}
+
+function pickRegion(id, only = false) {
+  const left = only ? [id] : state.regions.includes(id) ? state.regions.filter(r => r !== id) : [...state.regions, id];
+  if (!left.length) return;
+  state.regions = left;
+  state.quest = null;
+  rollCurrent();
+  drawMap();
 }
 
 const rollCurrent = () => state.quest && state.quest.kind === 'boss' ? rollBoss() : rollQuest();

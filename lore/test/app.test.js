@@ -106,15 +106,15 @@ test('taxi-only spots split the cab, walk-only spots cost nothing to reach', asy
   assert.deepEqual(r.slice(2), [0, 2.5, 'by taxi', 'on foot', 'by bus']);
 });
 
-test('switching region changes the hub and only rolls that region\'s spots', async () => {
+test('picking one region on its own rolls only that region\'s spots', async () => {
   const r = await page.evaluate(() => {
     const out = {};
     for (const id of Object.keys(REGIONS)) {
-      state.region = id;
+      state.regions = [id];
       const allowed = SPOTS.filter(allowedToday);
       out[id] = { hub: hub().hub, spots: allowed.length, strays: allowed.filter(s => (s.region || 'ad') !== id).length };
     }
-    state.region = 'ad';
+    state.regions = ['ad'];
     return out;
   });
   assert.ok(r.ad.spots > 20 && r.alain.spots >= 5, `both regions have spots: ${JSON.stringify(r)}`);
@@ -125,10 +125,10 @@ test('switching region changes the hub and only rolls that region\'s spots', asy
 test('a region with no combo of its own says so instead of crashing', async () => {
   const r = await page.evaluate(() => {
     REGIONS.nowhere = { label: 'Nowhere', hub: 'Nowhere Station', lat: 24.4, lng: 54.4, map: { w: 54, e: 55, s: 24, n: 25 }, reach: '' };
-    state.region = 'nowhere';
+    state.regions = ['nowhere'];
     rollBoss();
     const kind = state.quest.kind, why = state.quest.why;
-    delete REGIONS.nowhere; state.region = 'ad'; rollQuest();
+    delete REGIONS.nowhere; state.regions = ['ad']; rollQuest();
     return { kind, why };
   });
   assert.equal(r.kind, 'none');
@@ -240,11 +240,11 @@ test('a quest never sends you home after the last bus of the night', async () =>
   // Arrange: every hour the pickers offer, against every spot that names a last bus, plus one spot
   // stripped of its closing time so only the bus can hold it back.
   const { late, capped, wantCap, combos } = await page.evaluate(() => {
-    const keep = [state.region, state.start, state.curfew];
+    const keep = [state.regions, state.start, state.curfew];
     const timed = SPOTS.filter(s => s.lastBus);
     const late = [];
     for (const s of timed) {
-      state.region = s.region || 'ad';
+      state.regions = [s.region || 'ad'];
       for (let start = 5 * 60; start <= 22 * 60; start += 30) {
         for (let curfew = 6 * 60; curfew <= 23 * 60 + 30; curfew += 30) {
           state.start = start; state.curfew = curfew;
@@ -254,10 +254,10 @@ test('a quest never sends you home after the last bus of the night', async () =>
         }
       }
     }
-    state.region = timed[0] && timed[0].region || 'ad';
+    state.regions = [timed[0] && timed[0].region || 'ad'];
     state.start = 16 * 60; state.curfew = 23 * 60;
     const open = planQuest({ ...timed[0], arriveBy: null, maxStay: null }, MAIN[0]);
-    [state.region, state.start, state.curfew] = keep;
+    [state.regions, state.start, state.curfew] = keep;
     const ids = new Set(timed.map(s => s.id));
     const first = timed[0];
     return { late, capped: open.leave, wantCap: first.lastBus - walkMin(first.walk / 1000),
@@ -595,12 +595,12 @@ test('everywhere off the island rolls as its own region, not inside Abu Dhabi Ci
 
   // Act: pick one of them.
   const rolled = await page.evaluate(async () => {
-    document.querySelector('#regions button[data-r="mussafah"]').click();
-    return { hub: hub().label, ids: SPOTS.filter(s => (s.region || 'ad') === state.region).map(s => s.id) };
+    pickRegion('mussafah', true);
+    return { hub: hub().label, ids: SPOTS.filter(allowedToday).map(s => s.id) };
   });
 
   // Assert: rolling there only offers that town.
   assert.deepEqual(rolled.ids.sort(), TOWNS.mussafah.slice().sort());
   assert.equal(rolled.hub, regions.mussafah);
-  await page.evaluate(() => { document.querySelector('#regions button[data-r="ad"]').click(); });
+  await page.evaluate(() => pickRegion('ad', true));
 });
