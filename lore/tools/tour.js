@@ -15,11 +15,12 @@ const POSTER_W = 1152;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 
 // A caption bar and a cursor that only exist in the recording: the app itself never sees them.
+// The captions ride along the top, because every player draws its own controls across the bottom.
 const CHROME = `
   const bar = document.createElement('div');
   bar.id = 'tourBar';
-  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:22px 40px 26px;'
-    + 'background:linear-gradient(to top,rgba(10,18,32,.96),rgba(10,18,32,.86) 60%,rgba(10,18,32,0));'
+  bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9000;padding:26px 40px 30px;'
+    + 'background:linear-gradient(to bottom,rgba(10,18,32,.97),rgba(10,18,32,.88) 58%,rgba(10,18,32,0));'
     + 'color:#fff;font:600 27px/1.3 "Instrument Sans",system-ui,sans-serif;text-align:center;'
     + 'opacity:0;transition:opacity .4s ease;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)';
   const dot = document.createElement('div');
@@ -139,7 +140,8 @@ const run = async () => {
   const poster = path.join(OUT, 'tour.jpg');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', `scale=${POSTER_W}:-2,fps=24`,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4]);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2', '-i', raw, '-vf', `scale=${POSTER_W}:-2`, '-frames:v', '1', '-q:v', '4', poster]);
+  // Late enough that the first caption has finished fading in, so the still is not a ghost of it.
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '4', '-i', mp4, '-frames:v', '1', '-q:v', '4', poster]);
   fs.rmSync(raw, { force: true });
   return mp4;
 };
