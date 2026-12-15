@@ -574,6 +574,7 @@ test('everywhere off the island rolls as its own region, not inside Abu Dhabi Ci
     yas: ['ferrari', 'trainyas', 'yasbay', 'wbworld', 'waterworld'],
     saadiyat: ['saadiyat', 'mamsha', 'nyuad', 'jubail'],
     maqta: ['mosque', 'maqta', 'qana', 'aquarium', 'adrenark'],
+    hudayriyat: ['hud', 'circuitx', 'marsana'],
   };
   const { regions, where, cityEast } = await page.evaluate(() => ({
     regions: Object.fromEntries(Object.entries(REGIONS).map(([r, v]) => [r, v.label])),
