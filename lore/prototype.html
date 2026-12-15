@@ -52,7 +52,14 @@ button,select,input{font:inherit;color:inherit}
 .people button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .times label{display:grid;gap:6px}
-select{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+select,.tpbtn{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.tp{position:relative;display:grid;gap:6px}
+.tpbtn{width:100%;text-align:left;cursor:pointer}
+.tpbtn[aria-expanded="true"]{border-color:var(--accent)}
+.tplist{position:absolute;z-index:30;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;max-height:196px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.tplist li{padding:7px 9px;border-radius:7px;cursor:pointer;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.tplist li:hover{background:var(--surface)}
+.tplist li[aria-selected="true"]{background:var(--accent);color:var(--board-bg,#0B111C)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
@@ -191,8 +198,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <p class="hint" id="peopleHint"></p>
         </div>
         <div class="times">
-          <label class="lbl" for="start">Out from<select id="start"></select></label>
-          <label class="lbl" for="curfew">Home by<select id="curfew"></select></label>
+          <div class="tp">
+            <span class="lbl" id="startLbl">Out from</span>
+            <button class="tpbtn" type="button" id="start" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="startLbl start"></button>
+            <ul class="tplist" id="startList" role="listbox" aria-labelledby="startLbl" hidden></ul>
+          </div>
+          <div class="tp">
+            <span class="lbl" id="curfewLbl">Home by</span>
+            <button class="tpbtn" type="button" id="curfew" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="curfewLbl curfew"></button>
+            <ul class="tplist" id="curfewList" role="listbox" aria-labelledby="curfewLbl" hidden></ul>
+          </div>
         </div>
         <div class="ctl">
           <label class="lbl" for="budget">Budget each <output id="budgetOut"></output></label>
@@ -1766,6 +1781,45 @@ function renderLore() {
   }
 }
 
+// A native select opens a list as tall as the screen. This one is a short box you scroll.
+const TIME_STEP = 30;
+function syncTime(id, min) {
+  document.getElementById(id).textContent = hhmm(min);
+  for (const li of document.getElementById(id + 'List').children) li.setAttribute('aria-selected', String(+li.dataset.min === min));
+}
+function closeTimes() {
+  for (const list of document.querySelectorAll('.tplist')) {
+    list.hidden = true;
+    document.getElementById(list.id.replace('List', '')).setAttribute('aria-expanded', 'false');
+  }
+}
+function timePicker(id, from, to, set) {
+  const btn = document.getElementById(id), list = document.getElementById(id + 'List');
+  const now = () => +btn.textContent.slice(0, 2) * 60 + +btn.textContent.slice(3);
+  const choose = m => { set(Math.min(to, Math.max(from, m))); renderControls(); rollCurrent(); };
+  for (let m = from; m <= to; m += TIME_STEP) {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'option');
+    li.dataset.min = m; li.textContent = hhmm(m);
+    li.onclick = () => { set(m); closeTimes(); renderControls(); rollCurrent(); };
+    list.append(li);
+  }
+  btn.onclick = () => {
+    const wasShut = list.hidden;
+    closeTimes();
+    if (!wasShut) return;
+    list.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    const here = list.querySelector('[aria-selected="true"]');
+    if (here) list.scrollTop = here.offsetTop - (list.clientHeight - here.offsetHeight) / 2;
+  };
+  btn.onkeydown = e => {
+    const step = e.key === 'ArrowDown' ? TIME_STEP : e.key === 'ArrowUp' ? -TIME_STEP : 0;
+    if (step) { e.preventDefault(); choose(now() + step); }
+    else if (e.key === 'Escape') closeTimes();
+  };
+}
+
 function renderControls() {
   document.getElementById('people').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === state.n)));
   document.getElementById('vibes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.vibe)));
@@ -1774,6 +1828,7 @@ function renderControls() {
   document.getElementById('crew').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === state.crew)));
   document.getElementById('peopleHint').textContent = state.n === 1 ? 'Solo run. Dares double up.' : `You + ${state.n - 1}. ${state.n >= 4 ? 'Enough for team games.' : state.n >= 2 ? 'Team games unlock at 4.' : ''}`;
   document.getElementById('budgetOut').textContent = 'AED ' + state.budget;
+  syncTime('start', state.start); syncTime('curfew', state.curfew);
   document.getElementById('mapTitle').textContent = `Your ${hub().label}`;
   document.getElementById('explored').textContent = `${state.explored.filter(id => { const s = byId(id); return s && spotRegion(s) === state.region; }).length} of ${SPOTS.filter(s => spotRegion(s) === state.region).length} explored`;
 }
@@ -1903,11 +1958,9 @@ function setup() {
     b.onclick = () => { state.vibe = v; rollQuest(); };
     vb.append(b);
   }
-  const opt = (sel, from, to, val) => { for (let m = from; m <= to; m += 30) { const o = document.createElement('option'); o.value = m; o.textContent = hhmm(m); if (m === val) o.selected = true; sel.append(o); } };
-  const st = document.getElementById('start'), cf = document.getElementById('curfew');
-  opt(st, 5 * 60, 22 * 60, state.start); opt(cf, 6 * 60, 23 * 60 + 30, state.curfew);
-  st.onchange = () => { state.start = +st.value; rollCurrent(); };
-  cf.onchange = () => { state.curfew = +cf.value; rollCurrent(); };
+  timePicker('start', 5 * 60, 22 * 60, m => { state.start = m; });
+  timePicker('curfew', 6 * 60, 23 * 60 + 30, m => { state.curfew = m; });
+  document.addEventListener('click', e => { if (!e.target.closest('.tp')) closeTimes(); });
   const bud = document.getElementById('budget');
   bud.oninput = () => { state.budget = +bud.value; renderControls(); };
   bud.onchange = rollCurrent;

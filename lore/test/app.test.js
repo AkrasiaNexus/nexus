@@ -524,3 +524,40 @@ test('an entry keeps twenty photos, shows three, and hides the rest behind a dro
   assert.equal(await p.locator(`${entry} .addshot`).count(), 1, 'room for more');
   await context.close();
 });
+
+test('the time pickers drop a short scrollable list, not a full-height one', async () => {
+  // Arrange: the app as it opens, with the out-time picker shut.
+  const before = await page.evaluate(() => state.start);
+  assert.equal(await page.locator('#startList').count(), 1, 'the picker has a list of its own');
+  assert.ok(await page.locator('#startList').isHidden(), 'it starts shut');
+
+  // Act: open it.
+  await page.click('#start');
+
+  // Assert: a short box you scroll, holding every half hour from 05:00 to 22:00.
+  const box = await page.evaluate(() => {
+    const el = document.getElementById('startList');
+    return { h: el.clientHeight, scroll: el.scrollHeight, n: el.children.length, top: el.scrollTop };
+  });
+  assert.ok(box.h > 0 && box.h <= 240, `the list is ${box.h}px tall, which has to stay under 240`);
+  assert.ok(box.scroll > box.h, 'there is more in it than fits, so it scrolls');
+  assert.equal(box.n, 35, 'every half hour from 05:00 to 22:00');
+  assert.ok(box.top > 0, 'it opens scrolled to the time already chosen');
+
+  // Act: pick 18:00.
+  await page.click('#startList [data-min="1080"]');
+
+  // Assert: the choice lands in the app and the list shuts.
+  assert.equal(await page.evaluate(() => state.start), 18 * 60);
+  assert.equal(await page.textContent('#start'), '18:00');
+  assert.ok(await page.locator('#startList').isHidden(), 'picking shuts it');
+
+  // Act: open it again and press Escape.
+  await page.click('#start');
+  await page.keyboard.press('Escape');
+
+  // Assert: Escape shuts it and changes nothing.
+  assert.ok(await page.locator('#startList').isHidden(), 'Escape shuts it');
+  assert.equal(await page.evaluate(() => state.start), 18 * 60);
+  await page.evaluate(m => { state.start = m; renderControls(); }, before);
+});
