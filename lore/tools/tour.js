@@ -1,14 +1,17 @@
 // Records the walkthrough by driving the real app, so the video can never show a version of Lore
-// that no longer exists. Run it again after a change: node tools/tour.js [--phone]
+// that no longer exists. Run it again after a change: node tools/tour.js [--phone] [--voice [name]]
+// --voice narrates it with tools/voice.py, and each beat then runs as long as its line takes to say.
 // The landing page wants the laptop layout; the app's own first run wants the phone one, because a
 // 1280px recording shrunk into a phone-width panel is unreadable.
 // Needs ffmpeg on the path; Playwright records webm and the page wants h264.
 const { execFileSync } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { build, DIST } = require('./build.js');
+const BEATS = require('./narration.js');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'site', 'img');
@@ -16,6 +19,22 @@ const PHONE = process.argv.includes('--phone');
 const SIZE = PHONE ? { width: 420, height: 880 } : { width: 1280, height: 800 };
 const POSTER_W = PHONE ? 420 : 1152;
 const NAME = PHONE ? 'tour-phone' : 'tour';
+const VOICED = process.argv.includes('--voice');
+// The caption fades in a quarter of a second after the beat starts, so the line lands with it.
+const FADE = 250;
+const TAIL = 500;
+
+// One wav per line, spoken ahead of the recording so each beat can be held for as long as its line runs.
+const speak = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lore-voice-'));
+  const lines = path.join(dir, 'lines.json');
+  fs.writeFileSync(lines, JSON.stringify(BEATS.map(b => b.line)));
+  const voice = process.argv[process.argv.indexOf('--voice') + 1];
+  const args = [path.join(__dirname, 'voice.py'), lines, dir];
+  if (voice && !voice.startsWith('--')) args.push(voice);
+  const out = execFileSync('python3', ['-I', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  return { dir, ...JSON.parse(out) };
+};
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 
 // A caption bar and a cursor that only exist in the recording: the app itself never sees them.
@@ -37,6 +56,7 @@ const CHROME = `
 
 const run = async () => {
   build();
+  const voiced = VOICED ? speak() : null;
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html');
     const file = path.join(DIST, path.normalize(rel));
@@ -48,6 +68,8 @@ const run = async () => {
   const base = `http://127.0.0.1:${server.address().port}/`;
 
   const browser = await chromium.launch();
+  // Recording starts with the context, so every mark below is an offset into the finished video.
+  const started = Date.now();
   const context = await browser.newContext({
     viewport: SIZE,
     deviceScaleFactor: 1,
@@ -61,13 +83,18 @@ const run = async () => {
   await page.evaluate(CHROME);
 
   const wait = ms => page.waitForTimeout(ms);
-  const say = async (text, hold = 2600) => {
+  // Where each beat landed in the finished recording, so the spoken line can be laid on the same mark.
+  const marks = [];
+  const say = async n => {
+    const beat = BEATS[n];
+    const spoken = voiced ? voiced.said[n].seconds * 1000 + TAIL : 0;
     await page.evaluate(t => {
       const bar = document.getElementById('tourBar');
       bar.style.opacity = '0';
       setTimeout(() => { bar.textContent = t; bar.style.opacity = '1'; }, 250);
-    }, text);
-    await wait(hold);
+    }, beat.cap);
+    marks[n] = Date.now() - started + FADE;
+    await wait(Math.max(beat.least, spoken));
   };
   const point = async sel => {
     const box = await page.locator(sel).first().boundingBox();
@@ -88,36 +115,36 @@ const run = async () => {
     await wait(500);
   };
 
-  await say('Lore turns a free evening into a sidequest.', 3000);
-  await say('Tell it who is out.', 1600);
+  await say(0);
+  await say(1);
   await tap('#people button[data-n="3"]');
-  await say('When you have to be home.', 1800);
+  await say(2);
   await tap('#jump button[data-go="quest"]');
-  await say('And what you can spend.', 1700);
+  await say(3);
   await page.evaluate(() => { state.budget = 35; renderControls(); rollCurrent(); });
   await point('#budgetOut');
   await wait(900);
 
-  await say('Pick a vibe, and the parts of town you are up for.', 3000);
+  await say(4);
   await tap('#vibes button[data-v="food"]');
   await tap('#regions button[data-r="mussafah"]');
 
-  await say('Then roll.', 1500);
+  await say(5);
   await tap('#roll');
   await wait(900);
-  await say('One real place, and the bus that actually gets you there.', 3400);
+  await say(6);
   await page.evaluate(() => document.querySelector('#quest .legs, #quest')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   await wait(2200);
-  await say('What it costs each, and the time you get back.', 3000);
+  await say(7);
 
-  await say('A game to play when you arrive.', 2600);
+  await say(8);
   await page.evaluate(() => {
     const g = [...document.querySelectorAll('#quest h5, #quest h4')].find(h => /game/i.test(h.textContent)) || document.querySelector('#quest .game');
     (g || document.querySelector('#quest')).scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
   await wait(2600);
 
-  await say('Mark it done and the night goes in your Lore Book.', 3000);
+  await say(9);
   await page.evaluate(() => window.scrollTo({ top: 0 }));
   await wait(400);
   await tap('#done');
@@ -125,12 +152,12 @@ const run = async () => {
   await tap('#jump button[data-go="album"]');
   await wait(1800);
 
-  await say('And it clears the fog on your own map of the city.', 3200);
+  await say(10);
   await tap('#jump button[data-go="heat"]');
   await wait(2400);
 
-  await say('Everywhere you have not been yet is still a question mark.', 3200);
-  await say('Go outside.', 2400);
+  await say(11);
+  await say(12);
   await page.evaluate(() => { document.getElementById('tourBar').style.opacity = '0'; document.getElementById('tourDot').style.opacity = '0'; });
   await wait(900);
 
@@ -144,6 +171,18 @@ const run = async () => {
   const poster = path.join(OUT, `${NAME}.jpg`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', `scale=${POSTER_W}:-2,fps=24`,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4]);
+  if (voiced) {
+    // Each line is laid on the mark its own beat left, so the voice and the caption arrive together.
+    const silent = mp4.replace(/\.mp4$/, '.silent.mp4');
+    fs.renameSync(mp4, silent);
+    const mix = voiced.said.map((line, n) => `[${n + 1}:a]adelay=${marks[n]}[v${n}]`).join(';');
+    const taken = voiced.said.map((line, n) => `[v${n}]`).join('');
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, ...voiced.said.flatMap(line => ['-i', line.wav]),
+      '-filter_complex', `${mix};${taken}amix=inputs=${voiced.said.length}:normalize=0[a]`,
+      '-map', '0:v', '-c:v', 'copy', '-map', '[a]', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', mp4]);
+    fs.rmSync(silent, { force: true });
+    fs.rmSync(voiced.dir, { recursive: true, force: true });
+  }
   // Late enough that the first caption has finished fading in, so the still is not a ghost of it.
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '4', '-i', mp4, '-frames:v', '1', '-q:v', '4', poster]);
   fs.rmSync(raw, { force: true });

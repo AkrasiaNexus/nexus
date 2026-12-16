@@ -727,3 +727,30 @@ test('each first-visit question animates itself in, one piece at a time', async 
     'the question plays again on the next step');
   await context.close();
 });
+
+test('the narration script and the recorder stay in step', async () => {
+  // Arrange: the beats, and the recorder that is supposed to play every one of them.
+  const beats = require('../tools/narration.js');
+  const tour = fs.readFileSync(path.join(__dirname, '..', 'tools', 'tour.js'), 'utf8');
+
+  // Assert: every beat has a caption to show and a line to read.
+  assert.ok(beats.length >= 10);
+  for (const [n, b] of beats.entries()) {
+    assert.ok(b.cap.trim() && b.line.trim(), `beat ${n} has both a caption and a line`);
+    assert.ok(b.least > 0, `beat ${n} has a floor on how long it runs`);
+  }
+
+  // Assert: the recording plays them all, in order, so a new line cannot be written and never spoken.
+  const played = [...tour.matchAll(/await say\((\d+)\)/g)].map(m => Number(m[1]));
+  assert.deepEqual(played, beats.map((b, n) => n), 'every beat is played once, in order');
+});
+
+test('both walkthrough videos ship with a voice on them', async () => {
+  // Arrange: a silent recording would leave a presented video with nothing to say.
+  for (const name of ['tour.mp4', 'tour-phone.mp4']) {
+    const file = fs.readFileSync(path.join(__dirname, '..', 'site', 'img', name));
+
+    // Assert: an AAC track is declared in the header the player reads first.
+    assert.ok(file.includes('mp4a'), `${name} carries an audio track`);
+  }
+});

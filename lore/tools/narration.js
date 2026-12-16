@@ -1,0 +1,31 @@
+// What the walkthrough says, in order. The caption is the short form on screen; the line is what the
+// voice reads, because a presented video can carry more than a caption can. `least` is the shortest
+// the beat may run when there is no voice track; with one, the beat runs as long as the line takes.
+module.exports = [
+  { cap: 'Lore turns a free evening into a sidequest.', least: 3000,
+    line: 'Lore turns a free evening into a sidequest. You tell it the night you have got. It gives you somewhere to go.' },
+  { cap: 'Tell it who is out.', least: 1600,
+    line: 'Start with how many of you are going.' },
+  { cap: 'When you have to be home.', least: 1800,
+    line: 'When you are free from, and when you have to be home.' },
+  { cap: 'And what you can spend.', least: 1700,
+    line: 'And what each person can spend. That covers the bus both ways, entry, food and game money.' },
+  { cap: 'Pick a vibe, and the parts of town you are up for.', least: 3000,
+    line: 'Pick a vibe, and the parts of town you are actually willing to cross.' },
+  { cap: 'Then roll.', least: 1500,
+    line: 'Then roll.' },
+  { cap: 'One real place, and the bus that actually gets you there.', least: 3400,
+    line: 'You get one real place, and the bus that actually gets you there. Real line numbers, real stops.' },
+  { cap: 'What it costs each, and the time you get back.', least: 3000,
+    line: 'What it costs each of you, how long you are out, and the time you are back at the station.' },
+  { cap: 'A game to play when you arrive.', least: 2600,
+    line: 'And a game to play once you are there, so nobody just stands around on their phone.' },
+  { cap: 'Mark it done and the night goes in your Lore Book.', least: 3000,
+    line: 'Mark it done, and the night goes into your Lore Book. Your own record of where you have been.' },
+  { cap: 'And it clears the fog on your own map of the city.', least: 3200,
+    line: 'It also clears the fog on your map of the city.' },
+  { cap: 'Everywhere you have not been yet is still a question mark.', least: 3200,
+    line: 'Everywhere you have not been yet is still a question mark.' },
+  { cap: 'Go outside.', least: 2400,
+    line: 'So go outside.' },
+];
