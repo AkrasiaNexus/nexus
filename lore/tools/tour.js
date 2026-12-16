@@ -37,7 +37,7 @@ const speak = () => {
 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 
-// A caption bar and a cursor that only exist in the recording: the app itself never sees them.
+// A caption bar, a cursor and a highlight ring that only exist in the recording: the app never sees them.
 // The captions ride along the top, because every player draws its own controls across the bottom.
 const CHROME = `
   const bar = document.createElement('div');
@@ -51,7 +51,14 @@ const CHROME = `
   dot.style.cssText = 'position:fixed;z-index:9001;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;'
     + 'border:2px solid #F2A41F;background:rgba(242,164,31,.3);pointer-events:none;opacity:0;'
     + 'transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s,transform .2s';
-  document.body.append(bar, dot);
+  const halo = document.createElement('div');
+  halo.id = 'tourHalo';
+  // The outer shadow has no blur and a huge spread, so it dims the whole screen except what the ring holds.
+  halo.style.cssText = 'position:fixed;z-index:8998;box-sizing:border-box;border:3px solid #F2A41F;border-radius:14px;'
+    + 'box-shadow:0 0 0 9999px rgba(10,18,32,.34),0 0 24px rgba(242,164,31,.6);pointer-events:none;opacity:0;'
+    + 'transition:left .45s cubic-bezier(.4,0,.2,1),top .45s cubic-bezier(.4,0,.2,1),'
+    + 'width .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1),opacity .35s';
+  document.body.append(bar, dot, halo);
 `;
 
 const run = async () => {
@@ -103,6 +110,18 @@ const run = async () => {
       ?.scrollIntoView({ block: 'center', behavior: 'smooth' }), sel);
     await wait(700);
   };
+  // Scroll to a part of the page and ring it, so a presented video points at whatever it is explaining.
+  const focus = async (sel, pad = 10) => {
+    await show(sel);
+    const box = await page.locator(sel).first().boundingBox();
+    if (!box) return;
+    await page.evaluate(([x, y, w, h]) => {
+      const r = document.getElementById('tourHalo');
+      r.style.opacity = '1';
+      r.style.left = `${x}px`; r.style.top = `${y}px`; r.style.width = `${w}px`; r.style.height = `${h}px`;
+    }, [box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2]);
+  };
+  const unfocus = () => page.evaluate(() => { document.getElementById('tourHalo').style.opacity = '0'; });
   const point = async sel => {
     const box = await page.locator(sel).first().boundingBox();
     if (!box) return null;
@@ -147,21 +166,28 @@ const run = async () => {
   await wait(600);
 
   // Then down the quest card, one beat per part, so the place is never hidden by the next scroll.
-  await show('#quest .qhead');
+  await focus('#quest .qhead');
   await say(6);
-  await say(7, () => show('#quest .stats'));
-  await say(8, () => show('#quest .legs'));
-  await say(9, () => show('#quest .game'));
+  await say(7, () => focus('#quest .stats'));
+  await say(8, () => focus('#quest .sec:has(.legs)'));
+  await say(9, () => focus('#quest .sec:has(.game)'));
 
   await say(10, async () => {
+    await unfocus();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-    await wait(600);
+    await wait(500);
     await tap('#done');
     await tap('#jump button[data-go="album"]');
+    await focus('#albumPanel');
   });
 
-  await say(11, () => tap('#jump button[data-go="heat"]'));
+  await say(11, async () => {
+    await unfocus();
+    await tap('#jump button[data-go="heat"]');
+    await focus('#heatPanel');
+  });
   await say(12);
+  await unfocus();
   await say(13);
   await page.evaluate(() => { document.getElementById('tourBar').style.opacity = '0'; document.getElementById('tourDot').style.opacity = '0'; });
   await wait(900);

@@ -254,9 +254,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .intro[hidden]{display:none}
 .intro .panel{max-width:34ch;gap:12px}
 .intro h2{font-family:var(--font-display);font-size:21px;font-weight:600}
-.intro .panel.wide{max-width:min(92vw,420px)}
-.intro .tourbox{margin:0 auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;line-height:0}
-.intro .tourbox video{display:block;height:min(60vh,620px);aspect-ratio:420/880}
+.intro .panel.wide{max-width:min(92vw,880px)}
+.intro .tourbox{max-width:100%;margin:0 auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;line-height:0}
+.intro .tourbox video{display:block;width:100%}
+/* The first visit ends on one button, so it is the button and not a chip in a row. */
+.intro .chips button{padding:11px 18px;font-size:16px}
+.intro .chips button:only-child{margin-inline:auto;padding:15px 34px;font-size:18px;font-weight:600;
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .pop{animation:pop .25s ease-out}
 @keyframes pop{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -305,8 +309,7 @@ button:active,.btn:active{transform:scale(.97)}
     <h2 id="introQ"></h2>
     <p class="hint" id="introWhy"></p>
     <figure class="tourbox" id="introTour" hidden>
-      <video id="introVid" controls playsinline muted preload="metadata" aria-label="A minute of Lore, start to finish. The words are written on the video."
-        poster="site/img/tour-phone.jpg" src="site/img/tour-phone.mp4"></video>
+      <video id="introVid" controls playsinline muted preload="metadata" aria-label="A minute of Lore, start to finish. The words are written on the video."></video>
     </figure>
     <div class="chips" id="introPick"></div>
   </div>
@@ -2517,13 +2520,22 @@ function askIntro(step = 0, only = false) {
   document.getElementById('introWhy').textContent = s.why;
   // The walkthrough is a step like any other. A video that cannot load hands its turn to the next step.
   const vid = document.getElementById('introVid');
+  const tour = document.getElementById('introTour');
   const panel = box.querySelector('.panel');
   panel.classList.remove('in');
   void panel.offsetWidth;
   panel.classList.add('in');
   panel.classList.toggle('wide', !!s.video);
-  document.getElementById('introTour').hidden = !s.video;
+  tour.hidden = !s.video;
   const next = () => askIntro(only ? INTRO.length : step + 1, only);
+  if (s.video && !vid.src) {
+    // Wide screens run the wide layout, so they are shown the recording of it rather than the phone one.
+    const wide = matchMedia('(min-width:900px)').matches;
+    tour.style.width = `min(100%, calc(58vh * ${wide ? 1152 / 720 : 420 / 880}))`;
+    vid.style.aspectRatio = wide ? '1152 / 720' : '420 / 880';
+    vid.poster = `site/img/${wide ? 'tour' : 'tour-phone'}.jpg`;
+    vid.src = `site/img/${wide ? 'tour' : 'tour-phone'}.mp4`;
+  }
   if (s.video) { vid.onerror = next; vid.play().catch(() => {}); }
   else { vid.onerror = null; vid.pause(); }
   const pick = document.getElementById('introPick');

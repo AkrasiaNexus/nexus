@@ -686,7 +686,7 @@ test('a first visit that cannot load the walkthrough goes straight to the questi
   // Arrange: a brand new visitor on a connection that never delivers the video.
   const context = await browser.newContext();
   const p = await context.newPage();
-  await p.route('**/tour-phone.mp4', route => route.abort());
+  await p.route('**/tour*.mp4', route => route.abort());
   await p.goto(base);
 
   // Assert: the step drops itself rather than showing a dead player.
