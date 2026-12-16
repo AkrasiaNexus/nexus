@@ -85,7 +85,7 @@ const run = async () => {
   const wait = ms => page.waitForTimeout(ms);
   // Where each beat landed in the finished recording, so the spoken line can be laid on the same mark.
   const marks = [];
-  const say = async n => {
+  const say = async (n, during) => {
     const beat = BEATS[n];
     const spoken = voiced ? voiced.said[n].seconds * 1000 + TAIL : 0;
     await page.evaluate(t => {
@@ -94,7 +94,14 @@ const run = async () => {
       setTimeout(() => { bar.textContent = t; bar.style.opacity = '1'; }, 250);
     }, beat.cap);
     marks[n] = Date.now() - started + FADE;
-    await wait(Math.max(beat.least, spoken));
+    const until = Date.now() + Math.max(beat.least, spoken);
+    if (during) await during();
+    await wait(Math.max(0, until - Date.now()));
+  };
+  const show = async sel => {
+    await page.evaluate(s => (document.querySelector(s) || document.getElementById('quest'))
+      ?.scrollIntoView({ block: 'center', behavior: 'smooth' }), sel);
+    await wait(700);
   };
   const point = async sel => {
     const box = await page.locator(sel).first().boundingBox();
@@ -116,48 +123,46 @@ const run = async () => {
   };
 
   await say(0);
-  await say(1);
-  await tap('#people button[data-n="3"]');
-  await say(2);
-  await tap('#jump button[data-go="quest"]');
-  await say(3);
-  await page.evaluate(() => { state.budget = 35; renderControls(); rollCurrent(); });
-  await point('#budgetOut');
-  await wait(900);
+  await say(1, () => tap('#people button[data-n="3"]'));
+  // The cursor sets both ends of the night, because a time that changes on screen says it better than a caption.
+  await say(2, async () => {
+    await tap('#start');
+    await tap('#startList li[data-min="990"]');
+    await tap('#curfew');
+    await tap('#curfewList li[data-min="1380"]');
+  });
+  await say(3, async () => {
+    await page.evaluate(() => { state.budget = 35; renderControls(); rollCurrent(); });
+    await point('#budgetOut');
+  });
+  await say(4, async () => {
+    await tap('#vibes button[data-v="food"]');
+    await tap('#regions button[data-r="mussafah"]');
+  });
 
-  await say(4);
-  await tap('#vibes button[data-v="food"]');
-  await tap('#regions button[data-r="mussafah"]');
-
+  // The roll is the point of the whole video, so the button is on screen before it is pressed.
+  await show('#roll');
   await say(5);
   await tap('#roll');
-  await wait(900);
-  await say(6);
-  await page.evaluate(() => document.querySelector('#quest .legs, #quest')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
-  await wait(2200);
-  await say(7);
-
-  await say(8);
-  await page.evaluate(() => {
-    const g = [...document.querySelectorAll('#quest h5, #quest h4')].find(h => /game/i.test(h.textContent)) || document.querySelector('#quest .game');
-    (g || document.querySelector('#quest')).scrollIntoView({ block: 'center', behavior: 'smooth' });
-  });
-  await wait(2600);
-
-  await say(9);
-  await page.evaluate(() => window.scrollTo({ top: 0 }));
-  await wait(400);
-  await tap('#done');
   await wait(600);
-  await tap('#jump button[data-go="album"]');
-  await wait(1800);
 
-  await say(10);
-  await tap('#jump button[data-go="heat"]');
-  await wait(2400);
+  // Then down the quest card, one beat per part, so the place is never hidden by the next scroll.
+  await show('#quest .qhead');
+  await say(6);
+  await say(7, () => show('#quest .stats'));
+  await say(8, () => show('#quest .legs'));
+  await say(9, () => show('#quest .game'));
 
-  await say(11);
+  await say(10, async () => {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    await wait(600);
+    await tap('#done');
+    await tap('#jump button[data-go="album"]');
+  });
+
+  await say(11, () => tap('#jump button[data-go="heat"]'));
   await say(12);
+  await say(13);
   await page.evaluate(() => { document.getElementById('tourBar').style.opacity = '0'; document.getElementById('tourDot').style.opacity = '0'; });
   await wait(900);
 

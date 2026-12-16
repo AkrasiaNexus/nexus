@@ -741,7 +741,7 @@ test('the narration script and the recorder stay in step', async () => {
   }
 
   // Assert: the recording plays them all, in order, so a new line cannot be written and never spoken.
-  const played = [...tour.matchAll(/await say\((\d+)\)/g)].map(m => Number(m[1]));
+  const played = [...tour.matchAll(/await say\((\d+)[,)]/g)].map(m => Number(m[1]));
   assert.deepEqual(played, beats.map((b, n) => n), 'every beat is played once, in order');
 });
 
