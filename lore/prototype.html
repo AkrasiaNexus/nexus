@@ -2485,7 +2485,9 @@ function setup() {
   renderLore();
   renderMine();
   if (saveBlocked) setSyncStatus('Your saved Lore Book couldn’t be read, so it has been left untouched. Changes on this page won’t be saved.');
-  if (DEMO) seedDemo(); else loadYou() || askIntro();
+  if (DEMO) seedDemo();
+  else if (!loadYou()) askIntro();
+  else if (location.hash === '#tour') askIntro(0, true);
   rollQuest();
 }
 

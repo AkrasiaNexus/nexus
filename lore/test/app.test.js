@@ -754,3 +754,19 @@ test('both walkthrough videos ship with a voice on them', async () => {
     assert.ok(file.includes('mp4a'), `${name} carries an audio track`);
   }
 });
+
+test('a #tour link opens the walkthrough on a phone that has already been set up', async () => {
+  // Arrange: a returning visitor, who would normally never see the walkthrough again.
+  const context = await browser.newContext();
+  await asReturning(context);
+  const p = await context.newPage();
+  await p.goto(base + '#tour');
+  await p.waitForSelector('#quest h2');
+
+  // Assert: the link opens it, and closing it hands the app back with their answers intact.
+  await p.waitForSelector('#introTour:not([hidden])');
+  await p.click('#introPick button[data-v="go"]');
+  await p.waitForSelector('#intro[hidden]', { state: 'attached' });
+  assert.deepEqual(await p.evaluate(() => [state.adults, state.crew]), [false, 'friends']);
+  await context.close();
+});
