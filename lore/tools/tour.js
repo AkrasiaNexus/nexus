@@ -1,5 +1,7 @@
-// Records the walkthrough on site/img/tour.mp4 by driving the real app, so the video can never
-// show a version of Lore that no longer exists. Run it again after a change: node tools/tour.js
+// Records the walkthrough by driving the real app, so the video can never show a version of Lore
+// that no longer exists. Run it again after a change: node tools/tour.js [--phone]
+// The landing page wants the laptop layout; the app's own first run wants the phone one, because a
+// 1280px recording shrunk into a phone-width panel is unreadable.
 // Needs ffmpeg on the path; Playwright records webm and the page wants h264.
 const { execFileSync } = require('node:child_process');
 const http = require('node:http');
@@ -10,8 +12,10 @@ const { build, DIST } = require('./build.js');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'site', 'img');
-const SIZE = { width: 1280, height: 800 };
-const POSTER_W = 1152;
+const PHONE = process.argv.includes('--phone');
+const SIZE = PHONE ? { width: 420, height: 880 } : { width: 1280, height: 800 };
+const POSTER_W = PHONE ? 420 : 1152;
+const NAME = PHONE ? 'tour-phone' : 'tour';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 
 // A caption bar and a cursor that only exist in the recording: the app itself never sees them.
@@ -19,9 +23,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const CHROME = `
   const bar = document.createElement('div');
   bar.id = 'tourBar';
-  bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9000;padding:26px 40px 30px;'
+  bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9000;padding:${PHONE ? '14px 18px 22px' : '26px 40px 30px'};'
     + 'background:linear-gradient(to bottom,rgba(10,18,32,.97),rgba(10,18,32,.88) 58%,rgba(10,18,32,0));'
-    + 'color:#fff;font:600 27px/1.3 "Instrument Sans",system-ui,sans-serif;text-align:center;'
+    + 'color:#fff;font:600 ${PHONE ? 16 : 27}px/1.3 "Instrument Sans",system-ui,sans-serif;text-align:center;'
     + 'opacity:0;transition:opacity .4s ease;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)';
   const dot = document.createElement('div');
   dot.id = 'tourDot';
@@ -136,8 +140,8 @@ const run = async () => {
   await browser.close();
   server.close();
 
-  const mp4 = path.join(OUT, 'tour.mp4');
-  const poster = path.join(OUT, 'tour.jpg');
+  const mp4 = path.join(OUT, `${NAME}.mp4`);
+  const poster = path.join(OUT, `${NAME}.jpg`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', `scale=${POSTER_W}:-2,fps=24`,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4]);
   // Late enough that the first caption has finished fading in, so the still is not a ghost of it.

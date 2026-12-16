@@ -409,14 +409,17 @@ test('installs as a PWA and still works offline', async () => {
   await context.close();
 });
 
-test('first visit asks about age and crew, then never asks again', async () => {
+test('first visit plays the walkthrough, asks about age and crew, then never asks again', async () => {
   // Arrange: a brand new visitor, so nothing is saved yet.
   const context = await browser.newContext();
   const p = await context.newPage();
   await p.goto(base);
 
-  // Act: answer both questions, one tap each.
+  // Act: watch the walkthrough, then answer both questions, one tap each.
   await p.waitForSelector('#intro:not([hidden])');
+  assert.ok(await p.isVisible('#introTour'), 'the walkthrough opens the first visit');
+  await p.click('#introPick button[data-v="go"]');
+  assert.equal(await p.isVisible('#introTour'), false, 'it gets out of the way once watched');
   assert.match(await p.textContent('#introQ'), /18/);
   await p.click('#introPick button[data-v="no"]');
   assert.match(await p.textContent('#introQ'), /out with/i);
@@ -652,4 +655,75 @@ test('the landing page carries a walkthrough that will actually play', async () 
     assert.ok((await res.body()).length > 10000, `${file} is a real file, not an empty placeholder`);
   }
   await site.close();
+});
+
+test('the walkthrough replays from Settings without re-asking or rerolling', async () => {
+  // Arrange: a returning visitor with a quest already on screen.
+  const context = await browser.newContext();
+  await asReturning(context);
+  const p = await context.newPage();
+  await p.goto(base);
+  await p.waitForSelector('#quest h2');
+  const quest = await p.textContent('#quest h2');
+
+  // Act: replay it from Settings and close it again.
+  await screen(p, 'set');
+  await p.click('#replayTour');
+  await p.waitForSelector('#introTour:not([hidden])');
+  await p.click('#introPick button[data-v="go"]');
+
+  // Assert: it closed on the walkthrough rather than walking into the age question again.
+  assert.equal(await p.getAttribute('#intro', 'hidden'), '');
+
+  // Assert: back where you were, same quest, nothing asked twice.
+  await p.waitForSelector('#intro[hidden]', { state: 'attached' });
+  assert.equal(await p.textContent('#quest h2'), quest, 'the night you were on survives a replay');
+  assert.deepEqual(await p.evaluate(() => [state.adults, state.crew]), [false, 'friends']);
+  await context.close();
+});
+
+test('a first visit that cannot load the walkthrough goes straight to the questions', async () => {
+  // Arrange: a brand new visitor on a connection that never delivers the video.
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  await p.route('**/tour-phone.mp4', route => route.abort());
+  await p.goto(base);
+
+  // Assert: the step drops itself rather than showing a dead player.
+  await p.waitForSelector('#intro:not([hidden])');
+  await p.waitForFunction(() => /18/.test(document.getElementById('introQ').textContent));
+  assert.equal(await p.isVisible('#introTour'), false);
+  await context.close();
+});
+
+test('each first-visit question animates itself in, one piece at a time', async () => {
+  // Arrange: a brand new visitor, past the walkthrough and on the first question.
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  await p.goto(base);
+  await p.waitForSelector('#intro:not([hidden])');
+  await p.click('#introPick button[data-v="go"]');
+
+  // Act: read what the age question and its two answers are actually playing.
+  const moving = () => p.evaluate(() => {
+    const of = el => [getComputedStyle(el).animationName, getComputedStyle(el).animationDelay];
+    return { q: of(document.getElementById('introQ')),
+      opts: [...document.querySelectorAll('#introPick button')].map(of) };
+  });
+  const age = await moving();
+
+  // Assert: the question moves, and the answers follow it rather than landing with it.
+  assert.equal(age.q[0], 'lore-in');
+  assert.equal(age.opts.length, 2);
+  assert.ok(age.opts.every(([name]) => name === 'lore-in'), 'both answers animate');
+  assert.notEqual(age.opts[0][1], age.opts[1][1], 'the second answer is staggered behind the first');
+
+  // Assert: the crew question restarts it rather than appearing with no motion.
+  await p.click('#introPick button[data-v="no"]');
+  assert.match(await p.textContent('#introQ'), /out with/i);
+  const crew = await moving();
+  assert.equal(crew.q[0], 'lore-in');
+  assert.ok(await p.evaluate(() => document.getElementById('introQ').getAnimations().length > 0),
+    'the question plays again on the next step');
+  await context.close();
 });

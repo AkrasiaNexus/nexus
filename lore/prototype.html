@@ -254,6 +254,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .intro[hidden]{display:none}
 .intro .panel{max-width:34ch;gap:12px}
 .intro h2{font-family:var(--font-display);font-size:21px;font-weight:600}
+.intro .panel.wide{max-width:min(92vw,420px)}
+.intro .tourbox{margin:0 auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;line-height:0}
+.intro .tourbox video{display:block;height:min(60vh,620px);aspect-ratio:420/880}
 .pop{animation:pop .25s ease-out}
 @keyframes pop{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -284,6 +287,10 @@ button:active,.btn:active{transform:scale(.97)}
 .lore li{animation:lore-in .26s ease-out both}
 .toast:not([hidden]){animation:lore-toast .25s ease-out}
 .intro .panel{animation:lore-pop .26s ease-out}
+.intro .panel.in>h2,.intro .panel.in>.hint,.intro .panel.in>.chips>button{animation:lore-in .3s ease-out both}
+.intro .panel.in>.hint{animation-delay:.07s}
+.intro .panel.in>.chips>button{animation-delay:.14s}
+.intro .panel.in>.chips>button:nth-child(2){animation-delay:.21s}
 .tplist:not([hidden]){animation:lore-in .14s ease-out}
 
 @media (prefers-reduced-motion: reduce){
@@ -297,6 +304,10 @@ button:active,.btn:active{transform:scale(.97)}
     <div class="brand">Lore <small>Abu Dhabi · v0</small></div>
     <h2 id="introQ"></h2>
     <p class="hint" id="introWhy"></p>
+    <figure class="tourbox" id="introTour" hidden>
+      <video id="introVid" controls playsinline muted preload="metadata" aria-label="A minute of Lore, start to finish. The words are written on the video."
+        poster="site/img/tour-phone.jpg" src="site/img/tour-phone.mp4"></video>
+    </figure>
     <div class="chips" id="introPick"></div>
   </div>
 </div>
@@ -454,6 +465,10 @@ button:active,.btn:active{transform:scale(.97)}
 
     <div class="ctl"><span class="lbl" id="setCrewLbl">Out with</span>
       <div class="chips" id="setCrew" role="group" aria-labelledby="setCrewLbl"></div></div>
+
+    <div class="ctl"><span class="lbl">How it works</span>
+      <div class="chips"><button class="btn ghost small" id="replayTour" type="button">Watch the walkthrough</button></div>
+      <p class="hint">The same minute the app opens with, whenever you want it again.</p></div>
 
     <div class="ctl"><span class="lbl">This phone</span>
       <div class="chips"><button class="btn ghost small" id="forget" type="button">Forget everything</button>
@@ -1317,6 +1332,8 @@ const store = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
 };
 const INTRO = [
+  { q: 'How a Lore night runs', why: 'A minute of it, start to finish. Skip it if you like, Settings keeps a copy.',
+    video: true, opts: [['go', 'Got it']] },
   { q: 'Is everyone 18 or over?', why: 'It only decides which spots can come up. Nothing leaves this phone.',
     opts: [['yes', 'Yes'], ['no', 'Not everyone']], set: v => { state.adults = v === 'yes'; } },
   { q: "Who are you out with?", why: 'Family trims the list to spots that work with parents and younger ones along.',
@@ -2483,13 +2500,14 @@ function seedDemo() {
 }
 
 // Two taps on a first visit beats a form nobody finishes. Answers stay in localStorage, never on a server.
-function askIntro(step = 0) {
+function askIntro(step = 0, only = false) {
   const box = document.getElementById('intro');
   const s = INTRO[step];
   if (!s) {
     box.hidden = true;
     document.querySelector('.wrap').inert = false;
     document.getElementById('roll').focus();
+    if (only) return;
     saveYou();
     return rollCurrent();
   }
@@ -2497,12 +2515,23 @@ function askIntro(step = 0) {
   document.querySelector('.wrap').inert = true;
   document.getElementById('introQ').textContent = s.q;
   document.getElementById('introWhy').textContent = s.why;
+  // The walkthrough is a step like any other. A video that cannot load hands its turn to the next step.
+  const vid = document.getElementById('introVid');
+  const panel = box.querySelector('.panel');
+  panel.classList.remove('in');
+  void panel.offsetWidth;
+  panel.classList.add('in');
+  panel.classList.toggle('wide', !!s.video);
+  document.getElementById('introTour').hidden = !s.video;
+  const next = () => askIntro(only ? INTRO.length : step + 1, only);
+  if (s.video) { vid.onerror = next; vid.play().catch(() => {}); }
+  else { vid.onerror = null; vid.pause(); }
   const pick = document.getElementById('introPick');
   pick.textContent = '';
   for (const [v, label] of s.opts) {
     const b = document.createElement('button');
     b.dataset.v = v; b.textContent = label;
-    b.onclick = () => { s.set(v); syncYou(); askIntro(step + 1); };
+    b.onclick = () => { s.set?.(v); syncYou(); next(); };
     pick.append(b);
   }
   pick.firstChild.focus();
@@ -2625,6 +2654,7 @@ function setupSettings() {
   const name = document.getElementById('yourName');
   name.value = settings.name;
   name.onchange = () => { settings.name = name.value.trim().slice(0, 24); store(SETTINGS, settings); };
+  document.getElementById('replayTour').onclick = () => askIntro(0, true);
   const yes = document.getElementById('forgetYes');
   document.getElementById('forget').onclick = () => { yes.hidden = !yes.hidden; if (!yes.hidden) yes.focus(); };
   yes.onclick = () => {
