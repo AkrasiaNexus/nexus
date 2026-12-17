@@ -1323,6 +1323,8 @@ const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 const YOU = 'lore-abudhabi.you.v1';
 // #demo opens a day already lived in for a pitch or a class demo. It writes nothing, so showing Lore never touches your own book.
 const DEMO = location.hash === '#demo';
+// A viewer may strip the fragment, or hand the page its link only once it is running, so take either.
+const wantsTour = () => location.hash === '#tour' || new URLSearchParams(location.search).has('tour');
 const DEMO_SPOTS = ['brutal', 'mina', 'breakwater', 'shabiya', 'aquarium'];
 const DAY_MS = 864e5;
 const DEMO_LORE = [
@@ -2487,7 +2489,8 @@ function setup() {
   if (saveBlocked) setSyncStatus('Your saved Lore Book couldn’t be read, so it has been left untouched. Changes on this page won’t be saved.');
   if (DEMO) seedDemo();
   else if (!loadYou()) askIntro();
-  else if (location.hash === '#tour') askIntro(0, true);
+  else if (wantsTour()) askIntro(0, true);
+  if (!DEMO) addEventListener('hashchange', () => wantsTour() && askIntro(0, true));
   rollQuest();
 }
 

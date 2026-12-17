@@ -770,3 +770,24 @@ test('a #tour link opens the walkthrough on a phone that has already been set up
   assert.deepEqual(await p.evaluate(() => [state.adults, state.crew]), [false, 'friends']);
   await context.close();
 });
+
+test('the walkthrough answers a ?tour link and a hash that arrives late', async () => {
+  // Arrange: a returning visitor, opened the way an embedding viewer might open it.
+  const context = await browser.newContext();
+  await asReturning(context);
+  const p = await context.newPage();
+  await p.goto(base + '?tour');
+  await p.waitForSelector('#quest h2');
+
+  // Assert: a query string works where a fragment may not survive the trip.
+  await p.waitForSelector('#introTour:not([hidden])');
+  await p.click('#introPick button[data-v="go"]');
+  await p.waitForSelector('#intro[hidden]', { state: 'attached' });
+
+  // Act: a viewer that sets the link only once the page is running.
+  await p.evaluate(() => { location.hash = '#tour'; });
+
+  // Assert: it opens then too, rather than only at the moment the page loads.
+  await p.waitForSelector('#introTour:not([hidden])');
+  await context.close();
+});
