@@ -1,23 +1,28 @@
 ---
 name: karpathy-guidelines
-description: Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumptions, and define verifiable success criteria.
+description: "Behaviour rules for changing code with care: think before coding, keep it simple, make surgical edits, surface assumptions, define a verifiable success criterion. Use when writing, fixing, reviewing or refactoring code the user will keep (Kotlin, Python, web, firmware, scripts). Not for finding a bug's cause (systematic-debugging), writing the test first (test-driven-development) or proving it works (verification-before-completion)."
+license: MIT
+metadata:
+  author: forrestchang (Jiayuan Zhang)
+  source: https://github.com/multica-ai/andrej-karpathy-skills
+  version: 1.0.0-idriss.2
 ---
 
 # Karpathy Guidelines
 
-Behavioral guidelines to reduce common LLM coding mistakes, derived from Andrej Karpathy's observations on LLM coding pitfalls.
+Behavioral guidelines to reduce common LLM coding mistakes, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment. If the user says "quick fix" or "no plan", skip the plan and just make the change.
 
 ## 1. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
 Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
+- State your assumptions explicitly, in one or two lines.
+- If several meanings are possible and a wrong guess would waste work, ask ONE short question. Otherwise pick the most likely meaning, say which one, and start.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- If something essential is unclear, stop, name what is confusing, and ask ONE short question. Do not ask a list of questions.
 
 ## 2. Simplicity First
 
@@ -56,6 +61,10 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
+If the project has no tests, do not build a test framework unasked. Use the simplest real check instead: a command to run and its expected output, a log line, or steps on the device (for example: "scan the NFC tag → the alarm stops").
+
+For the test-first cycle and the test commands per stack, follow `test-driven-development`. Before saying "done", follow `verification-before-completion`.
+
 For multi-step tasks, state a brief plan:
 ```
 1. [Step] → verify: [check]
@@ -64,3 +73,5 @@ For multi-step tasks, state a brief plan:
 ```
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+When done, say in one or two lines what changed and how it was verified. If a check could not be run, say so plainly.
